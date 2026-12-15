@@ -6,7 +6,7 @@ MazeOut is an original grid-based arrow escape puzzle. This document describes t
 
 Each level starts with a rectangular grid and at least one arrow. An arrow occupies one or more cells and can be straight, L-shaped, or have multiple bends. Its head points up, right, down, or left and determines its fixed exit direction.
 
-- Clicking or tapping any occupied cell selects the whole arrow. The arrow slides in its fixed direction, keeping its shape until it clears the board. Check the path of every cell in the shape. The move is blocked if any of those paths crosses a cell occupied by another arrow before leaving the board.
+- Clicking or tapping any occupied cell selects the whole arrow. Follow Snake-like Movement. Check the path of every cell in the shape. The move is blocked if any of those paths crosses a cell occupied by another arrow before leaving the board.
 - A legal move frees the arrow's cells immediately and starts its exit animation. Other arrows can use the freed cells while the animation plays.
 - A blocked move leaves every arrow in place and deducts one heart. Clicking or tapping an empty cell or outside the board has no effect.
 
