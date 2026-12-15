@@ -95,4 +95,4 @@ Vietnamese Markdown table with columns:
 
 Do it and constant update it whenever our speech has enough content to fill into this table.
 
-Please ask me the content of any column that you don't know or you're not sure. Do not write fake content
+Please ask me the content of any column that you don't know or you're not sure. Do not write fake content. Please ask me whether you should update this file or not

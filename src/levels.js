@@ -1,1 +1,88 @@
-export {};
+const directions = ["up", "right", "down", "left"];
+
+export async function loadLevels() {
+  const response = await fetch(new URL("../levels/levels.json", import.meta.url));
+  if (!response.ok) {
+    throw new Error(`Failed to load levels (HTTP ${response.status})`);
+  }
+
+  const levels = await response.json();
+  validateLevels(levels);
+  return levels;
+}
+
+function validateId(id, seen, label) {
+  if (typeof id !== "string" || !id.trim()) {
+    throw new Error(`${label} requires a non-empty string ID`);
+  }
+  if (seen.has(id)) {
+    throw new Error(`${label} has duplicate ID "${id}"`);
+  }
+  seen.add(id);
+}
+
+function validateSeconds(value, label) {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`${label} must be a positive number of seconds`);
+  }
+}
+
+function validateCells(cells, level, occupied, label) {
+  if (!Array.isArray(cells) || !cells.length) {
+    throw new Error(`${label} requires at least one cell`);
+  }
+
+  let previous;
+  for (const cell of cells) {
+    if (!Array.isArray(cell) || cell.length !== 2 || !cell.every(Number.isInteger)) {
+      throw new Error(`${label} cells must be integer pairs [x, y]`);
+    }
+    const [x, y] = cell;
+    if (x < 0 || x >= level.width || y < 0 || y >= level.height) {
+      throw new Error(`${label} cell [${x}, ${y}] is out of bounds`);
+    }
+    const key = `${x},${y}`;
+    if (occupied.has(key)) {
+      throw new Error(`${label} overlaps another cell at [${x}, ${y}]`);
+    }
+    if (previous && Math.abs(x - previous[0]) + Math.abs(y - previous[1]) !== 1) {
+      throw new Error(`${label} cells must be contiguous at [${x}, ${y}]`);
+    }
+    occupied.add(key);
+    previous = cell;
+  }
+}
+
+export function validateLevels(levels) {
+  if (!Array.isArray(levels) || !levels.length) {
+    throw new Error("Expected an array with at least one level");
+  }
+
+  const levelIds = new Set();
+  for (const [index, level] of levels.entries()) {
+    validateId(level?.id, levelIds, `Level at index ${index}`);
+    const label = `Level "${level.id}"`;
+    if (!Number.isInteger(level.width) || level.width <= 0 ||
+        !Number.isInteger(level.height) || level.height <= 0) {
+      throw new Error(`${label} width and height must be positive integers`);
+    }
+    validateSeconds(level.timeLimit, `${label} timeLimit`);
+    if (!Array.isArray(level.arrows) || !level.arrows.length) {
+      throw new Error(`${label} requires at least one arrow`);
+    }
+
+    const arrowIds = new Set();
+    const occupied = new Set();
+    for (const [i, arrow] of level.arrows.entries()) {
+      validateId(arrow?.id, arrowIds, `${label} arrow at index ${i}`);
+      const arrowLabel = `${label} arrow "${arrow.id}"`;
+      if (!directions.includes(arrow.direction)) {
+        throw new Error(`${arrowLabel} has an invalid direction`);
+      }
+      if (arrow.bombCountdown !== undefined) {
+        validateSeconds(arrow.bombCountdown, `${arrowLabel} bombCountdown`);
+      }
+      validateCells(arrow.cells, level, occupied, arrowLabel);
+    }
+  }
+}

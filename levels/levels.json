@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "open-lanes",
+    "width": 4,
+    "height": 4,
+    "timeLimit": 45,
+    "arrows": [
+      { "id": "a", "direction": "up",    "cells": [[2, 0]] },
+      { "id": "b", "direction": "right", "cells": [[3, 1]] },
+      { "id": "c", "direction": "right", "cells": [[1, 1]] },
+      { "id": "d", "direction": "left",  "cells": [[0, 2]] },
+      { "id": "e", "direction": "left",  "cells": [[2, 2]] }
+    ]
+  }
+]

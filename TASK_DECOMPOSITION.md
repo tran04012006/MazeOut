@@ -15,10 +15,10 @@
 - [x] Configure test command
 
 ## Phase 2 — Level Data
-- [ ] Define JSON schema for arrow shapes, directions, and level time limits
-- [ ] Implement level loading
-- [ ] Validate level configuration
-- [ ] Support dynamic level count
+- [x] Define JSON schema for arrow shapes, directions, and level time limits
+- [x] Implement level loading
+- [x] Validate level configuration
+- [x] Support dynamic level count
 
 ## Phase 3 — Core Game Logic
 - [ ] Define game state
