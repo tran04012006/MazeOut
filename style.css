@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #f0f6f5;
+  color: #183342;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(40rem, 92vw, 78vh);
+  width: min(40rem, 92vw, 78svh);
+}
+
+h1 {
+  margin: 0 0 2vmin;
+  text-align: center;
+  font-size: clamp(1.5rem, 6vmin, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+h1 span {
+  color: #087d71;
+}
+
+canvas {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  background: white;
+  border: 1px solid #cddfdd;
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem #1833420a;
+}

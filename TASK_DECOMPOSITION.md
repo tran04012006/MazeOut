@@ -8,11 +8,11 @@
 - [x] Define project scope
 
 ## Phase 1 — Project Setup
-- [ ] Initialize repository
-- [ ] Create project structure
-- [ ] Configure ES modules
-- [ ] Create basic HTML and CSS
-- [ ] Configure test command
+- [x] Initialize repository
+- [x] Create project structure
+- [x] Configure ES modules
+- [x] Create basic HTML and CSS
+- [x] Configure test command
 
 ## Phase 2 — Level Data
 - [ ] Define JSON schema for arrow shapes, directions, and level time limits

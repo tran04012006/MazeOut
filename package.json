@@ -1,0 +1,8 @@
+{
+  "name": "mazeout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
