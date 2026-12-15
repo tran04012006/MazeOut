@@ -6,7 +6,13 @@ MazeOut is an original grid-based arrow escape puzzle. This document describes t
 
 Each level starts with a rectangular grid and at least one arrow. An arrow occupies one or more cells and can be straight, L-shaped, or have multiple bends. Its head points up, right, down, or left and determines its fixed exit direction.
 
-- Clicking or tapping any occupied cell selects the whole arrow. Follow Snake-like Movement. Check the path of every cell in the shape. The move is blocked if any of those paths crosses a cell occupied by another arrow before leaving the board.
+- Clicking or tapping any occupied cell selects the whole arrow.
+- Arrows follow snake-like movement.
+- The head moves straight in its fixed exit direction.
+- Each body segment follows the previous segment's path.
+- Only the head's forward path needs to be checked for obstacles from other arrows.
+- An arrow cannot pass through its own body unless the occupied cell is vacated during that step.
+- The move is valid only if the entire arrow can leave the board.
 - A legal move frees the arrow's cells immediately and starts its exit animation. Other arrows can use the freed cells while the animation plays.
 - A blocked move leaves every arrow in place and deducts one heart. Clicking or tapping an empty cell or outside the board has no effect.
 
@@ -21,6 +27,19 @@ Each level starts with a rectangular grid and at least one arrow. An arrow occup
 - Each level starts with three hearts and a time limit defined in the level data. The HUD displays both values, with zero as the minimum.
 - The countdown starts immediately when the level begins and runs only in `Playing`, including during exit and feedback animations.
 - Losing the last heart immediately enters `OutOfHearts`. Running out of time immediately enters `TimeOut`.
+
+## Bomb Arrows
+
+- Bomb Arrows are introduced starting from Level 4.
+- Each Bomb Arrow has an individual countdown defined in JSON.
+- The countdown starts when the level begins.
+- The countdown runs only while the game is in `Playing`.
+- A successful move immediately disarms the bomb.
+- When the countdown reaches zero, the player loses one heart.
+- An exploded Bomb Arrow becomes a normal arrow.
+- Each bomb can explode only once.
+- Restart restores all bomb countdowns.
+- Bomb Arrows follow the same movement and collision rules as normal arrows.
 
 ## Outcomes and Continue
 

@@ -19,7 +19,8 @@ All values are provisional targets for play testing. Board sizes are columns × 
 
 - **Level 4 — Narrow Passages**
   - Trace several blockers in sequence and spot independent exits. Weave two chains through adjacent corridors and make one exit open a path in each corridor.
-  - Add several bombs (each bomb has count time, if the time is up, user loses 1 heart)
+  - Introduce Bomb Arrows with individual countdowns.
+    Players must prioritize their removal to avoid losing hearts.
   - **Board** 7 × 7 with 16 arrows, including several L-shaped and multiple-bend arrows.
   - **Dependency depth** 5 · **Initial moves** 2 · **Time limit** 85 s
 
@@ -30,4 +31,4 @@ All values are provisional targets for play testing. Board sizes are columns × 
 
 ## Solvability validation
 
-For each drafted board, check that arrow shapes are contiguous, in bounds, and free of overlap. Use the shared gameplay logic to enumerate legal starting exits and find a complete removal sequence. Check each segment's snake-like path against the current board, freeing cells as soon as each move is accepted. Replay the solution and confirm the initial move count and longest required dependency chain. During play testing, verify that players can finish before the timer expires, including the final exit animation, without using Continue. Adjust the provisional targets based on those results.
+For each drafted board, check that arrow shapes are contiguous, in bounds, and free of overlap. Use the shared gameplay logic to enumerate legal starting exits and find a complete removal sequence. Validate the head's exit path and self-collision using the shared snake-like movement rules. Free all occupied cells immediately when a move is accepted. Replay the solution and confirm the initial move count and longest required dependency chain. During play testing, verify that players can finish before the timer expires, including the final exit animation, without using Continue. Adjust the provisional targets based on those results.
