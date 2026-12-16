@@ -826,3 +826,88 @@ export function renderBoard(
     drawExit(ctx, exit, badgeRadius, progress);
   }
 }
+
+export const VICTORY_DURATION = 1200;
+
+export function drawVictoryBurst(canvas, progress) {
+  const ctx = canvas.getContext("2d");
+  const size = Math.min(canvas.width, canvas.height);
+  const t = clamp01(progress);
+  if (!size || t === 0 || t === 1) return;
+
+  const maxRadius = size * 0.44;
+  const expansion = easeOut(clamp01((t - 0.12) / 0.88));
+  const fade = 1 - clamp01((t - 0.65) / 0.35);
+  const appear = clamp01(t / 0.15);
+
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+
+  const glowRadius = size * (0.06 + expansion * 0.44);
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, glowRadius);
+  glow.addColorStop(0, "white");
+  glow.addColorStop(0.25, "rgba(94,234,212,0.65)");
+  glow.addColorStop(0.65, "rgba(45,212,191,0.25)");
+  glow.addColorStop(1, "rgba(45,212,191,0)");
+  ctx.globalAlpha = fade * appear;
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowRadius, 0, TAU);
+  ctx.fill();
+
+  ctx.strokeStyle = "#5EEAD4";
+  ctx.lineWidth = size * 0.008;
+  ctx.globalAlpha = (1 - expansion) * appear * fade;
+  ctx.beginPath();
+  ctx.arc(0, 0, maxRadius * expansion, 0, TAU);
+  ctx.stroke();
+
+  const arrowCount = 16;
+  const length = size * 0.075 * expansion;
+  ctx.globalAlpha = fade * appear;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let i = 0; i < arrowCount; i++) {
+    const angle = TAU * i / arrowCount;
+    const distance = maxRadius * expansion * (i % 2 === 0 ? 1 : 0.78);
+    const color = i % 2 === 0 ? "#14B8A6" : "#FBBF24";
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.translate(distance, 0);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 0.018;
+    ctx.beginPath();
+    ctx.moveTo(-length, 0);
+    ctx.lineTo(0, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(length * 0.4, 0);
+    ctx.lineTo(-length * 0.08, -length * 0.24);
+    ctx.lineTo(-length * 0.08, length * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (let i = 0; i < 40; i++) {
+    const angle = i * 2.39996;
+    const distance = maxRadius * expansion * (0.4 + (i % 7) * 0.085);
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
+    const sparkleSize = size * (0.004 + (i % 3) * 0.002);
+    const twinkle = 0.5 + 0.5 * Math.sin(t * 18 + i);
+    ctx.globalAlpha = fade * expansion * twinkle;
+    ctx.fillStyle = i % 2 === 0 ? "#FCD34D" : "#2DD4BF";
+    ctx.beginPath();
+    ctx.moveTo(x, y - sparkleSize * 2);
+    ctx.lineTo(x + sparkleSize * 0.5, y);
+    ctx.lineTo(x, y + sparkleSize * 2);
+    ctx.lineTo(x - sparkleSize * 0.5, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}

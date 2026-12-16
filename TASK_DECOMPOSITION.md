@@ -59,6 +59,13 @@
 - [x] Implement sparkling particle trails following arrow tails
 - [x] Reveal arrows one at a time from tail to tip at level start
 - [x] Add effect that follows the mouse cursor
+- [x] Implement level completion arrow burst animation
+  - Emit glowing arrows radially from the board center
+  - Add an expanding light pulse and sparkling particles
+  - Apply smooth easing and fade-out transitions
+  - Trigger after the final arrow finishes exiting
+  - Display the victory dialog after the animation ends
+  - Support both LevelCompleted and GameCompleted
 
 ## Phase 8 — Level Solver
 - [x] Implement solvability checker

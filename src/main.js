@@ -15,8 +15,10 @@ import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
   RIPPLE_DURATION,
+  VICTORY_DURATION,
   createExit,
   drawRipples,
+  drawVictoryBurst,
   renderBoard,
 } from "./renderer.js";
 
@@ -123,6 +125,21 @@ async function start() {
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
+  function playVictoryAnimation() {
+    const startedAt = performance.now();
+    function frame(now) {
+      const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
+      draw();
+      drawVictoryBurst(canvas, progress);
+      if (progress < 1) {
+        frameId = requestAnimationFrame(frame);
+        return;
+      }
+      showOutcome(state.status);
+    }
+    frameId = requestAnimationFrame(frame);
+  }
+
   function pause() {
     cancelAnimationFrame(frameId);
     if (ripples.length) {
@@ -131,8 +148,15 @@ async function start() {
     }
     resetInput();
     moveStatus.textContent = "";
-    if (state.status === "Paused") pauseMenu.showModal();
-    else showOutcome(state.status);
+    if (state.status === "Paused") {
+      pauseMenu.showModal();
+      return;
+    }
+    if (state.status === "LevelCompleted" || state.status === "GameCompleted") {
+      playVictoryAnimation();
+      return;
+    }
+    showOutcome(state.status);
   }
 
   function tick() {
