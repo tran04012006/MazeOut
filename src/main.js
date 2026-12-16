@@ -1,9 +1,23 @@
 import {
-  advanceTime, continueGame, createGameState, finishLevel, getArrowIdAt, moveArrow, pauseGame,
+  advanceTime,
+  continueGame,
+  createGameState,
+  finishLevel,
+  getArrowIdAt,
+  moveArrow,
+  pauseGame,
 } from "./game.js";
+import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels } from "./levels.js";
-import { BLOCKED_DURATION, ENTRANCE_DURATION, RIPPLE_DURATION, createExit, drawRipples, renderBoard } from "./renderer.js";
+import {
+  BLOCKED_DURATION,
+  ENTRANCE_DURATION,
+  RIPPLE_DURATION,
+  createExit,
+  drawRipples,
+  renderBoard,
+} from "./renderer.js";
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
@@ -23,11 +37,24 @@ function updateHud(state) {
   if (timer.textContent !== time) timer.textContent = time;
 
   if (hearts.dataset.count !== String(state.hearts)) {
+    const previous =
+      hearts.dataset.count === undefined ? null : Number(hearts.dataset.count);
     hearts.dataset.count = state.hearts;
+
     Array.from(hearts.children).forEach((heart, index) => {
-      heart.classList.toggle("empty", index >= state.hearts);
+      const justLost =
+        previous !== null && index >= state.hearts && index < previous;
+      if (justLost) {
+        breakHeart(heart); // tự thêm class "empty"
+      } else {
+        heart.classList.toggle("empty", index >= state.hearts);
+      }
     });
-    hearts.setAttribute("aria-label", `${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left`);
+
+    hearts.setAttribute(
+      "aria-label",
+      `${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left`,
+    );
   }
 }
 
@@ -35,7 +62,11 @@ function showOutcome(status) {
   const outcomes = {
     OutOfHearts: ["Out of hearts", "Continue with one heart.", "Continue"],
     TimeOut: ["Time’s up", "Continue with 30 more seconds.", "Continue"],
-    LevelCompleted: ["Level complete!", "The next puzzle is ready.", "Next level"],
+    LevelCompleted: [
+      "Level complete!",
+      "The next puzzle is ready.",
+      "Next level",
+    ],
     GameCompleted: ["Game complete!", "You cleared every puzzle.", ""],
   };
   const [title, message, action] = outcomes[status];
@@ -61,7 +92,8 @@ async function start() {
     if (game.hidden) return;
     const entranceProgress = Math.min(1, playTime / ENTRANCE_DURATION);
     renderBoard(canvas, state, exits, playTime, blockedUntil, entranceProgress);
-    if (ripples.length) drawRipples(canvas.getContext("2d"), ripples, performance.now());
+    if (ripples.length)
+      drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
   function pause() {
@@ -88,21 +120,37 @@ async function start() {
     const previous = state;
     const wasEntering = playTime < ENTRANCE_DURATION;
     state = advanceTime(state, elapsed / 1000);
-    playTime += state.status === "Playing"
-      ? elapsed
-      : (previous.timeRemaining - state.timeRemaining) * 1000;
+    playTime +=
+      state.status === "Playing"
+        ? elapsed
+        : (previous.timeRemaining - state.timeRemaining) * 1000;
 
-    const badgeChanged = previous.arrows !== state.arrows && state.arrows.some((arrow, i) =>
-      Math.ceil(arrow.bombCountdown ?? 0) !== Math.ceil(previous.arrows[i].bombCountdown ?? 0)
-    );
-    const redraw = wasEntering || exits.length > 0 || blockedUntil.size > 0 || badgeChanged || ripples.length > 0;
-    if (ripples.length) ripples = ripples.filter((ripple) => now - ripple.start < RIPPLE_DURATION);
+    const badgeChanged =
+      previous.arrows !== state.arrows &&
+      state.arrows.some(
+        (arrow, i) =>
+          Math.ceil(arrow.bombCountdown ?? 0) !==
+          Math.ceil(previous.arrows[i].bombCountdown ?? 0),
+      );
+    const redraw =
+      wasEntering ||
+      exits.length > 0 ||
+      blockedUntil.size > 0 ||
+      badgeChanged ||
+      ripples.length > 0;
+    if (ripples.length)
+      ripples = ripples.filter(
+        (ripple) => now - ripple.start < RIPPLE_DURATION,
+      );
     for (const [id, end] of blockedUntil) {
       if (playTime >= end) blockedUntil.delete(id);
     }
-    if (exits.length) exits = exits.filter((exit) => playTime < exit.start + exit.duration);
-    if (!exits.length) state = finishLevel(state, levelIndex + 1 < levels.length);
-    if (state.hearts < previous.hearts) moveStatus.textContent = "Bomb exploded";
+    if (exits.length)
+      exits = exits.filter((exit) => playTime < exit.start + exit.duration);
+    if (!exits.length)
+      state = finishLevel(state, levelIndex + 1 < levels.length);
+    if (state.hearts < previous.hearts)
+      moveStatus.textContent = "Bomb exploded";
     updateHud(state);
     if (redraw) draw();
     if (state.status !== "Playing") pause();
@@ -141,34 +189,42 @@ async function start() {
   }
 
   function interactiveBoard() {
-    return playTime >= ENTRANCE_DURATION && state.status === "Playing" ? state : null;
+    return playTime >= ENTRANCE_DURATION && state.status === "Playing"
+      ? state
+      : null;
   }
 
-  const resetInput = bindBoardInput(canvas, interactiveBoard, (x, y) => {
-    if (state.status !== "Playing") return;
-    tick();
-    if (state.status !== "Playing") return;
-    const arrowId = getArrowIdAt(state, x, y);
-    if (arrowId === null || blockedUntil.has(arrowId)) return;
+  const resetInput = bindBoardInput(
+    canvas,
+    interactiveBoard,
+    (x, y) => {
+      if (state.status !== "Playing") return;
+      tick();
+      if (state.status !== "Playing") return;
+      const arrowId = getArrowIdAt(state, x, y);
+      if (arrowId === null || blockedUntil.has(arrowId)) return;
 
-    const previous = state;
-    state = moveArrow(state, arrowId);
+      const previous = state;
+      state = moveArrow(state, arrowId);
 
-    if (state.hearts < previous.hearts) {
-      blockedUntil.set(arrowId, playTime + BLOCKED_DURATION);
-      draw();
-      updateHud(state);
-      moveStatus.textContent = "Blocked · −1 heart";
-      if (state.status !== "Playing") pause();
-    } else {
-      moveStatus.textContent = "";
-      const arrow = previous.arrows.find((item) => item.id === arrowId);
-      exits.push(createExit(arrow, previous, playTime));
-      draw();
-    }
-  }, (point) => {
-    if (state.status === "Playing") ripples.push({ ...point, start: performance.now() });
-  });
+      if (state.hearts < previous.hearts) {
+        blockedUntil.set(arrowId, playTime + BLOCKED_DURATION);
+        draw();
+        updateHud(state);
+        moveStatus.textContent = "Blocked · −1 heart";
+        if (state.status !== "Playing") pause();
+      } else {
+        moveStatus.textContent = "";
+        const arrow = previous.arrows.find((item) => item.id === arrowId);
+        exits.push(createExit(arrow, previous, playTime));
+        draw();
+      }
+    },
+    (point) => {
+      if (state.status === "Playing")
+        ripples.push({ ...point, start: performance.now() });
+    },
+  );
 
   function resumePausedGame() {
     if (state.status !== "Paused") return;
@@ -222,11 +278,17 @@ async function start() {
 
   // Moving between displays can change pixel density without resizing the canvas.
   function watchPixelRatio() {
-    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    query.addEventListener("change", () => {
-      draw();
-      watchPixelRatio();
-    }, { once: true });
+    const query = window.matchMedia(
+      `(resolution: ${window.devicePixelRatio}dppx)`,
+    );
+    query.addEventListener(
+      "change",
+      () => {
+        draw();
+        watchPixelRatio();
+      },
+      { once: true },
+    );
   }
   watchPixelRatio();
 }

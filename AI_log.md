@@ -16,4 +16,4 @@
 
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 | --- | --- | --- | --- |
-| Viết phase 7 trong TASK-DECOMPOSITION.md | Codex | Tạo tasks cho phase 7 |  Bổ sung thêm hiệu ứng đổi màu,... cho arrow |
+| Viết phase 7 trong TASK-DECOMPOSITION.md | Codex | Tạo tasks cho phase 7 |  Bổ sung thêm hiệu ứng đổi màu, hiệu ứng tail,... cho arrow |
