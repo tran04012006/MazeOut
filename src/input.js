@@ -1,4 +1,5 @@
 function pointerPosition({ clientX, clientY }, rect, board) {
+  if (!board) return null;
   // Pointer coordinates and the canvas rectangle both use CSS pixels, even on HiDPI.
   const x = clientX - rect.left;
   const y = clientY - rect.top;

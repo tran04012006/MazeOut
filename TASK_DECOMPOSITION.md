@@ -56,6 +56,7 @@
 - [x] Implement pointer click and tap effects
 - [x] Implement arrow color transition during successful exit
 - [x] Implement sparkling particle trails following arrow tails
+- [x] Reveal arrows one at a time from tail to tip at level start
 
 ## Phase 8 — Level Solver
 - [ ] Implement solvability checker

@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels } from "./levels.js";
-import { BLOCKED_DURATION, RIPPLE_DURATION, createExit, drawRipples, renderBoard } from "./renderer.js";
+import { BLOCKED_DURATION, ENTRANCE_DURATION, RIPPLE_DURATION, createExit, drawRipples, renderBoard } from "./renderer.js";
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
@@ -59,7 +59,8 @@ async function start() {
   let frameId;
   function draw() {
     if (game.hidden) return;
-    renderBoard(canvas, state, exits, playTime, blockedUntil);
+    const entranceProgress = Math.min(1, playTime / ENTRANCE_DURATION);
+    renderBoard(canvas, state, exits, playTime, blockedUntil, entranceProgress);
     if (ripples.length) drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
@@ -85,6 +86,7 @@ async function start() {
       elapsed = Math.min(elapsed, end - playTime);
     }
     const previous = state;
+    const wasEntering = playTime < ENTRANCE_DURATION;
     state = advanceTime(state, elapsed / 1000);
     playTime += state.status === "Playing"
       ? elapsed
@@ -93,7 +95,7 @@ async function start() {
     const badgeChanged = previous.arrows !== state.arrows && state.arrows.some((arrow, i) =>
       Math.ceil(arrow.bombCountdown ?? 0) !== Math.ceil(previous.arrows[i].bombCountdown ?? 0)
     );
-    const redraw = exits.length > 0 || blockedUntil.size > 0 || badgeChanged || ripples.length > 0;
+    const redraw = wasEntering || exits.length > 0 || blockedUntil.size > 0 || badgeChanged || ripples.length > 0;
     if (ripples.length) ripples = ripples.filter((ripple) => now - ripple.start < RIPPLE_DURATION);
     for (const [id, end] of blockedUntil) {
       if (playTime >= end) blockedUntil.delete(id);
@@ -138,7 +140,11 @@ async function start() {
     resume();
   }
 
-  const resetInput = bindBoardInput(canvas, () => state, (x, y) => {
+  function interactiveBoard() {
+    return playTime >= ENTRANCE_DURATION && state.status === "Playing" ? state : null;
+  }
+
+  const resetInput = bindBoardInput(canvas, interactiveBoard, (x, y) => {
     if (state.status !== "Playing") return;
     tick();
     if (state.status !== "Playing") return;
