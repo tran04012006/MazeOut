@@ -108,7 +108,12 @@ export function createExit(arrow, board, start) {
   const distance = toEdge[arrow.direction] + length + 0.075;
   const duration = Math.min(1100, Math.max(160, distance * 80));
   // Successful exits disarm bombs immediately.
-  return { arrow: { direction: arrow.direction, cells: arrow.cells }, start, duration, distance };
+  return {
+    arrow: { direction: arrow.direction, cells: arrow.cells },
+    start,
+    duration,
+    distance,
+  };
 }
 
 export function exitPath(arrow, distance) {
@@ -135,15 +140,64 @@ export function exitPath(arrow, distance) {
   return path;
 }
 
-function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = "#101317") {
+const IDLE_COLOR = "rgb(16, 19, 23)";
+// Tô thân arrow bằng nhiều đoạn ngắn để màu chuyển dần từ đầu (t = 0) đến đuôi (t = 1)
+function strokeGradientBody(ctx, arrow, path, colorAt) {
+  const [x, y] = path[0];
+  const [dx, dy] = directions[arrow.direction];
+  const points = [
+    [dx * 0.12, dy * 0.12],
+    ...path.map(([px, py]) => [px - x, py - y]),
+  ];
+  if (arrow.cells.length === 1) points.push([-dx * 0.34, -dy * 0.34]);
+  const lengths = points
+    .slice(1)
+    .map(([px, py], i) => Math.hypot(px - points[i][0], py - points[i][1]));
+  const total = lengths.reduce((a, b) => a + b, 0) || 1;
+  const pieces = [];
+  let walked = 0;
+  lengths.forEach((len, i) => {
+    const [ax, ay] = points[i],
+      [bx, by] = points[i + 1];
+    const n = Math.ceil(len / 0.06);
+    for (let j = 0; j < n; j++) {
+      const a = j / n,
+        b = (j + 1) / n;
+      pieces.push([
+        ax + (bx - ax) * a,
+        ay + (by - ay) * a,
+        ax + (bx - ax) * b,
+        ay + (by - ay) * b,
+        (walked + (len * (a + b)) / 2) / total,
+      ]);
+    }
+    walked += len;
+  });
+  ctx.lineWidth = 0.145;
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const [ax, ay, bx, by, t] = pieces[i];
+    ctx.strokeStyle = colorAt(t);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+  }
+}
+
+function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR) {
+  const colorAt = typeof color === "function" ? color : null;
+  if (colorAt) color = colorAt(0);
   const path = exitPath(arrow, distance);
   const [x, y] = path[0];
   ctx.save();
   ctx.translate(x + 0.5, y + 0.5);
   ctx.fillStyle = color;
+  ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   ctx.beginPath();
   ctx.moveTo(0, 0);
   for (let i = 1; i < path.length; i++) {
@@ -164,6 +218,11 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = "#101317") {
   ctx.strokeStyle = ctx.fillStyle;
   ctx.lineWidth = 0.145;
   ctx.stroke();
+  ctx.restore();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (colorAt) strokeGradientBody(ctx, arrow, path, colorAt);
+  ctx.rotate(Math.atan2(dy, dx));
 
   ctx.beginPath();
   ctx.moveTo(-0.015, -0.255);
@@ -180,8 +239,10 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = "#101317") {
 
   if (arrow.bombCountdown !== undefined) {
     // Keep the badge behind the tip and inside the head cell at the board edges.
-    const badgeX = x + (arrow.direction === "right" ? badgeRadius : 1 - badgeRadius);
-    const badgeY = y + (arrow.direction === "up" ? 1 - badgeRadius : badgeRadius);
+    const badgeX =
+      x + (arrow.direction === "right" ? badgeRadius : 1 - badgeRadius);
+    const badgeY =
+      y + (arrow.direction === "up" ? 1 - badgeRadius : badgeRadius);
     ctx.save();
     ctx.translate(badgeX, badgeY);
     ctx.scale(badgeRadius, badgeRadius);
@@ -198,6 +259,216 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = "#101317") {
   }
 }
 
+// ===== Hiệu ứng hình dạng khi arrow thoát =====
+const TAU = 2 * Math.PI;
+const c01 = (v) => Math.min(1, Math.max(0, v));
+const poly = (ctx, pts) => {
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+};
+
+// Mỗi hình vẽ trong hệ tọa độ bán kính ~1. Thêm hình mới bằng cách thêm 1 dòng.
+const SHAPES = {
+  star: (c) =>
+    poly(
+      c,
+      Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 0.45 : 1,
+          a = (i * Math.PI) / 5 - Math.PI / 2;
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+    ),
+  heart: (c) => {
+    c.moveTo(0, 0.9);
+    c.bezierCurveTo(-1.5, -0.1, -0.8, -1.2, 0, -0.35);
+    c.bezierCurveTo(0.8, -1.2, 1.5, -0.1, 0, 0.9);
+    c.closePath();
+  },
+  diamond: (c) =>
+    poly(c, [
+      [0, -1],
+      [0.7, 0],
+      [0, 1],
+      [-0.7, 0],
+    ]),
+  circle: (c) => {
+    c.arc(0, 0, 0.75, 0, TAU);
+    c.closePath();
+  },
+  triangle: (c) =>
+    poly(c, [
+      [0, -1],
+      [0.87, 0.5],
+      [-0.87, 0.5],
+    ]),
+  bolt: (c) =>
+    poly(c, [
+      [0.2, -1],
+      [-0.6, 0.2],
+      [0, 0.2],
+      [-0.2, 1],
+      [0.6, -0.2],
+      [0, -0.2],
+    ]),
+};
+const NAMES = Object.keys(SHAPES);
+
+// 7 sắc cầu vồng theo hue: đỏ, cam, vàng, lục, lam, chàm, tím, rồi về đỏ
+const RAINBOW = [0, 28, 48, 135, 215, 245, 285, 360];
+const RAINBOW_CYCLES = 1; // tốc độ màu chảy từ đầu xuống đuôi
+const RAINBOW_SPREAD = 0.85; // phần cầu vồng hiện cùng lúc trên thân // số lần chạy hết 7 màu trong một lần bay
+const ORBIT_TURNS = 2.5; // số vòng xoay trong một lần bay
+const ORBIT_RADIUS = 0.58;
+
+export function rainbow(t) {
+  // Đường cong Catmull-Rom qua các mốc hue: tốc độ đổi màu không bị giật ở mỗi mốc
+  const n = RAINBOW.length - 1;
+  const pos = (((t % 1) + 1) % 1) * n;
+  const i = Math.min(n - 1, Math.floor(pos));
+  const k = pos - i;
+  const at = (j) => RAINBOW[((j % n) + n) % n] + 360 * Math.floor(j / n);
+  const p0 = at(i - 1),
+    p1 = at(i),
+    p2 = at(i + 1),
+    p3 = at(i + 2);
+  const hue =
+    0.5 *
+    (2 * p1 +
+      (p2 - p0) * k +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * k ** 2 +
+      (3 * p1 - p0 - 3 * p2 + p3) * k ** 3);
+  return `hsl(${((hue + 360) % 360).toFixed(1)}, 85%, 52%)`;
+}
+
+function drawOrbit(ctx, x, y, progress) {
+  const alpha =
+    Math.min(1, progress / 0.12) * (1 - clamp01((progress - 0.8) / 0.2));
+  if (alpha <= 0) return;
+  const spin = progress * ORBIT_TURNS * TAU;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineWidth = 0.055;
+  // Vòng tròn 7 cung màu đang xoay
+  const n = RAINBOW.length;
+  for (let i = 0; i < n; i++) {
+    ctx.globalAlpha = 0.75 * alpha;
+    ctx.strokeStyle = rainbow(i / n);
+    ctx.beginPath();
+    ctx.arc(
+      x,
+      y,
+      ORBIT_RADIUS,
+      spin + (i / n) * TAU,
+      spin + ((i + 0.72) / n) * TAU,
+    );
+    ctx.stroke();
+  }
+  // 3 hạt tròn xoay ngược chiều
+  for (let i = 0; i < 3; i++) {
+    const a = -spin * 1.3 + (i / 3) * TAU;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = rainbow(progress + i / 3);
+    ctx.beginPath();
+    ctx.arc(
+      x + Math.cos(a) * (ORBIT_RADIUS + 0.16),
+      y + Math.sin(a) * (ORBIT_RADIUS + 0.16),
+      0.075,
+      0,
+      TAU,
+    );
+    ctx.fill();
+  }
+  ctx.restore();
+}
+const COUNT = 14;
+const SIZE = 0.1;
+
+function shape(ctx, name, x, y, size, rot, alpha) {
+  if (size <= 0 || alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  SHAPES[name](ctx);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawExit(ctx, exit, badgeRadius, progress) {
+  // Tâm ô đầu arrow và hướng bay
+  const [cellX, cellY] = exit.arrow.cells[0];
+  const x = cellX + 0.5,
+    y = cellY + 0.5;
+  const [ux, uy] = directions[exit.arrow.direction];
+  const seed = (exit.start % 10000) * 0.01;
+  const offset = Math.floor(rand(seed) * NAMES.length);
+
+  ctx.save();
+  const color = rainbow(-progress * RAINBOW_CYCLES);
+
+  // 1. Vệt hình dạng rơi lại phía sau arrow
+  for (let i = 0; i < COUNT; i++) {
+    const born = (i / COUNT) * 0.75;
+    const life = clamp01((progress - born) / (1 - born));
+    if (life <= 0 || life >= 1) continue;
+    const r = rand(seed + i + 1);
+    const side = (r - 0.5) * 0.7 * Math.sqrt(life);
+    const d = born * exit.distance - 0.2 * life;
+    ctx.fillStyle = rainbow(born + progress);
+    shape(
+      ctx,
+      NAMES[(i + offset) % NAMES.length],
+      x + ux * d - uy * side,
+      y + uy * d + ux * side,
+      SIZE * (0.6 + r) * Math.sin(Math.PI * life),
+      life * 5 * (r < 0.5 ? -1 : 1),
+      1 - life,
+    );
+  }
+
+  // 2. Bung hình dạng tại điểm xuất phát
+  const burst = clamp01(progress / 0.45);
+  if (burst < 1) {
+    const d = 0.55 * (1 - (1 - burst) ** 3);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + seed;
+      ctx.fillStyle = rainbow(i / 6 + progress);
+      shape(
+        ctx,
+        NAMES[i],
+        x + Math.cos(a) * d,
+        y + Math.sin(a) * d,
+        SIZE * 1.3 * (1 - burst),
+        a + burst * 3,
+        1 - burst,
+      );
+    }
+    ctx.save();
+    ctx.globalAlpha *= 0.6 * (1 - burst);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.035;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.1 + d, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 3. Arrow vẽ trên cùng, mờ dần ở đoạn cuối
+  ctx.save();
+  ctx.globalAlpha *= 1 - clamp01((progress - 0.8) / 0.2);
+  drawArrow(ctx, exit.arrow, badgeRadius, progress * exit.distance, (t) =>
+    rainbow(t * RAINBOW_SPREAD - progress * RAINBOW_CYCLES),
+  );
+  ctx.restore();
+
+  // 4. Vòng tròn xoay quanh đầu arrow, bay theo arrow
+  const d = progress * exit.distance;
+  drawOrbit(ctx, x + ux * d, y + uy * d, progress);
+}
+
 export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
@@ -212,7 +483,14 @@ export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
 
   // Draw in grid coordinates so each cell spans one unit at every resolution.
   const ctx = canvas.getContext("2d");
-  ctx.setTransform(canvas.width / state.width, 0, 0, canvas.height / state.height, 0, 0);
+  ctx.setTransform(
+    canvas.width / state.width,
+    0,
+    0,
+    canvas.height / state.height,
+    0,
+    0,
+  );
   ctx.clearRect(0, 0, state.width, state.height);
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
@@ -225,13 +503,16 @@ export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
     const progress = 1 - (end - now) / BLOCKED_DURATION;
     ctx.save();
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ctx.translate(0.12 * (1 - progress) * Math.sin(progress * 4 * Math.PI), 0);
+      ctx.translate(
+        0.12 * (1 - progress) * Math.sin(progress * 4 * Math.PI),
+        0,
+      );
     }
     drawArrow(ctx, arrow, badgeRadius, 0, "#cb2f35");
     ctx.restore();
   }
   for (const exit of exits) {
-    const progress = (now - exit.start) / exit.duration;
-    drawArrow(ctx, exit.arrow, badgeRadius, progress * exit.distance);
+    const progress = clamp01((now - exit.start) / exit.duration);
+    drawExit(ctx, exit, badgeRadius, progress);
   }
 }
