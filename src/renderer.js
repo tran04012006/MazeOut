@@ -1,30 +1,84 @@
-const angles = { up: -Math.PI / 2, right: 0, down: Math.PI / 2, left: Math.PI };
+import { directions } from "./game.js";
 
-function drawArrow(ctx, arrow, badgeRadius) {
+export function createExit(arrow, board, start) {
   const [x, y] = arrow.cells[0];
+  const toEdge = {
+    up: y + 0.5,
+    right: board.width - x - 0.5,
+    down: board.height - y - 0.5,
+    left: x + 0.5,
+  };
+  // Include the rounded tail cap and the short shaft of a single-cell arrow.
+  const length = arrow.cells.length === 1 ? 0.34 : arrow.cells.length - 1;
+  const distance = toEdge[arrow.direction] + length + 0.075;
+  const duration = Math.min(1100, Math.max(160, distance * 80));
+  // Successful exits disarm bombs immediately.
+  return { arrow: { direction: arrow.direction, cells: arrow.cells }, start, duration, distance };
+}
+
+export function exitPath(arrow, distance) {
+  const { cells, direction } = arrow;
+  if (distance <= 0) return cells;
+  const [x, y] = cells[0];
+  const [dx, dy] = directions[direction];
+  const forward = (steps) => [x + dx * steps, y + dy * steps];
+  const head = forward(distance);
+  if (cells.length === 1) return [head];
+
+  // Extend the head and trim exactly the same length off the original tail.
+  const remaining = cells.length - 1 - distance;
+  if (remaining <= 0) return [head, forward(-remaining)];
+
+  const index = Math.floor(remaining);
+  const path = [head, ...cells.slice(0, index + 1)];
+  const fraction = remaining - index;
+  if (fraction > 0) {
+    const [ax, ay] = cells[index];
+    const [bx, by] = cells[index + 1];
+    path.push([ax + (bx - ax) * fraction, ay + (by - ay) * fraction]);
+  }
+  return path;
+}
+
+function drawArrow(ctx, arrow, badgeRadius, distance = 0) {
+  const path = exitPath(arrow, distance);
+  const [x, y] = path[0];
   ctx.save();
   ctx.translate(x + 0.5, y + 0.5);
-  ctx.strokeStyle = ctx.fillStyle = "#101317";
-  ctx.lineWidth = 0.145;
+  ctx.fillStyle = "#101317";
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  for (let i = 1; i < arrow.cells.length; i++) {
-    const [cx, cy] = arrow.cells[i];
+  for (let i = 1; i < path.length; i++) {
+    const [cx, cy] = path[i];
     ctx.lineTo(cx - x, cy - y);
   }
-  ctx.rotate(angles[arrow.direction]);
+  const [dx, dy] = directions[arrow.direction];
+  ctx.rotate(Math.atan2(dy, dx));
   // A single-cell arrow needs a short shaft of its own.
   ctx.moveTo(arrow.cells.length === 1 ? -0.34 : 0, 0);
   ctx.lineTo(0.12, 0);
+  // Separate paths when two exits cross a newly freed cell.
+  if (distance > 0) {
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 0.245;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = 0.145;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(0.4, 0);
-  ctx.lineTo(-0.015, -0.255);
+  ctx.moveTo(-0.015, -0.255);
+  ctx.lineTo(0.4, 0);
   ctx.lineTo(-0.015, 0.255);
+  if (distance > 0) {
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 0.1;
+    ctx.stroke();
+  }
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -49,19 +103,29 @@ function drawArrow(ctx, arrow, badgeRadius) {
   }
 }
 
-export function renderBoard(canvas, state) {
-  canvas.style.setProperty("--board-ratio", state.width / state.height);
+export function renderBoard(canvas, state, exits = [], now = 0) {
+  const boardRatio = String(state.width / state.height);
+  if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
+    canvas.style.setProperty("--board-ratio", boardRatio);
+  }
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(rect.width * ratio);
-  canvas.height = Math.round(rect.height * ratio);
+  const width = Math.round(rect.width * ratio);
+  const height = Math.round(rect.height * ratio);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
 
   // Draw in grid coordinates so each cell spans one unit at every resolution.
   const ctx = canvas.getContext("2d");
   ctx.setTransform(canvas.width / state.width, 0, 0, canvas.height / state.height, 0, 0);
+  ctx.clearRect(0, 0, state.width, state.height);
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
   for (const arrow of state.arrows) {
     drawArrow(ctx, arrow, badgeRadius);
+  }
+  for (const exit of exits) {
+    const progress = (now - exit.start) / exit.duration;
+    drawArrow(ctx, exit.arrow, badgeRadius, progress * exit.distance);
   }
 }

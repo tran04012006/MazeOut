@@ -34,10 +34,10 @@
 - [x] Support high-DPI displays
 
 ## Phase 5 — Input and Interaction
-- [ ] Implement pointer events
-- [ ] Convert screen coordinates to grid coordinates
-- [ ] Handle valid interactions
-- [ ] Handle invalid interactions
+- [x] Implement pointer events
+- [x] Convert screen coordinates to grid coordinates
+- [x] Handle valid interactions
+- [x] Handle invalid interactions
 
 ## Phase 6 — Game Flow
 - [ ] Implement win condition
@@ -48,7 +48,7 @@
 - [ ] Implement final completion state
 
 ## Phase 7 — Animation and Feedback
-- [ ] Implement concurrent arrow exit animations
+- [x] Implement concurrent arrow exit animations
 - [ ] Implement invalid move feedback
 - [ ] Prevent repeated input on animating arrows and disable board input during outcome dialogs
 - [ ] Improve interaction smoothness

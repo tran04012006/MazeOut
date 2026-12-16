@@ -16,6 +16,7 @@ body {
 }
 
 main {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: clamp(1rem, 4vmin, 2.25rem);
@@ -38,7 +39,10 @@ canvas {
   --rim: clamp(6px, 1.5vmin, 14px);
   display: block;
   width: min(40rem, 88vw, calc(76vh * var(--board-ratio, 1)));
-  width: min(40rem, 88vw, calc(76svh * var(--board-ratio, 1)));
+  width: min(40rem, 88vw, calc(min(76svh, 100svh - 7.5rem) * var(--board-ratio, 1)));
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
   height: auto;
   aspect-ratio: var(--board-ratio, 1);
   background: white;
@@ -47,4 +51,14 @@ canvas {
     0 0 0 var(--rim) white,
     0 5px 0 var(--rim) #cedfdf,
     0 18px 44px var(--rim) #18334216;
+}
+
+#move-status {
+  position: absolute;
+  top: calc(100% + clamp(1rem, 3.7vmin, 2rem));
+  margin: 0;
+  color: #a33735;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
