@@ -21,11 +21,11 @@
 - [x] Support dynamic level count
 
 ## Phase 3 — Core Game Logic
-- [ ] Define game state
-- [ ] Implement grid representation
-- [ ] Implement movement validation for arrows spanning one or more cells
-- [ ] Implement state transitions
-- [ ] Write unit tests
+- [x] Define game state
+- [x] Implement grid representation
+- [x] Implement movement validation for arrows spanning one or more cells
+- [x] Implement state transitions
+- [x] Write unit tests
 
 ## Phase 4 — Canvas Rendering
 - [ ] Render the board
