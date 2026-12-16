@@ -36,9 +36,28 @@ const SPARK_COUNT = 12;
 
 export function drawRipples(ctx, ripples, now) {
   ctx.save();
-  for (const { x, y, start } of ripples) {
+  for (const { x, y, start, type } of ripples) {
     const t = clamp01((now - start) / RIPPLE_DURATION);
     if (t >= 1) continue;
+    if (type === "trail") {
+      ctx.save();
+
+      const life = 1 - t;
+      const radius = 0.18 * life;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+      glow.addColorStop(0.3, "rgba(94, 234, 212, 0.9)");
+      glow.addColorStop(1, "rgba(45, 212, 191, 0)");
+
+      ctx.globalAlpha = life;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      continue;
+    }
     const seed = x * 13.37 + y * 7.77 + (start % 10000) * 0.001;
 
     // 1. Quầng sáng

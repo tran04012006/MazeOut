@@ -224,6 +224,15 @@ async function start() {
       if (state.status === "Playing")
         ripples.push({ ...point, start: performance.now() });
     },
+    (point) => {
+      if (state.status === "Playing") {
+        ripples.push({
+          ...point,
+          start: performance.now(),
+          type: "trail",
+        });
+      }
+    },
   );
 
   function resumePausedGame() {

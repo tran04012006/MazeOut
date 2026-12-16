@@ -16,12 +16,36 @@ export function pointerToCell(event, rect, board) {
   return point && { x: Math.floor(point.x), y: Math.floor(point.y) };
 }
 
-export function bindBoardInput(canvas, getBoard, onSelect, onPointerDown) {
+export function bindBoardInput(
+  canvas,
+  getBoard,
+  onSelect,
+  onPointerDown,
+  onPointerMove
+) {
   let press = null;
+  let lastTrailTime = -Infinity;
 
   function cellAt(event) {
     return pointerToCell(event, canvas.getBoundingClientRect(), getBoard());
   }
+
+  canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+
+    const now = performance.now();
+    if (now - lastTrailTime < 16) return;
+
+    const point = pointerPosition(
+      event,
+      canvas.getBoundingClientRect(),
+      getBoard()
+    );
+    if (!point) return;
+
+    lastTrailTime = now;
+    onPointerMove?.(point);
+  });
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
