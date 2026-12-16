@@ -1,16 +1,21 @@
-export function pointerToCell({ clientX, clientY }, rect, board) {
+function pointerPosition({ clientX, clientY }, rect, board) {
   // Pointer coordinates and the canvas rectangle both use CSS pixels, even on HiDPI.
   const x = clientX - rect.left;
   const y = clientY - rect.top;
   if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
 
   return {
-    x: Math.floor(x * board.width / rect.width),
-    y: Math.floor(y * board.height / rect.height),
+    x: x * board.width / rect.width,
+    y: y * board.height / rect.height,
   };
 }
 
-export function bindBoardInput(canvas, getBoard, onSelect) {
+export function pointerToCell(event, rect, board) {
+  const point = pointerPosition(event, rect, board);
+  return point && { x: Math.floor(point.x), y: Math.floor(point.y) };
+}
+
+export function bindBoardInput(canvas, getBoard, onSelect, onPointerDown) {
   let press = null;
 
   function cellAt(event) {
@@ -18,12 +23,14 @@ export function bindBoardInput(canvas, getBoard, onSelect) {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (press || !event.isPrimary || event.button !== 0) return;
-    const cell = cellAt(event);
-    if (!cell) return;
+    if (event.button !== 0) return;
+    const point = pointerPosition(event, canvas.getBoundingClientRect(), getBoard());
+    if (!point) return;
+    onPointerDown?.(point);
+    if (press || !event.isPrimary) return;
 
     canvas.setPointerCapture(event.pointerId);
-    press = { pointerId: event.pointerId, cell };
+    press = { pointerId: event.pointerId, cell: { x: Math.floor(point.x), y: Math.floor(point.y) } };
   });
 
   canvas.addEventListener("pointerup", (event) => {

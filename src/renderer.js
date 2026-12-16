@@ -1,6 +1,99 @@
 import { directions } from "./game.js";
 
 export const BLOCKED_DURATION = 250;
+export const RIPPLE_DURATION = 250;
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const easeOut = (t, p = 3) => 1 - (1 - t) ** p;
+
+// Ngẫu nhiên cố định theo seed, để hạt không nhảy vị trí giữa các frame
+function rand(seed) {
+  const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function drawStar(ctx, x, y, size, rotation) {
+  const k = size * 0.12;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.quadraticCurveTo(k, -k, size, 0);
+  ctx.quadraticCurveTo(k, k, 0, size);
+  ctx.quadraticCurveTo(-k, k, -size, 0);
+  ctx.quadraticCurveTo(-k, -k, 0, -size);
+  ctx.fill();
+  ctx.restore();
+}
+
+const SPARK_COLORS = ["#07877a", "#2dd4bf", "#5eead4", "#fbbf24", "#fde68a"];
+const SPARK_COUNT = 12;
+
+export function drawRipples(ctx, ripples, now) {
+  ctx.save();
+  for (const { x, y, start } of ripples) {
+    const t = clamp01((now - start) / RIPPLE_DURATION);
+    if (t >= 1) continue;
+    const seed = x * 13.37 + y * 7.77 + (start % 10000) * 0.001;
+
+    // 1. Quầng sáng
+    const glowR = 0.15 + 0.4 * easeOut(t);
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, glowR);
+    glow.addColorStop(0, "rgba(94, 234, 212, 0.55)");
+    glow.addColorStop(0.5, "rgba(45, 212, 191, 0.2)");
+    glow.addColorStop(1, "rgba(45, 212, 191, 0)");
+    ctx.globalAlpha = (1 - t) ** 2;
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, glowR, 0, 2 * Math.PI);
+    ctx.fill();
+
+    // 2. Hai vòng sóng lệch pha, mảnh dần
+    for (const [delay, color, maxR] of [
+      [0, "#07877a", 0.48],
+      [0.18, "#2dd4bf", 0.36],
+    ]) {
+      const p = clamp01((t - delay) / (1 - delay));
+      if (p <= 0) continue;
+      ctx.globalAlpha = 0.75 * (1 - p) ** 1.5;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.008 + 0.05 * (1 - p);
+      ctx.beginPath();
+      ctx.arc(x, y, 0.06 + maxR * easeOut(p), 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+
+    // 3. Chớp sáng ở tâm
+    const flash = clamp01(t / 0.35);
+    if (flash < 1) {
+      ctx.globalAlpha = 1 - flash;
+      ctx.fillStyle = "#fffbea";
+      drawStar(ctx, x, y, 0.12 + 0.22 * easeOut(flash), flash * 0.8);
+    }
+
+    // 4. Sao lấp lánh bay ra
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const r1 = rand(seed + i),
+        r2 = rand(seed + i + 50),
+        r3 = rand(seed + i + 100);
+      const life = clamp01(t / (0.6 + 0.4 * r3));
+      if (life >= 1) continue;
+      const angle = ((i + r1 * 0.8) / SPARK_COUNT) * 2 * Math.PI;
+      const dist = 0.08 + (0.28 + 0.32 * r2) * easeOut(life);
+      const px = x + Math.cos(angle) * dist;
+      const py = y + Math.sin(angle) * dist + 0.12 * life * life;
+      const twinkle = 0.65 + 0.35 * Math.sin(life * 18 + r1 * 6.28);
+      const size =
+        (0.035 + 0.055 * r3) * Math.sin(Math.PI * Math.sqrt(life)) * twinkle;
+      ctx.globalAlpha = (1 - life ** 2) * twinkle;
+      ctx.fillStyle =
+        SPARK_COLORS[(i + Math.floor(r2 * 5)) % SPARK_COLORS.length];
+      drawStar(ctx, px, py, size, r1 * Math.PI + life * 2);
+    }
+  }
+  ctx.restore();
+}
 
 export function createExit(arrow, board, start) {
   const [x, y] = arrow.cells[0];

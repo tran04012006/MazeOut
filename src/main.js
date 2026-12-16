@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels } from "./levels.js";
-import { BLOCKED_DURATION, createExit, renderBoard } from "./renderer.js";
+import { BLOCKED_DURATION, RIPPLE_DURATION, createExit, drawRipples, renderBoard } from "./renderer.js";
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
@@ -52,16 +52,23 @@ async function start() {
   let levelIndex = 0;
   let state;
   let exits = [];
+  let ripples = [];
   const blockedUntil = new Map();
   let playTime = 0;
   let lastTick;
   let frameId;
   function draw() {
-    if (!game.hidden) renderBoard(canvas, state, exits, playTime, blockedUntil);
+    if (game.hidden) return;
+    renderBoard(canvas, state, exits, playTime, blockedUntil);
+    if (ripples.length) drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
   function pause() {
     cancelAnimationFrame(frameId);
+    if (ripples.length) {
+      ripples = [];
+      draw();
+    }
     resetInput();
     moveStatus.textContent = "";
     if (state.status === "Paused") pauseMenu.showModal();
@@ -86,7 +93,8 @@ async function start() {
     const badgeChanged = previous.arrows !== state.arrows && state.arrows.some((arrow, i) =>
       Math.ceil(arrow.bombCountdown ?? 0) !== Math.ceil(previous.arrows[i].bombCountdown ?? 0)
     );
-    const redraw = exits.length > 0 || blockedUntil.size > 0 || badgeChanged;
+    const redraw = exits.length > 0 || blockedUntil.size > 0 || badgeChanged || ripples.length > 0;
+    if (ripples.length) ripples = ripples.filter((ripple) => now - ripple.start < RIPPLE_DURATION);
     for (const [id, end] of blockedUntil) {
       if (playTime >= end) blockedUntil.delete(id);
     }
@@ -123,6 +131,7 @@ async function start() {
     resetInput();
     state = createGameState(levels[levelIndex]);
     exits = [];
+    ripples = [];
     blockedUntil.clear();
     playTime = 0;
     levelLabel.textContent = `Level ${levelIndex + 1}`;
@@ -151,6 +160,8 @@ async function start() {
       exits.push(createExit(arrow, previous, playTime));
       draw();
     }
+  }, (point) => {
+    if (state.status === "Playing") ripples.push({ ...point, start: performance.now() });
   });
 
   function resumePausedGame() {

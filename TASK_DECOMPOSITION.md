@@ -53,7 +53,7 @@
 - [x] Implement invalid move feedback
 - [x] Prevent repeated input on animating arrows and disable board input during outcome dialogs
 - [x] Improve interaction smoothness
-- [ ] Implement pointer click and tap effects
+- [x] Implement pointer click and tap effects
 - [ ] Implement arrow color transition during successful exit
 - [ ] Implement sparkling particle trails following arrow tails
 
