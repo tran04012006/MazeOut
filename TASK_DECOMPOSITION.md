@@ -57,13 +57,13 @@
 - [x] Implement arrow color transition during successful exit
 - [x] Implement sparkling particle trails following arrow tails
 - [x] Reveal arrows one at a time from tail to tip at level start
-- [ ] Add effect that follows the mouse cursor
+- [x] Add effect that follows the mouse cursor
 
 ## Phase 8 — Level Solver
-- [] Implement solvability checker
-- [] Reuse existing game rules
-- [] Return a solution sequence when available
-- [] Test solvable and unsolvable configurations
+- [x] Implement solvability checker
+- [x] Reuse existing game rules
+- [x] Return a solution sequence when available
+- [x] Test solvable and unsolvable configurations
 
 ## Phase 9 — Level Design
 - [ ] Create five original levels in the Open Lanes style
