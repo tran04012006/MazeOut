@@ -110,7 +110,8 @@ export function createExit(arrow, board, start) {
     left: x + 0.5,
   };
   // Include the rounded tail cap and the short shaft of a single-cell arrow.
-  const length = arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : arrow.cells.length - 1;
+  const length =
+    arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : arrow.cells.length - 1;
   const distance = toEdge[arrow.direction] + length + 0.075;
   const duration = Math.min(1100, Math.max(160, distance * 80));
   // Successful exits disarm bombs immediately.
@@ -157,7 +158,8 @@ function strokeGradientBody(ctx, arrow, path, colorAt) {
     [dx * 0.12, dy * 0.12],
     ...path.map(([px, py]) => [px - x, py - y]),
   ];
-  if (arrow.cells.length === 1) points.push([-dx * SINGLE_CELL_SHAFT, -dy * SINGLE_CELL_SHAFT]);
+  if (arrow.cells.length === 1)
+    points.push([-dx * SINGLE_CELL_SHAFT, -dy * SINGLE_CELL_SHAFT]);
   const lengths = points
     .slice(1)
     .map(([px, py], i) => Math.hypot(px - points[i][0], py - points[i][1]));
@@ -192,7 +194,14 @@ function strokeGradientBody(ctx, arrow, path, colorAt) {
   }
 }
 
-function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR, reveal = 1) {
+function drawArrow(
+  ctx,
+  arrow,
+  badgeRadius,
+  distance = 0,
+  color = IDLE_COLOR,
+  reveal = 1,
+) {
   const colorAt = typeof color === "function" ? color : null;
   if (colorAt) color = colorAt(0);
   const path = exitPath(arrow, distance);
@@ -238,7 +247,12 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR, re
   if (reveal < 1) {
     // Uncover the triangle from its base to its tip after the shaft reaches it.
     ctx.beginPath();
-    ctx.rect(-0.015, -0.26, Math.max(0, revealedLength - shaftLength + 0.015), 0.52);
+    ctx.rect(
+      -0.015,
+      -0.26,
+      Math.max(0, revealedLength - shaftLength + 0.015),
+      0.52,
+    );
     ctx.clip();
   }
 
@@ -262,7 +276,8 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR, re
     const badgeY =
       y + (arrow.direction === "up" ? 1 - badgeRadius : badgeRadius);
     ctx.save();
-    if (reveal < 1) ctx.globalAlpha *= clamp01((revealedLength - shaftLength) / tipLength);
+    if (reveal < 1)
+      ctx.globalAlpha *= clamp01((revealedLength - shaftLength) / tipLength);
     ctx.translate(badgeX, badgeY);
     ctx.scale(badgeRadius, badgeRadius);
     ctx.fillStyle = "#183342";
@@ -460,7 +475,10 @@ function drawTailSparks(ctx, exit, progress, seed) {
     const x = tailX + 0.5 - dx * shaft + Math.cos(phase) * drift;
     const y = tailY + 0.5 - dy * shaft + Math.sin(phase) * drift;
     ctx.globalAlpha = (1 - age) * brightness * clamp01((1 - progress) / 0.12);
-    ctx.fillStyle = paletteColor(palette, RAINBOW_SPREAD - (bornAt / exit.distance) * RAINBOW_CYCLES);
+    ctx.fillStyle = paletteColor(
+      palette,
+      RAINBOW_SPREAD - (bornAt / exit.distance) * RAINBOW_CYCLES,
+    );
     drawStar(ctx, x, y, SIZE * brightness * (1 - age), phase + age);
   }
   ctx.restore();
@@ -561,7 +579,14 @@ function findBlocker(state, arrow) {
   }
 }
 
-export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil, entranceProgress = 1) {
+export function renderBoard(
+  canvas,
+  state,
+  exits = [],
+  now = 0,
+  blockedUntil,
+  entranceProgress = 1,
+) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
     canvas.style.setProperty("--board-ratio", boardRatio);
@@ -588,12 +613,13 @@ export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil, en
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
   if (entranceProgress < 1) {
-    const position = entranceProgress * state.arrows.length;
-    for (let i = 0; i < position; i++) {
-      const t = Math.min(1, position - i);
-      const reveal = t * t * (3 - 2 * t);
-      drawArrow(ctx, state.arrows[i], badgeRadius, 0, IDLE_COLOR, reveal);
+    const t = entranceProgress;
+    const reveal = t * t * (3 - 2 * t);
+
+    for (const arrow of state.arrows) {
+      drawArrow(ctx, arrow, badgeRadius, 0, IDLE_COLOR, reveal);
     }
+
     return;
   }
   const reduceMotion = window.matchMedia(
