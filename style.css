@@ -142,7 +142,7 @@ canvas {
   display: block;
   width: min(40rem, 88vw, calc(76vh * var(--board-ratio, 1)));
   width: min(40rem, 88vw, calc(var(--board-height) * var(--board-ratio, 1)));
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
   cursor: pointer;
   height: auto;

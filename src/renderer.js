@@ -168,7 +168,8 @@ export function exitPath(arrow, distance) {
   return path;
 }
 
-const IDLE_COLOR = "rgb(16, 19, 23)";
+const IDLE_COLOR = "#183342";
+const HOVER_COLOR = "#00BFA5";
 // Tô thân arrow bằng nhiều đoạn ngắn để màu chuyển dần từ đầu (t = 0) đến đuôi (t = 1)
 function strokeGradientBody(ctx, arrow, path, colorAt) {
   const [x, y] = path[0];
@@ -605,6 +606,7 @@ export function renderBoard(
   now = 0,
   blockedUntil,
   entranceProgress = 1,
+  highlightedArrowId = null,
 ) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
@@ -656,7 +658,8 @@ export function renderBoard(
   for (const arrow of state.arrows) {
     const end = blockedUntil?.get(arrow.id);
     if (end === undefined || now >= end) {
-      drawArrow(ctx, arrow, badgeRadius);
+      const color = arrow.id === highlightedArrowId ? HOVER_COLOR : IDLE_COLOR;
+      drawArrow(ctx, arrow, badgeRadius, 0, color);
       const blinkEnd = blinking.get(arrow.id);
       if (blinkEnd !== undefined) {
         const t = clamp01(1 - (blinkEnd - now) / BLOCKED_DURATION);

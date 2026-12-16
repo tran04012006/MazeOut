@@ -38,6 +38,7 @@
 - [x] Convert screen coordinates to grid coordinates
 - [x] Handle valid interactions
 - [x] Handle invalid interactions
+- [x] Highlight the whole arrow on hover or press and select it on release over the same arrow
 
 ## Phase 6 — Game Flow
 - [x] Implement win condition
@@ -66,9 +67,9 @@
 - [x] Test solvable and unsolvable configurations
 
 ## Phase 9 — Level Design
-- [ ] Create five original levels in the Open Lanes style
-- [ ] Increase difficulty progressively
-- [ ] Verify adding a sixth level without code changes
+- [x] Create five original levels in the Open Lanes style
+- [x] Increase difficulty progressively (5, 8, 12, 16 and 21 arrows with dependency depths of 1, 2, 3, 5 and 7)
+- [x] Verify adding a sixth level without code changes (loaded a sixth JSON entry in memory and confirmed game completion after its last exit)
 
 ## Phase 10 — Testing
 - [ ] Test edge cases

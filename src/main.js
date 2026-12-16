@@ -88,10 +88,20 @@ async function start() {
   let playTime = 0;
   let lastTick;
   let frameId;
+  let highlightedArrowId = null;
+
   function draw() {
     if (game.hidden) return;
     const entranceProgress = Math.min(1, playTime / ENTRANCE_DURATION);
-    renderBoard(canvas, state, exits, playTime, blockedUntil, entranceProgress);
+    renderBoard(
+      canvas,
+      state,
+      exits,
+      playTime,
+      blockedUntil,
+      entranceProgress,
+      highlightedArrowId,
+    );
     if (ripples.length)
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
@@ -194,6 +204,18 @@ async function start() {
       : null;
   }
 
+  function arrowAt(cell) {
+    const board = interactiveBoard();
+    return board && cell ? getArrowIdAt(board, cell.x, cell.y) : null;
+  }
+
+  function updateHighlight(cell) {
+    const nextId = arrowAt(cell);
+    if (highlightedArrowId === nextId) return;
+    highlightedArrowId = nextId;
+    draw();
+  }
+
   const resetInput = bindBoardInput(
     canvas,
     interactiveBoard,
@@ -233,6 +255,8 @@ async function start() {
         });
       }
     },
+    updateHighlight,
+    arrowAt,
   );
 
   function resumePausedGame() {

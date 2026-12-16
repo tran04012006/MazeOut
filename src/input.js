@@ -21,7 +21,9 @@ export function bindBoardInput(
   getBoard,
   onSelect,
   onPointerDown,
-  onPointerMove
+  onPointerMove,
+  onHighlight,
+  getArrowAt = ({ x, y }) => `${x},${y}`,
 ) {
   let press = null;
   let lastTrailTime = -Infinity;
@@ -47,6 +49,22 @@ export function bindBoardInput(
     onPointerMove?.(point);
   });
 
+  canvas.addEventListener("pointermove", (event) => {
+    if (!event.isPrimary) return;
+    if (press && press.pointerId !== event.pointerId) return;
+    if (!press && event.pointerType !== "mouse") return;
+
+    const cell = cellAt(event);
+    const onPressedArrow = press && cell && getArrowAt(cell) === press.arrowId;
+    onHighlight?.(!press || onPressedArrow ? cell : null);
+  });
+
+  canvas.addEventListener("pointerleave", (event) => {
+    if (event.isPrimary && (!press || press.pointerId === event.pointerId)) {
+      onHighlight?.(null);
+    }
+  });
+
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     const point = pointerPosition(event, canvas.getBoundingClientRect(), getBoard());
@@ -55,21 +73,27 @@ export function bindBoardInput(
     if (press || !event.isPrimary) return;
 
     canvas.setPointerCapture(event.pointerId);
-    press = { pointerId: event.pointerId, cell: { x: Math.floor(point.x), y: Math.floor(point.y) } };
+    const cell = { x: Math.floor(point.x), y: Math.floor(point.y) };
+    press = { pointerId: event.pointerId, cell, arrowId: getArrowAt(cell) };
+    onHighlight?.(cell);
   });
 
   canvas.addEventListener("pointerup", (event) => {
     if (event.pointerId !== press?.pointerId) return;
-    const start = press.cell;
-    press = null;
+    const start = press;
     const end = cellAt(event);
-    if (event.button === 0 && end && start.x === end.x && start.y === end.y) {
-      onSelect(end.x, end.y);
+    press = null;
+    onHighlight?.(null);
+    if (event.button !== 0 || !end || start.arrowId == null) return;
+    if (getArrowAt(end) === start.arrowId) {
+      onSelect(start.cell.x, start.cell.y);
     }
   });
 
   function cancelPress(event) {
-    if (event.pointerId === press?.pointerId) press = null;
+    if (event.pointerId !== press?.pointerId) return;
+    press = null;
+    onHighlight?.(null);
   }
 
   canvas.addEventListener("pointercancel", cancelPress);
@@ -77,5 +101,6 @@ export function bindBoardInput(
 
   return () => {
     press = null;
+    onHighlight?.(null);
   };
 }
