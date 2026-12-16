@@ -108,11 +108,13 @@ export function createExit(arrow, board, start) {
   const distance = toEdge[arrow.direction] + length + 0.075;
   const duration = Math.min(1100, Math.max(160, distance * 80));
   // Successful exits disarm bombs immediately.
+  const palette = Math.floor(Math.random() * ARROW_PALETTES.length);
   return {
     arrow: { direction: arrow.direction, cells: arrow.cells },
     start,
     duration,
     distance,
+    palette,
   };
 }
 
@@ -320,7 +322,30 @@ const RAINBOW_SPREAD = 0.85; // phần cầu vồng hiện cùng lúc trên thâ
 const ORBIT_TURNS = 2.5; // số vòng xoay trong một lần bay
 const ORBIT_RADIUS = 0.58;
 
-export function rainbow(t) {
+export // Bảng màu cho arrow, mỗi lần bay chọn ngẫu nhiên một bảng
+const ARROW_PALETTES = [
+  ["#ffbb5c", "#ff9b50", "#e35e3f", "#c63c2f"], // Màu ấm
+  ["#f7f4eb", "#91c9e4", "#749bc2", "#749bc2"], // Màu lạnh
+  ["#ffedaf", "#feb07f", "#ff52a2", "#f4145a"], // Màu vui vẻ
+  ["#6d8293", "#969696", "#8b5354", "#c3ae9d"], // Màu buồn
+  ["#96b6c5", "#adc3ce", "#efe0c9", "#f0f0e8"], // Màu dịu
+  ["#00ffd1", "#30c6d4", "#ffff01", "#ff1d1e"], // Màu năng động
+].map((palette) =>
+  palette.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))),
+);
+
+function paletteColor(palette, t) {
+  // Đi xuôi rồi ngược bảng màu, để vòng lặp không có chỗ nhảy màu
+  const u = ((t % 1) + 1) % 1;
+  const pos = (1 - Math.abs(2 * u - 1)) * (palette.length - 1);
+  const i = Math.min(palette.length - 2, Math.floor(pos));
+  const k = pos - i;
+  const from = palette[i],
+    to = palette[i + 1];
+  return `rgb(${from.map((v, j) => Math.round(v + (to[j] - v) * k)).join(", ")})`;
+}
+
+function rainbow(t) {
   // Đường cong Catmull-Rom qua các mốc hue: tốc độ đổi màu không bị giật ở mỗi mốc
   const n = RAINBOW.length - 1;
   const pos = (((t % 1) + 1) % 1) * n;
@@ -460,7 +485,10 @@ function drawExit(ctx, exit, badgeRadius, progress) {
   ctx.save();
   ctx.globalAlpha *= 1 - clamp01((progress - 0.8) / 0.2);
   drawArrow(ctx, exit.arrow, badgeRadius, progress * exit.distance, (t) =>
-    rainbow(t * RAINBOW_SPREAD - progress * RAINBOW_CYCLES),
+    paletteColor(
+      ARROW_PALETTES[exit.palette],
+      t * RAINBOW_SPREAD - progress * RAINBOW_CYCLES,
+    ),
   );
   ctx.restore();
 
