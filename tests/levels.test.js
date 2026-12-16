@@ -98,6 +98,24 @@ test("rejects invalid bomb countdowns and directions", () => {
   }
 });
 
+test("requires two reciprocal non-bomb partners with compatible exit paths", () => {
+  const board = level();
+  const [a] = board.arrows;
+  const b = { id: "b", direction: "right", cells: [[1, 0]] };
+  board.arrows.push(b);
+  for (const invalid of [null, "missing", "a", "b"]) {
+    a.partnerId = invalid;
+    assert.throws(() => validateLevels([board]), /partner/);
+  }
+  b.partnerId = "a";
+  validateLevels([board]);
+  a.bombCountdown = 10;
+  assert.throws(() => validateLevels([board]), /bomb/);
+  delete a.bombCountdown;
+  a.direction = "right";
+  assert.throws(() => validateLevels([board]), /exit together/);
+});
+
 test("rejects empty or malformed cells and all four out-of-bounds edges", () => {
   const board = level();
   for (const cells of [undefined, [], {}, [null], [[0]], [[0, 0, 0]], [[1.5, 1]], [["0", 0]]]) {

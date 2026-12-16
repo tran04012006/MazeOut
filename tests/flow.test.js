@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  advanceTime, continueGame, createGameState, finishLevel, moveArrow, pauseGame,
+  advanceTime,
+  continueGame,
+  createGameState,
+  finishLevel,
+  moveArrow,
+  pauseGame,
 } from "../src/game.js";
 
 const level = {
-  id: "timers", width: 4, height: 2, timeLimit: 10,
+  id: "timers",
+  width: 4,
+  height: 2,
+  timeLimit: 10,
   arrows: [
     { id: "a", direction: "up", cells: [[0, 0]], bombCountdown: 2 },
     { id: "b", direction: "up", cells: [[1, 0]], bombCountdown: 5 },
@@ -37,7 +45,7 @@ test("pause cannot replace a loss or a completed game", () => {
   assert.equal(pauseGame(won), won);
 });
 
-test("bombs count down independently, explode once and leave normal arrows", () => {
+test("bombs count down independently, explode and restart their countdown", () => {
   const start = createGameState(level);
   const before = advanceTime(start, 1.5);
   assert.equal(before.timeRemaining, 8.5);
@@ -45,9 +53,12 @@ test("bombs count down independently, explode once and leave normal arrows", () 
   assert.equal(before.hearts, 3);
   const after = advanceTime(before, 0.5);
   assert.equal(after.hearts, 2);
-  assert.equal(after.arrows[0].bombCountdown, undefined);
+  assert.equal(after.arrows[0].bombCountdown, 2);
   assert.equal(after.grid[0][0], "a");
   assert.equal(advanceTime(after, 0.25).hearts, 2);
+  const again = advanceTime(advanceTime(after, 1), 1);
+  assert.equal(again.hearts, 0);
+  assert.equal(again.arrows[0].bombCountdown, 2);
   assert.equal(start.arrows[0].bombCountdown, 2);
   assert.deepEqual(createGameState(level), start);
 });
@@ -63,8 +74,8 @@ test("a long frame stops when the last heart is lost and resumes from that insta
   const lost = advanceTime(createGameState(level), 20);
   assert.equal(lost.status, "OutOfHearts");
   assert.equal(lost.hearts, 0);
-  assert.equal(lost.timeRemaining, 5);
-  assert.equal(lost.arrows[3].bombCountdown, 2);
+  assert.equal(lost.timeRemaining, 6);
+  assert.equal(lost.arrows[3].bombCountdown, 3);
   assert.equal(advanceTime(lost, 10), lost);
   assert.equal(moveArrow(lost, "d"), lost);
   const resumed = continueGame(lost);
@@ -88,10 +99,13 @@ test("timeout freezes the board and Continue restores 30 seconds with the same h
 
 test("simultaneous bomb and timer losses never resume with zero time or hearts", () => {
   const arrows = level.arrows.map((arrow) => ({ ...arrow, bombCountdown: 1 }));
-  const lost = advanceTime(createGameState({ ...level, arrows, timeLimit: 1 }), 1);
+  const lost = advanceTime(
+    createGameState({ ...level, arrows, timeLimit: 1 }),
+    1,
+  );
   assert.equal(lost.hearts, 0);
   assert.equal(lost.status, "OutOfHearts");
-  assert.ok(lost.arrows.every((arrow) => arrow.bombCountdown === undefined));
+  assert.ok(lost.arrows.every((arrow) => arrow.bombCountdown === 1));
   const timedOut = continueGame(lost);
   assert.equal(timedOut.status, "TimeOut");
   assert.equal(timedOut.hearts, 1);

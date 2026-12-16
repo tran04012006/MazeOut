@@ -68,10 +68,12 @@
 
 ## Phase 9 — Level Design
 - [x] Create five original levels in the Open Lanes style
-- [x] Increase difficulty progressively (5, 8, 12, 16 and 21 arrows with dependency depths of 1, 2, 3, 5 and 7)
+- [x] Increase difficulty progressively (5, 8, 16, 18 and 21 arrows with dependency depths of 1, 2, 5, 6 and 8)
+- [x] Introduce bombs in Crossing Lanes, teach paired exits in Soulmate Connection and combine both mechanics in Center Release
 - [x] Verify adding a sixth level without code changes (loaded a sixth JSON entry in memory and confirmed game completion after its last exit)
 
 ## Phase 10 — Testing
+- [x] Verify startup module imports and initialize Open Lanes with five arrows
 - [ ] Test edge cases
 - [ ] Test restart consistency
 - [ ] Test desktop and mobile layouts

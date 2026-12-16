@@ -32,16 +32,16 @@ All levels use the [Open Lanes visual style](LEVEL_DESIGN.md#visual-style-for-ev
 
 ## Bomb Arrows
 
-- Bomb Arrows are introduced starting from Level 4.
-- Each Bomb Arrow has an individual countdown defined in JSON.
-- The countdown starts when the level begins.
-- The countdown runs only while the game is in `Playing`.
-- A successful move immediately disarms the bomb.
-- When the countdown reaches zero, the player loses one heart.
-- An exploded Bomb Arrow becomes a normal arrow.
-- Each bomb can explode only once.
-- Restart restores all bomb countdowns.
-- Bomb Arrows follow the same movement and collision rules as normal arrows.
+Bomb Arrows first appear in Level 3.
+Each Bomb Arrow has an individual countdown defined in JSON.
+The countdown starts when the level begins.
+The countdown runs only while the game is in Playing.
+A successful move immediately disarms the bomb.
+When the countdown reaches zero, the player loses one heart.
+An exploded Bomb Arrow stays a bomb and restarts its countdown from the initial value.
+A bomb keeps exploding each time its countdown ends, until its arrow exits.
+Restart restores all bomb countdowns.
+Bomb Arrows follow the same movement and collision rules as normal arrows.
 
 ## Outcomes and Continue
 

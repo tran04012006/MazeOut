@@ -1,3 +1,5 @@
+import { canExit, createGameState } from "./game.js";
+
 const directions = ["up", "right", "down", "left"];
 
 export async function loadLevels() {
@@ -83,6 +85,22 @@ export function validateLevels(levels) {
         validateSeconds(arrow.bombCountdown, `${arrowLabel} bombCountdown`);
       }
       validateCells(arrow.cells, level, occupied, arrowLabel);
+    }
+    for (const arrow of level.arrows) {
+      if (arrow.partnerId === undefined) continue;
+      const partner = level.arrows.find((item) => item.id === arrow.partnerId);
+      if (!partner || partner === arrow || partner.partnerId !== arrow.id) {
+        throw new Error(`${label} arrow "${arrow.id}" requires a reciprocal partner`);
+      }
+      if (arrow.bombCountdown !== undefined) {
+        throw new Error(`${label} Soulmate arrow "${arrow.id}" cannot be a bomb`);
+      }
+      if (arrow.id < partner.id) {
+        const pairOnly = createGameState({ ...level, arrows: [arrow, partner] });
+        if (!canExit(pairOnly, arrow.id)) {
+          throw new Error(`${label} Soulmate pair "${arrow.id}", "${partner.id}" cannot exit together`);
+        }
+      }
     }
   }
 }

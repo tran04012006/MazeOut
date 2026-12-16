@@ -31,25 +31,29 @@ export function createGameState(level) {
 }
 
 export function advanceTime(state, seconds) {
-  if (state.status !== "Playing" || !Number.isFinite(seconds) || seconds <= 0) return state;
+  if (state.status !== "Playing" || !Number.isFinite(seconds) || seconds <= 0)
+    return state;
 
-  // A long frame must stop at the first loss, even if more bombs would expire later.
-  const timers = state.arrows
-    .filter((arrow) => arrow.bombCountdown !== undefined)
-    .map((arrow) => arrow.bombCountdown)
-    .sort((a, b) => a - b);
-  const lastHeartAt = timers[state.hearts - 1] ?? Infinity;
-  const elapsed = Math.min(seconds, state.timeRemaining, lastHeartAt);
-  const timeRemaining = state.timeRemaining - elapsed;
-  let hearts = state.hearts;
-  let arrows = state.arrows;
-  if (timers.length) {
+  let { hearts, arrows, timeRemaining } = state;
+  let left = Math.min(seconds, timeRemaining);
+  // Step from one explosion to the next, so a long frame stops exactly at the last heart.
+  while (left > 0 && hearts > 0) {
+    const timers = arrows
+      .filter((arrow) => arrow.bombCountdown !== undefined)
+      .map((arrow) => arrow.bombCountdown);
+    const step = Math.min(left, ...timers);
+    left -= step;
+    timeRemaining -= step;
+    if (!timers.length) continue;
     arrows = arrows.map((arrow) => {
       if (arrow.bombCountdown === undefined) return arrow;
-      const { bombCountdown, ...normal } = arrow;
-      if (bombCountdown > elapsed) return { ...normal, bombCountdown: bombCountdown - elapsed };
+      // The first tick remembers the full countdown, to restart from after an explosion.
+      const bombDuration = arrow.bombDuration ?? arrow.bombCountdown;
+      const bombCountdown = arrow.bombCountdown - step;
+      if (bombCountdown > 1e-9)
+        return { ...arrow, bombDuration, bombCountdown };
       hearts = Math.max(0, hearts - 1);
-      return normal;
+      return { ...arrow, bombDuration, bombCountdown: bombDuration };
     });
   }
   let status = "Playing";
@@ -78,7 +82,10 @@ export function continueGame(state) {
 
 export function finishLevel(state, hasNextLevel) {
   if (state.status !== "Playing" || state.arrows.length) return state;
-  return { ...state, status: hasNextLevel ? "LevelCompleted" : "GameCompleted" };
+  return {
+    ...state,
+    status: hasNextLevel ? "LevelCompleted" : "GameCompleted",
+  };
 }
 
 export function getArrowIdAt(state, x, y) {
@@ -86,37 +93,56 @@ export function getArrowIdAt(state, x, y) {
   return state.grid[y]?.[x] ?? null;
 }
 
-export function canExit(state, arrowId) {
-  const arrow = state.arrows.find((item) => item.id === arrowId);
-  if (!arrow) return false;
-
+export function findBlocker(state, arrow) {
   const [dx, dy] = directions[arrow.direction];
   let [x, y] = arrow.cells[0];
   for (let step = 1; ; step++) {
     x += dx;
     y += dy;
-    if (x < 0 || x >= state.width || y < 0 || y >= state.height) 
-      return true;
+    if (x < 0 || x >= state.width || y < 0 || y >= state.height) return null;
 
     const occupant = state.grid[y][x];
     if (occupant === null) continue;
-    if (occupant !== arrowId) return false;
+    if (occupant !== arrow.id) return occupant;
 
     // The tail vacates its cell on step 1, then one more body cell per step.
     const index = arrow.cells.findIndex(([cx, cy]) => cx === x && cy === y);
-    if (step < arrow.cells.length - index) return false;
+    if (step < arrow.cells.length - index) return occupant;
   }
+}
+
+export function moveGroup(state, arrowId) {
+  if (arrowId == null) return [];
+  return state.arrows.filter((arrow) => arrow.id === arrowId || arrow.partnerId === arrowId);
+}
+
+function pathsAreClear(state, group) {
+  return group.every((arrow) => findBlocker(state, arrow) === null);
+}
+
+export function canExit(state, arrowId) {
+  const group = moveGroup(state, arrowId);
+  return group.length > 0 && pathsAreClear(state, group);
 }
 
 export function moveArrow(state, arrowId) {
   if (state.status !== "Playing") return state;
-  if (!canExit(state, arrowId)) {
-    if (!state.arrows.some((arrow) => arrow.id === arrowId)) return state;
+  const group = moveGroup(state, arrowId);
+  if (!group.length) return state;
+  if (!pathsAreClear(state, group)) {
     const hearts = state.hearts - 1;
-    return { ...state, hearts, status: hearts === 0 ? "OutOfHearts" : "Playing" };
+    return {
+      ...state,
+      hearts,
+      status: hearts === 0 ? "OutOfHearts" : "Playing",
+    };
   }
 
-  const arrows = state.arrows.filter((arrow) => arrow.id !== arrowId);
+  const arrows = state.arrows.filter((arrow) => !group.includes(arrow));
   // The final exit animation must finish before the level can be won.
-  return { ...state, arrows, grid: createGrid(state.width, state.height, arrows) };
+  return {
+    ...state,
+    arrows,
+    grid: createGrid(state.width, state.height, arrows),
+  };
 }

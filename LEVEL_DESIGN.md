@@ -12,6 +12,15 @@ Use **Open Lanes** in [levels.json](levels/levels.json) as the visual reference 
 - List every occupied cell from head to tail, including the cells between turns. Align the head with the final straight run toward the exit. For example, a right-facing L can use `[[3, 1], [2, 1], [1, 1], [1, 2], [1, 3]]`.
 - Vary the paths and blockers to increase difficulty. Keep the shared appearance in [renderer.js](src/renderer.js) and [style.css](style.css) across all level IDs.
 
+- Mark Soulmate Arrows with small heart symbols at
+  their tails, connected by a thin red thread.
+- Render the connecting thread behind arrow strokes.
+- Highlight both partners when either arrow is hovered
+  or pressed.
+- Keep the connection visible without obscuring
+  neighboring arrows or countdown badges.
+- Fade out the connecting thread when both partners exit.
+
 ## Level progression
 
 - **Level 1 — Open Lanes**
@@ -25,24 +34,87 @@ Use **Open Lanes** in [levels.json](levels/levels.json) as the visual reference 
   - **Dependency depth** 2 · **Initial moves** 2 · **Time limit** 55 s
 
 - **Level 3 — Crossing Lanes**
-  - Recognize when an exit needs two lanes cleared. Start with two separate routes that converge on one arrow with two bends.
-  - **Board** 10 × 8 with 12 arrows. Weave straight and bent paths around the central two-bend arrow.
-  - **Dependency depth** 3 · **Initial moves** 2 · **Time limit** 70 s
-
-- **Level 4 — Narrow Passages**
   - Trace several blockers in sequence and spot independent exits. Weave two chains through adjacent corridors and make one exit open a path in each corridor.
   - Introduce Bomb Arrows with individual countdowns.
     Players must prioritize their removal to avoid losing hearts.
   - **Board** 11 × 9 with 16 arrows. Alternate long corridors with short turns and leave room around bomb badges.
   - **Dependency depth** 5 · **Initial moves** 2 · **Time limit** 85 s
 
+- **Level 4 — Soulmate Connection**
+  - Introduce Soulmate Arrows that require players to
+    consider two exit paths simultaneously.
+  - Connect each Soulmate pair using two small hearts
+    linked by a thin red thread.
+  - Place the first pair close together to introduce
+    the mechanic naturally.
+  - Place the second pair farther apart, with separate
+    blockers that must be removed before both arrows
+    can escape.
+  - Encourage players to trace dependencies across
+    different regions of the board.
+  - Exclude Bomb Arrows so players can focus on
+    understanding the new mechanic.
+  - **Board** 12 × 9 with 18 arrows.
+  - **Normal Arrows** 14
+  - **Soulmate Arrows** 4 (2 pairs)
+  - **Bomb Arrows** 0
+  - **Dependency depth** 6 · **Initial moves** 2 · **Time limit** 100 s
+
 - **Level 5 — Center Release**
-  - Find a single opening move and track the exits it unlocks under time pressure. Use a central blocker to split the puzzle into chains aimed at different edges, with a final arrow that needs both chains cleared.
-  - **Board** 12 × 10 with 21 arrows. Wrap long paths around the center and use shorter arrows near the exits.
-  - **Dependency depth** 7 · **Initial moves** 1 · **Time limit** 100 s
+  - Combine Normal Arrows, Bomb Arrows and Soulmate
+    Arrows into the final challenge.
+  - Find a single opening move and track the exits
+    it unlocks under time pressure.
+  - Place Soulmate pairs across different regions
+    of the board to create interconnected dependencies.
+  - Require players to prioritize Bomb Arrows while
+    preparing clear paths for Soulmate pairs.
+  - Use a central blocker to divide the puzzle into
+    multiple dependency chains.
+  - Design the final Soulmate pair so that both chains
+    must be cleared before the pair can escape.
+  - Wrap long paths around the center and use shorter
+    arrows near the exits.
+  - Ensure all Bomb Arrows can be removed before their
+    countdowns expire without sacrificing hearts.
+  - **Board** 13 × 9 with 21 arrows.
+  - **Normal Arrows** 12
+  - **Soulmate Arrows** 6 (3 pairs)
+  - **Bomb Arrows** 3
+  - **Dependency depth** 8 · **Initial moves** 1 · **Time limit** 120 s
 
 ## Level checks
 
 Compare each new board with Open Lanes at desktop and phone sizes. Check that cells stay square, each path can be traced from tail to head, and neighboring strokes, arrowheads and countdowns remain distinct.
 
 For each drafted board, check that arrow shapes are contiguous, in bounds, and free of overlap. Use the shared gameplay logic to enumerate legal starting exits and find a complete removal sequence. Validate the head's exit path and self-collision using the shared snake-like movement rules. Free all occupied cells immediately when a move is accepted. Replay the solution and confirm the initial move count and longest required dependency chain. During play testing, verify that players can finish before the timer expires, including the final exit animation, without using Continue. Adjust the provisional targets based on those results.
+
+### Soulmate Arrow Validation
+
+- Every Soulmate pair must contain exactly two arrows.
+- Reject missing, duplicated or invalid partner references.
+- Validate both exit paths before accepting a paired move.
+- Ensure neither partner permanently blocks the other.
+- Treat a successful paired exit as one logical move
+  when calculating initial moves and dependency depth.
+- Verify that no circular dependencies prevent completion.
+- Ensure the solver reuses the shared Soulmate gameplay rules.
+- Confirm that every level has a solution without
+  losing hearts or using Continue.
+
+## Soulmate Arrow Rules
+
+- Each Soulmate Arrow belongs to exactly one pair.
+- Selecting either partner attempts to release both.
+- Both arrows must have clear exit paths simultaneously.
+- Evaluate both paths against the same board state
+  before removing either arrow.
+- If both paths are clear, both arrows exit simultaneously.
+- If either path is blocked, neither arrow moves and
+  the player loses exactly one heart.
+- Highlight both partners and indicate the blocked path
+  when an invalid move occurs.
+- Release all occupied cells immediately when the
+  paired move is accepted.
+- A Soulmate pair counts as one logical move.
+- Soulmate Arrows cannot also be Bomb Arrows.

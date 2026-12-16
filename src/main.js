@@ -5,6 +5,7 @@ import {
   finishLevel,
   getArrowIdAt,
   moveArrow,
+  moveGroup,
   pauseGame,
 } from "./game.js";
 import { breakHeart } from "./heartBreak.js";
@@ -30,6 +31,22 @@ const game = document.querySelector("main");
 const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
+
+const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
+const SHAKE_STRENGTH = 12; // biên độ rung lúc mạnh nhất (px)
+
+function shakeBoard() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const steps = 12;
+  // Rung mạnh lúc vừa nổ rồi tắt dần về vị trí cũ.
+  const frames = Array.from({ length: steps + 1 }, (_, i) => {
+    const power = SHAKE_STRENGTH * (1 - i / steps) ** 2;
+    const x = power * (i % 2 ? -1 : 1);
+    const y = power * 0.5 * (i % 4 < 2 ? 1 : -1);
+    return { transform: `translate(${x}px, ${y}px) rotate(${x * 0.08}deg)` };
+  });
+  canvas.animate(frames, { duration: SHAKE_DURATION, easing: "ease-out" });
+}
 
 function updateHud(state) {
   const seconds = Math.ceil(state.timeRemaining);
@@ -147,6 +164,8 @@ async function start() {
       exits.length > 0 ||
       blockedUntil.size > 0 ||
       badgeChanged ||
+      // Keep the bomb flames flickering between countdown changes.
+      state.arrows.some((arrow) => arrow.bombCountdown !== undefined) ||
       ripples.length > 0;
     if (ripples.length)
       ripples = ripples.filter(
@@ -159,8 +178,10 @@ async function start() {
       exits = exits.filter((exit) => playTime < exit.start + exit.duration);
     if (!exits.length)
       state = finishLevel(state, levelIndex + 1 < levels.length);
-    if (state.hearts < previous.hearts)
+    if (state.hearts < previous.hearts) {
       moveStatus.textContent = "Bomb exploded";
+      shakeBoard();
+    }
     updateHud(state);
     if (redraw) draw();
     if (state.status !== "Playing") pause();
@@ -227,18 +248,18 @@ async function start() {
       if (arrowId === null || blockedUntil.has(arrowId)) return;
 
       const previous = state;
+      const group = moveGroup(previous, arrowId);
       state = moveArrow(state, arrowId);
 
       if (state.hearts < previous.hearts) {
-        blockedUntil.set(arrowId, playTime + BLOCKED_DURATION);
+        for (const arrow of group) blockedUntil.set(arrow.id, playTime + BLOCKED_DURATION);
         draw();
         updateHud(state);
         moveStatus.textContent = "Blocked · −1 heart";
         if (state.status !== "Playing") pause();
       } else {
         moveStatus.textContent = "";
-        const arrow = previous.arrows.find((item) => item.id === arrowId);
-        exits.push(createExit(arrow, previous, playTime));
+        for (const arrow of group) exits.push(createExit(arrow, previous, playTime));
         draw();
       }
     },

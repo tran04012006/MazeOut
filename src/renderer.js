@@ -1,4 +1,4 @@
-import { directions } from "./game.js";
+import { directions, findBlocker } from "./game.js";
 
 export const BLOCKED_DURATION = 700;
 const SHAKE_DURATION = 250;
@@ -136,7 +136,12 @@ export function createExit(arrow, board, start) {
   // Successful exits disarm bombs immediately.
   const palette = Math.floor(Math.random() * ARROW_PALETTES.length);
   return {
-    arrow: { direction: arrow.direction, cells: arrow.cells },
+    arrow: {
+      id: arrow.id,
+      partnerId: arrow.partnerId,
+      direction: arrow.direction,
+      cells: arrow.cells,
+    },
     start,
     duration,
     distance,
@@ -289,28 +294,142 @@ function drawArrow(
   ctx.fill();
   ctx.restore();
 
+  if (arrow.partnerId !== undefined) {
+    ctx.save();
+    ctx.translate(tailX + 0.5, tailY + 0.5);
+    ctx.globalAlpha *= reveal;
+    ctx.beginPath();
+    ctx.moveTo(0, 0.15);
+    ctx.bezierCurveTo(-0.31, -0.04, -0.13, -0.24, 0, -0.11);
+    ctx.bezierCurveTo(0.13, -0.24, 0.31, -0.04, 0, 0.15);
+    ctx.closePath();
+    ctx.fillStyle = "#ca3956";
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 0.04;
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+
   if (arrow.bombCountdown !== undefined) {
-    // Keep the badge behind the tip and inside the head cell at the board edges.
-    const badgeX =
-      x + (arrow.direction === "right" ? badgeRadius : 1 - badgeRadius);
-    const badgeY =
-      y + (arrow.direction === "up" ? 1 - badgeRadius : badgeRadius);
+    const size = Math.min(0.27, badgeRadius * 1.25);
+    // Keep the bomb behind the tip and inside the head cell, with room for the flame.
+    const onRight = arrow.direction !== "right";
+    const bombX = x + (onRight ? 1 - size : size);
+    const bombY =
+      y + (arrow.direction === "up" ? 1 - size * 1.05 : size * 1.45);
     ctx.save();
     if (reveal < 1)
       ctx.globalAlpha *= clamp01((revealedLength - shaftLength) / tipLength);
-    ctx.translate(badgeX, badgeY);
-    ctx.scale(badgeRadius, badgeRadius);
-    ctx.fillStyle = "#183342";
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.fillStyle = "white";
-    ctx.font = "bold 1.25px system-ui";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(Math.ceil(arrow.bombCountdown), 0, 0, 1.75);
+    ctx.translate(bombX, bombY);
+    ctx.scale(size, size);
+    drawBomb(ctx, arrow.bombCountdown, onRight ? -1 : 1);
     ctx.restore();
   }
+}
+
+// Quả bom hoạt hình, thân là hình tròn bán kính 1. side: ngòi nghiêng phải (1) hoặc trái (-1).
+function drawBomb(ctx, countdown, side) {
+  // Lửa chuyển động theo chính đồng hồ bom, nên tự đứng yên khi game tạm dừng.
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t = still ? 0 : countdown;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Ngòi nổ
+  ctx.save();
+  ctx.scale(side, 1);
+  ctx.beginPath();
+  ctx.moveTo(0.45, -0.95);
+  ctx.quadraticCurveTo(0.55, -1.38, 0.88, -1.1);
+  ctx.strokeStyle = "#8a5a2b";
+  ctx.lineWidth = 0.16;
+  ctx.stroke();
+
+  // Nắp kim loại
+  ctx.save();
+  ctx.translate(0.43, -0.8);
+  ctx.rotate(0.5);
+  ctx.beginPath();
+  ctx.roundRect(-0.34, -0.26, 0.68, 0.46, 0.12);
+  ctx.fillStyle = "#8d9aab";
+  ctx.strokeStyle = "#101a26";
+  ctx.lineWidth = 0.11;
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  // Thân bom
+  const body = ctx.createRadialGradient(-0.4, -0.45, 0.05, 0, 0, 1.15);
+  body.addColorStop(0, "#5b6b80");
+  body.addColorStop(0.45, "#2b3748");
+  body.addColorStop(1, "#111a27");
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, 2 * Math.PI);
+  ctx.fillStyle = body;
+  ctx.strokeStyle = "#0b111b";
+  ctx.lineWidth = 0.12;
+  ctx.fill();
+  ctx.stroke();
+
+  // Vệt bóng
+  ctx.beginPath();
+  ctx.ellipse(-0.53 * side, -0.62, 0.25, 0.12, -0.75 * side, 0, 2 * Math.PI);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+  ctx.fill();
+
+  // Đốm lửa: quầng sáng, ngôi sao lửa ba lớp và tàn lửa
+  const flicker = 1 + 0.13 * Math.sin(t * 17) + 0.08 * Math.sin(t * 29 + 1);
+  ctx.save();
+  ctx.translate(0.9 * side, -1.1);
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.75 * flicker);
+  glow.addColorStop(0, "rgba(255, 190, 50, 0.65)");
+  glow.addColorStop(1, "rgba(255, 190, 50, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.75 * flicker, 0, 2 * Math.PI);
+  ctx.fill();
+  const spin = 0.25 * Math.sin(t * 7);
+  for (const [radius, color] of [
+    [0.52, "#f0442e"],
+    [0.37, "#ff9f1c"],
+    [0.21, "#fff3a3"],
+  ]) {
+    ctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const r = radius * flicker * (i % 2 ? 0.55 : 1);
+      const angle = (i * Math.PI) / 6 + spin;
+      ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  if (!still) {
+    for (let i = 0; i < 3; i++) {
+      const life = (((t * 1.6 + i / 3) % 1) + 1) % 1;
+      const angle = i * 2.2 + 0.6;
+      ctx.beginPath();
+      ctx.arc(
+        Math.cos(angle) * (0.75 - 0.4 * life),
+        Math.sin(angle) * (0.75 - 0.4 * life),
+        0.09 * life,
+        0,
+        2 * Math.PI,
+      );
+      ctx.fillStyle = "#ffb627";
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Số giây
+  ctx.fillStyle = "white";
+  ctx.font = "bold 1.2px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(Math.ceil(countdown), 0, 0.1, 1.6);
 }
 
 // ===== Hiệu ứng hình dạng khi arrow thoát =====
@@ -581,21 +700,37 @@ function drawExit(ctx, exit, badgeRadius, progress) {
   drawOrbit(ctx, x + ux * d, y + uy * d, progress);
 }
 
-// Cùng cách dò đường với canExit, nhưng trả về id của arrow đầu tiên chặn đường
-function findBlocker(state, arrow) {
-  const [dx, dy] = directions[arrow.direction];
-  let [x, y] = arrow.cells[0];
-  for (let step = 1; ; step++) {
-    x += dx;
-    y += dy;
-    if (x < 0 || x >= state.width || y < 0 || y >= state.height) return null;
+function drawThread(ctx, [x, y], [otherX, otherY], opacity) {
+  ctx.save();
+  ctx.globalAlpha *= 0.68 * opacity;
+  ctx.strokeStyle = "#ca3956";
+  ctx.lineWidth = 0.045;
+  ctx.beginPath();
+  ctx.moveTo(x + 0.5, y + 0.5);
+  ctx.lineTo(otherX + 0.5, otherY + 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
 
-    const occupant = state.grid[y][x];
-    if (occupant === null) continue;
-    if (occupant !== arrow.id) return occupant;
-
-    const index = arrow.cells.findIndex(([cx, cy]) => cx === x && cy === y);
-    if (step < arrow.cells.length - index) return occupant;
+function drawConnections(ctx, arrows, exits, now, entranceProgress) {
+  for (const arrow of arrows) {
+    if (!arrow.partnerId || arrow.id > arrow.partnerId) continue;
+    const partner = arrows.find((item) => item.id === arrow.partnerId);
+    drawThread(ctx, arrow.cells.at(-1), partner.cells.at(-1), entranceProgress);
+  }
+  for (const exit of exits) {
+    const arrow = exit.arrow;
+    if (!arrow.partnerId || arrow.id > arrow.partnerId) continue;
+    const partner = exits.find((item) => item.arrow.id === arrow.partnerId);
+    if (!partner) continue;
+    const progress = clamp01((now - exit.start) / exit.duration);
+    const otherProgress = clamp01((now - partner.start) / partner.duration);
+    drawThread(
+      ctx,
+      exitPath(arrow, progress * exit.distance).at(-1),
+      exitPath(partner.arrow, otherProgress * partner.distance).at(-1),
+      1 - Math.max(progress, otherProgress),
+    );
   }
 }
 
@@ -633,6 +768,7 @@ export function renderBoard(
   if (entranceProgress <= 0) return;
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
+  drawConnections(ctx, state.arrows, exits, now, entranceProgress);
   if (entranceProgress < 1) {
     const t = entranceProgress;
     const reveal = t * t * (3 - 2 * t);
@@ -648,17 +784,20 @@ export function renderBoard(
   ).matches;
   // id của arrow cản đường -> thời điểm ngừng chớp
   const blinking = new Map();
+  const blockedPaths = new Set();
   for (const arrow of state.arrows) {
     const end = blockedUntil?.get(arrow.id);
     if (end === undefined || now >= end) continue;
     const id = findBlocker(state, arrow);
+    if (id !== null) blockedPaths.add(arrow.id);
     if (id !== null && id !== arrow.id)
       blinking.set(id, Math.max(end, blinking.get(id) ?? 0));
   }
   for (const arrow of state.arrows) {
     const end = blockedUntil?.get(arrow.id);
     if (end === undefined || now >= end) {
-      const color = arrow.id === highlightedArrowId ? HOVER_COLOR : IDLE_COLOR;
+      const highlighted = arrow.id === highlightedArrowId || arrow.partnerId === highlightedArrowId;
+      const color = highlighted ? HOVER_COLOR : IDLE_COLOR;
       drawArrow(ctx, arrow, badgeRadius, 0, color);
       const blinkEnd = blinking.get(arrow.id);
       if (blinkEnd !== undefined) {
@@ -678,7 +817,8 @@ export function renderBoard(
       const shake = clamp01((progress * BLOCKED_DURATION) / SHAKE_DURATION);
       ctx.translate(0.12 * (1 - shake) * Math.sin(shake * 4 * Math.PI), 0);
     }
-    drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR);
+    const color = arrow.partnerId && !blockedPaths.has(arrow.id) ? HOVER_COLOR : BLOCKED_COLOR;
+    drawArrow(ctx, arrow, badgeRadius, 0, color);
     ctx.restore();
   }
   for (const exit of exits) {

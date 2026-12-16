@@ -38,6 +38,26 @@ test("ignores empty cells, invalid coordinates and unknown IDs", () => {
   assert.equal(moveArrow(state, "missing"), state);
 });
 
+test("either soulmate checks both paths and releases the pair in one move", () => {
+  const state = board(
+    { id: "a", partnerId: "b", direction: "up", cells: [[0, 0]] },
+    { id: "b", partnerId: "a", direction: "right", cells: [[2, 1]] },
+    { id: "c", direction: "down", cells: [[4, 1]] },
+  );
+  for (const id of ["a", "b"]) {
+    assert.equal(canExit(state, id), false);
+    const blocked = moveArrow(state, id);
+    assert.equal(blocked.hearts, state.hearts - 1);
+    assert.equal(blocked.grid, state.grid);
+    assert.equal(blocked.arrows, state.arrows);
+    const cleared = moveArrow(moveArrow(state, "c"), id);
+    assert.equal(cleared.arrows.length, 0);
+    assert.equal(cleared.hearts, state.hearts);
+    assert.equal(getArrowIdAt(cleared, 0, 0), null);
+    assert.equal(getArrowIdAt(cleared, 2, 1), null);
+  }
+});
+
 test("single-cell arrows check the entire path to each edge", () => {
   for (const [direction, edge] of [
     ["up", [2, 0]], ["right", [4, 1]], ["down", [2, 2]], ["left", [0, 1]],
