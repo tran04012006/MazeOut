@@ -95,7 +95,8 @@ export function canExit(state, arrowId) {
   for (let step = 1; ; step++) {
     x += dx;
     y += dy;
-    if (x < 0 || x >= state.width || y < 0 || y >= state.height) return true;
+    if (x < 0 || x >= state.width || y < 0 || y >= state.height) 
+      return true;
 
     const occupant = state.grid[y][x];
     if (occupant === null) continue;

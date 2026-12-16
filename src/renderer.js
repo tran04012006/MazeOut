@@ -1,6 +1,9 @@
 import { directions } from "./game.js";
 
-export const BLOCKED_DURATION = 250;
+export const BLOCKED_DURATION = 700;
+const SHAKE_DURATION = 250;
+const BLINK_COUNT = 2; // số lần arrow cản đường chớp đỏ
+const BLOCKED_COLOR = "#cb2f35";
 export const RIPPLE_DURATION = 250;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -95,8 +98,6 @@ export function drawRipples(ctx, ripples, now) {
   ctx.restore();
 }
 
-const SINGLE_CELL_SHAFT = 0.34;
-
 export function createExit(arrow, board, start) {
   const [x, y] = arrow.cells[0];
   const toEdge = {
@@ -106,7 +107,7 @@ export function createExit(arrow, board, start) {
     left: x + 0.5,
   };
   // Include the rounded tail cap and the short shaft of a single-cell arrow.
-  const length = arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : arrow.cells.length - 1;
+  const length = arrow.cells.length === 1 ? 0.34 : arrow.cells.length - 1;
   const distance = toEdge[arrow.direction] + length + 0.075;
   const duration = Math.min(1100, Math.max(160, distance * 80));
   // Successful exits disarm bombs immediately.
@@ -153,7 +154,7 @@ function strokeGradientBody(ctx, arrow, path, colorAt) {
     [dx * 0.12, dy * 0.12],
     ...path.map(([px, py]) => [px - x, py - y]),
   ];
-  if (arrow.cells.length === 1) points.push([-dx * SINGLE_CELL_SHAFT, -dy * SINGLE_CELL_SHAFT]);
+  if (arrow.cells.length === 1) points.push([-dx * 0.34, -dy * 0.34]);
   const lengths = points
     .slice(1)
     .map(([px, py], i) => Math.hypot(px - points[i][0], py - points[i][1]));
@@ -211,7 +212,7 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR) {
   const [dx, dy] = directions[arrow.direction];
   ctx.rotate(Math.atan2(dy, dx));
   // A single-cell arrow needs a short shaft of its own.
-  ctx.moveTo(arrow.cells.length === 1 ? -SINGLE_CELL_SHAFT : 0, 0);
+  ctx.moveTo(arrow.cells.length === 1 ? -0.34 : 0, 0);
   ctx.lineTo(0.12, 0);
   // Separate paths when two exits cross a newly freed cell.
   if (distance > 0) {
@@ -423,34 +424,6 @@ function shape(ctx, name, x, y, size, rot, alpha) {
   ctx.restore();
 }
 
-function drawTailSparks(ctx, exit, progress, seed) {
-  const spacing = 0.22;
-  const trailLength = 7;
-  const distance = progress * exit.distance;
-  const first = Math.max(0, Math.ceil((distance - trailLength) / spacing));
-  const last = Math.floor(distance / spacing);
-  const shaft = exit.arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : 0;
-  const [dx, dy] = directions[exit.arrow.direction];
-  const palette = ARROW_PALETTES[exit.palette];
-
-  ctx.save();
-  for (let i = first; i <= last; i++) {
-    const bornAt = i * spacing;
-    const age = (distance - bornAt) / trailLength;
-    // Each spark starts where the tail was when it passed this point.
-    const [tailX, tailY] = exitPath(exit.arrow, bornAt).at(-1);
-    const phase = rand(seed + i) * TAU;
-    const brightness = 0.75 + 0.25 * Math.cos(phase + age * TAU);
-    const drift = 0.18 * age;
-    const x = tailX + 0.5 - dx * shaft + Math.cos(phase) * drift;
-    const y = tailY + 0.5 - dy * shaft + Math.sin(phase) * drift;
-    ctx.globalAlpha = (1 - age) * brightness * clamp01((1 - progress) / 0.12);
-    ctx.fillStyle = paletteColor(palette, RAINBOW_SPREAD - (bornAt / exit.distance) * RAINBOW_CYCLES);
-    drawStar(ctx, x, y, SIZE * brightness * (1 - age), phase + age);
-  }
-  ctx.restore();
-}
-
 function drawExit(ctx, exit, badgeRadius, progress) {
   // Tâm ô đầu arrow và hướng bay
   const [cellX, cellY] = exit.arrow.cells[0];
@@ -460,7 +433,6 @@ function drawExit(ctx, exit, badgeRadius, progress) {
   const seed = (exit.start % 10000) * 0.01;
   const offset = Math.floor(rand(seed) * NAMES.length);
 
-  drawTailSparks(ctx, exit, progress, seed);
   ctx.save();
   const color = rainbow(-progress * RAINBOW_CYCLES);
 
@@ -528,6 +500,24 @@ function drawExit(ctx, exit, badgeRadius, progress) {
   drawOrbit(ctx, x + ux * d, y + uy * d, progress);
 }
 
+// Cùng cách dò đường với canExit, nhưng trả về id của arrow đầu tiên chặn đường
+function findBlocker(state, arrow) {
+  const [dx, dy] = directions[arrow.direction];
+  let [x, y] = arrow.cells[0];
+  for (let step = 1; ; step++) {
+    x += dx;
+    y += dy;
+    if (x < 0 || x >= state.width || y < 0 || y >= state.height) return null;
+
+    const occupant = state.grid[y][x];
+    if (occupant === null) continue;
+    if (occupant !== arrow.id) return occupant;
+
+    const index = arrow.cells.findIndex(([cx, cy]) => cx === x && cy === y);
+    if (step < arrow.cells.length - index) return occupant;
+  }
+}
+
 export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
@@ -553,21 +543,41 @@ export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
   ctx.clearRect(0, 0, state.width, state.height);
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  // id của arrow cản đường -> thời điểm ngừng chớp
+  const blinking = new Map();
+  for (const arrow of state.arrows) {
+    const end = blockedUntil?.get(arrow.id);
+    if (end === undefined || now >= end) continue;
+    const id = findBlocker(state, arrow);
+    if (id !== null && id !== arrow.id)
+      blinking.set(id, Math.max(end, blinking.get(id) ?? 0));
+  }
   for (const arrow of state.arrows) {
     const end = blockedUntil?.get(arrow.id);
     if (end === undefined || now >= end) {
       drawArrow(ctx, arrow, badgeRadius);
+      const blinkEnd = blinking.get(arrow.id);
+      if (blinkEnd !== undefined) {
+        const t = clamp01(1 - (blinkEnd - now) / BLOCKED_DURATION);
+        ctx.save();
+        ctx.globalAlpha = reduceMotion
+          ? 1
+          : Math.sin(t * BLINK_COUNT * Math.PI) ** 2;
+        drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR);
+        ctx.restore();
+      }
       continue;
     }
     const progress = 1 - (end - now) / BLOCKED_DURATION;
     ctx.save();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ctx.translate(
-        0.12 * (1 - progress) * Math.sin(progress * 4 * Math.PI),
-        0,
-      );
+    if (!reduceMotion) {
+      const shake = clamp01((progress * BLOCKED_DURATION) / SHAKE_DURATION);
+      ctx.translate(0.12 * (1 - shake) * Math.sin(shake * 4 * Math.PI), 0);
     }
-    drawArrow(ctx, arrow, badgeRadius, 0, "#cb2f35");
+    drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR);
     ctx.restore();
   }
   for (const exit of exits) {
