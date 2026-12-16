@@ -3,7 +3,7 @@ import {
 } from "./game.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels } from "./levels.js";
-import { createExit, renderBoard } from "./renderer.js";
+import { BLOCKED_DURATION, createExit, renderBoard } from "./renderer.js";
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
@@ -52,11 +52,12 @@ async function start() {
   let levelIndex = 0;
   let state;
   let exits = [];
+  const blockedUntil = new Map();
   let playTime = 0;
   let lastTick;
   let frameId;
   function draw() {
-    if (!game.hidden) renderBoard(canvas, state, exits, playTime);
+    if (!game.hidden) renderBoard(canvas, state, exits, playTime, blockedUntil);
   }
 
   function pause() {
@@ -85,7 +86,10 @@ async function start() {
     const badgeChanged = previous.arrows !== state.arrows && state.arrows.some((arrow, i) =>
       Math.ceil(arrow.bombCountdown ?? 0) !== Math.ceil(previous.arrows[i].bombCountdown ?? 0)
     );
-    const redraw = exits.length > 0 || badgeChanged;
+    const redraw = exits.length > 0 || blockedUntil.size > 0 || badgeChanged;
+    for (const [id, end] of blockedUntil) {
+      if (playTime >= end) blockedUntil.delete(id);
+    }
     if (exits.length) exits = exits.filter((exit) => playTime < exit.start + exit.duration);
     if (!exits.length) state = finishLevel(state, levelIndex + 1 < levels.length);
     if (state.hearts < previous.hearts) moveStatus.textContent = "Bomb exploded";
@@ -119,6 +123,7 @@ async function start() {
     resetInput();
     state = createGameState(levels[levelIndex]);
     exits = [];
+    blockedUntil.clear();
     playTime = 0;
     levelLabel.textContent = `Level ${levelIndex + 1}`;
     resume();
@@ -129,12 +134,14 @@ async function start() {
     tick();
     if (state.status !== "Playing") return;
     const arrowId = getArrowIdAt(state, x, y);
-    if (arrowId === null) return;
+    if (arrowId === null || blockedUntil.has(arrowId)) return;
 
     const previous = state;
     state = moveArrow(state, arrowId);
 
     if (state.hearts < previous.hearts) {
+      blockedUntil.set(arrowId, playTime + BLOCKED_DURATION);
+      draw();
       updateHud(state);
       moveStatus.textContent = "Blocked · −1 heart";
       if (state.status !== "Playing") pause();

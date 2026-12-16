@@ -1,5 +1,7 @@
 import { directions } from "./game.js";
 
+export const BLOCKED_DURATION = 250;
+
 export function createExit(arrow, board, start) {
   const [x, y] = arrow.cells[0];
   const toEdge = {
@@ -40,12 +42,12 @@ export function exitPath(arrow, distance) {
   return path;
 }
 
-function drawArrow(ctx, arrow, badgeRadius, distance = 0) {
+function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = "#101317") {
   const path = exitPath(arrow, distance);
   const [x, y] = path[0];
   ctx.save();
   ctx.translate(x + 0.5, y + 0.5);
-  ctx.fillStyle = "#101317";
+  ctx.fillStyle = color;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -103,7 +105,7 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0) {
   }
 }
 
-export function renderBoard(canvas, state, exits = [], now = 0) {
+export function renderBoard(canvas, state, exits = [], now = 0, blockedUntil) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
     canvas.style.setProperty("--board-ratio", boardRatio);
@@ -122,7 +124,18 @@ export function renderBoard(canvas, state, exits = [], now = 0) {
   const cellSize = rect.width / state.width;
   const badgeRadius = Math.min(0.27, Math.max(0.17, 8 / cellSize));
   for (const arrow of state.arrows) {
-    drawArrow(ctx, arrow, badgeRadius);
+    const end = blockedUntil?.get(arrow.id);
+    if (end === undefined || now >= end) {
+      drawArrow(ctx, arrow, badgeRadius);
+      continue;
+    }
+    const progress = 1 - (end - now) / BLOCKED_DURATION;
+    ctx.save();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      ctx.translate(0.12 * (1 - progress) * Math.sin(progress * 4 * Math.PI), 0);
+    }
+    drawArrow(ctx, arrow, badgeRadius, 0, "#cb2f35");
+    ctx.restore();
   }
   for (const exit of exits) {
     const progress = (now - exit.start) / exit.duration;

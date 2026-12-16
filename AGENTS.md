@@ -89,10 +89,51 @@ Include:
 Do not repeat full source code after editing.
 Do not provide lengthy explanations unless requested.
 
-## Create AI.Log.md
-Vietnamese Markdown table with columns:
-| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
+## Token Efficiency Rules
 
-Do it and constant update it whenever our speech has enough content to fill into this table.
+### File Reading
+- Inspect only files directly related to the current task.
+- Use targeted search before reading files.
+- Read only relevant functions or line ranges.
+- Do not reread unchanged files.
+- Use git diff to verify small modifications.
+- Avoid scanning the entire repository.
 
-Please ask me the content of any column that you don't know or you're not sure. Do not write fake content. Please ask me whether you should update this file or not
+### Testing
+- Run only tests relevant to the current task.
+- Avoid redundant test variations.
+- Run full regression tests only for major changes
+  or when explicitly requested.
+- Limit terminal output to relevant results.
+- Optimize token usage.
+- Inspect only relevant code.
+- Avoid redundant file reads, screenshots - and tests.
+- Verify changes with targeted tests and git diff.
+- Keep the response concise.
+- Read only relevant code sections.
+- Maximum 3 source files initially.
+- No browser testing unless necessary.
+- Maximum 2 screenshots by default.
+- Use targeted tests only.
+- Verify using git diff.
+- Do not print full source code.
+- Keep the final response under 150 words.
+
+### Visual Verification
+- Use screenshots only when visual verification is necessary.
+- Prefer cropped screenshots at reasonable resolutions.
+- Avoid repeated screenshots of unchanged UI.
+- Recheck screenshots only when issues are detected
+  or visual changes need confirmation.
+
+### Implementation
+- Keep changes minimal and focused.
+- Do not refactor unrelated code.
+- Avoid unnecessary documentation updates.
+- Reuse existing knowledge from the current session.
+- Do not print full source files in responses unless requested.
+
+### Reporting
+- Keep progress updates concise.
+- Report only changed files, test results and remaining issues.
+- Preserve correctness and required verification.

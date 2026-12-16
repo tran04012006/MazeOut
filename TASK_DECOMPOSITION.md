@@ -50,9 +50,9 @@
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
-- [ ] Implement invalid move feedback
-- [ ] Prevent repeated input on animating arrows and disable board input during outcome dialogs
-- [ ] Improve interaction smoothness
+- [x] Implement invalid move feedback
+- [x] Prevent repeated input on animating arrows and disable board input during outcome dialogs
+- [x] Improve interaction smoothness
 
 ## Phase 8 — Level Solver
 - [ ] Implement solvability checker
