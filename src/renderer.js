@@ -95,6 +95,8 @@ export function drawRipples(ctx, ripples, now) {
   ctx.restore();
 }
 
+const SINGLE_CELL_SHAFT = 0.34;
+
 export function createExit(arrow, board, start) {
   const [x, y] = arrow.cells[0];
   const toEdge = {
@@ -104,7 +106,7 @@ export function createExit(arrow, board, start) {
     left: x + 0.5,
   };
   // Include the rounded tail cap and the short shaft of a single-cell arrow.
-  const length = arrow.cells.length === 1 ? 0.34 : arrow.cells.length - 1;
+  const length = arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : arrow.cells.length - 1;
   const distance = toEdge[arrow.direction] + length + 0.075;
   const duration = Math.min(1100, Math.max(160, distance * 80));
   // Successful exits disarm bombs immediately.
@@ -151,7 +153,7 @@ function strokeGradientBody(ctx, arrow, path, colorAt) {
     [dx * 0.12, dy * 0.12],
     ...path.map(([px, py]) => [px - x, py - y]),
   ];
-  if (arrow.cells.length === 1) points.push([-dx * 0.34, -dy * 0.34]);
+  if (arrow.cells.length === 1) points.push([-dx * SINGLE_CELL_SHAFT, -dy * SINGLE_CELL_SHAFT]);
   const lengths = points
     .slice(1)
     .map(([px, py], i) => Math.hypot(px - points[i][0], py - points[i][1]));
@@ -209,7 +211,7 @@ function drawArrow(ctx, arrow, badgeRadius, distance = 0, color = IDLE_COLOR) {
   const [dx, dy] = directions[arrow.direction];
   ctx.rotate(Math.atan2(dy, dx));
   // A single-cell arrow needs a short shaft of its own.
-  ctx.moveTo(arrow.cells.length === 1 ? -0.34 : 0, 0);
+  ctx.moveTo(arrow.cells.length === 1 ? -SINGLE_CELL_SHAFT : 0, 0);
   ctx.lineTo(0.12, 0);
   // Separate paths when two exits cross a newly freed cell.
   if (distance > 0) {
@@ -421,6 +423,34 @@ function shape(ctx, name, x, y, size, rot, alpha) {
   ctx.restore();
 }
 
+function drawTailSparks(ctx, exit, progress, seed) {
+  const spacing = 0.22;
+  const trailLength = 7;
+  const distance = progress * exit.distance;
+  const first = Math.max(0, Math.ceil((distance - trailLength) / spacing));
+  const last = Math.floor(distance / spacing);
+  const shaft = exit.arrow.cells.length === 1 ? SINGLE_CELL_SHAFT : 0;
+  const [dx, dy] = directions[exit.arrow.direction];
+  const palette = ARROW_PALETTES[exit.palette];
+
+  ctx.save();
+  for (let i = first; i <= last; i++) {
+    const bornAt = i * spacing;
+    const age = (distance - bornAt) / trailLength;
+    // Each spark starts where the tail was when it passed this point.
+    const [tailX, tailY] = exitPath(exit.arrow, bornAt).at(-1);
+    const phase = rand(seed + i) * TAU;
+    const brightness = 0.75 + 0.25 * Math.cos(phase + age * TAU);
+    const drift = 0.18 * age;
+    const x = tailX + 0.5 - dx * shaft + Math.cos(phase) * drift;
+    const y = tailY + 0.5 - dy * shaft + Math.sin(phase) * drift;
+    ctx.globalAlpha = (1 - age) * brightness * clamp01((1 - progress) / 0.12);
+    ctx.fillStyle = paletteColor(palette, RAINBOW_SPREAD - (bornAt / exit.distance) * RAINBOW_CYCLES);
+    drawStar(ctx, x, y, SIZE * brightness * (1 - age), phase + age);
+  }
+  ctx.restore();
+}
+
 function drawExit(ctx, exit, badgeRadius, progress) {
   // Tâm ô đầu arrow và hướng bay
   const [cellX, cellY] = exit.arrow.cells[0];
@@ -430,6 +460,7 @@ function drawExit(ctx, exit, badgeRadius, progress) {
   const seed = (exit.start % 10000) * 0.01;
   const offset = Math.floor(rand(seed) * NAMES.length);
 
+  drawTailSparks(ctx, exit, progress, seed);
   ctx.save();
   const color = rainbow(-progress * RAINBOW_CYCLES);
 
