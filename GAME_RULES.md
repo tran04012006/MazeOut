@@ -6,6 +6,8 @@ MazeOut is an original grid-based arrow escape puzzle. This document describes t
 
 Each level starts with a rectangular grid and at least one arrow. An arrow occupies one or more cells and can be straight, L-shaped, or have multiple bends. Its head points up, right, down, or left and determines its fixed exit direction.
 
+All levels use the [Open Lanes visual style](LEVEL_DESIGN.md#visual-style-for-every-level). The grid is invisible. The entire occupied cell remains selectable, including the white space beside the arrow line.
+
 - Clicking or tapping any occupied cell selects the whole arrow.
 - Arrows follow snake-like movement.
 - The head moves straight in its fixed exit direction.

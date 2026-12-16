@@ -1,38 +1,50 @@
+:root {
+  --ink: #183342;
+  --accent: #07877a;
+  --paper: #eff7f6;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
   place-items: center;
-  background: #f0f6f5;
-  color: #183342;
+  background: radial-gradient(#cfe5e2 1px, transparent 1.3px) center / 24px 24px var(--paper);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
 }
 
 main {
-  width: min(40rem, 92vw, 78vh);
-  width: min(40rem, 92vw, 78svh);
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 4vmin, 2.25rem);
 }
 
 h1 {
-  margin: 0 0 2vmin;
+  margin: 0;
   text-align: center;
   font-size: clamp(1.5rem, 6vmin, 2.75rem);
+  font-weight: 850;
   line-height: 1.2;
   letter-spacing: -0.05em;
 }
 
 h1 span {
-  color: #087d71;
+  color: var(--accent);
 }
 
 canvas {
+  --rim: clamp(6px, 1.5vmin, 14px);
   display: block;
-  box-sizing: border-box;
-  width: 100%;
+  width: min(40rem, 88vw, calc(76vh * var(--board-ratio, 1)));
+  width: min(40rem, 88vw, calc(76svh * var(--board-ratio, 1)));
   height: auto;
+  aspect-ratio: var(--board-ratio, 1);
   background: white;
-  border: 1px solid #cddfdd;
-  border-radius: 1rem;
-  box-shadow: 0 0.5rem 1.5rem #1833420a;
+  border-radius: clamp(8px, 3vmin, 26px);
+  box-shadow:
+    0 0 0 var(--rim) white,
+    0 5px 0 var(--rim) #cedfdf,
+    0 18px 44px var(--rim) #18334216;
 }

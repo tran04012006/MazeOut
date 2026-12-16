@@ -28,10 +28,10 @@
 - [x] Write unit tests
 
 ## Phase 4 — Canvas Rendering
-- [ ] Render the board
-- [ ] Render original puzzle pieces
-- [ ] Support responsive canvas
-- [ ] Support high-DPI displays
+- [x] Render the board
+- [x] Render continuous arrow paths and triangular heads using the [shared board style](LEVEL_DESIGN.md#visual-style-for-every-level)
+- [x] Support responsive canvas
+- [x] Support high-DPI displays
 
 ## Phase 5 — Input and Interaction
 - [ ] Implement pointer events
@@ -60,7 +60,7 @@
 - [ ] Test solvable and unsolvable configurations
 
 ## Phase 9 — Level Design
-- [ ] Create five original levels
+- [ ] Create five original levels in the Open Lanes style
 - [ ] Increase difficulty progressively
 - [ ] Validate all levels
 - [ ] Playtest all levels
