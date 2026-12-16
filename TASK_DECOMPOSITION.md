@@ -40,12 +40,13 @@
 - [x] Handle invalid interactions
 
 ## Phase 6 — Game Flow
-- [ ] Implement win condition
-- [ ] Implement heart loss and the countdown
-- [ ] Implement out-of-hearts and timeout dialogs with Continue
-- [ ] Implement restart
-- [ ] Implement next level
-- [ ] Implement final completion state
+- [x] Implement win condition
+- [x] Implement heart loss and the countdown
+- [x] Implement out-of-hearts and timeout dialogs with Continue
+- [x] Implement restart
+- [x] Add the countdown and heart icons, Pause, Resume and main menu
+- [x] Implement next level
+- [x] Implement final completion state
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations

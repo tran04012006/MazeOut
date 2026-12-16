@@ -42,4 +42,8 @@ export function bindBoardInput(canvas, getBoard, onSelect) {
 
   canvas.addEventListener("pointercancel", cancelPress);
   canvas.addEventListener("lostpointercapture", cancelPress);
+
+  return () => {
+    press = null;
+  };
 }

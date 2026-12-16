@@ -21,7 +21,7 @@ function setup() {
   canvas.getBoundingClientRect = () => rect;
   canvas.setPointerCapture = () => {};
   const selections = [];
-  bindBoardInput(canvas, () => board, (x, y) => selections.push([x, y]));
+  const resetInput = bindBoardInput(canvas, () => board, (x, y) => selections.push([x, y]));
 
   function send(type, overrides = {}) {
     canvas.dispatchEvent(Object.assign(new Event(type), {
@@ -29,8 +29,19 @@ function setup() {
       ...overrides,
     }));
   }
-  return { selections, send };
+  return { selections, send, resetInput };
 }
+
+test("a press started before a restart or dialog cannot select on release", () => {
+  const { selections, send, resetInput } = setup();
+  send("pointerdown");
+  resetInput();
+  send("pointerup");
+  assert.deepEqual(selections, []);
+  send("pointerdown");
+  send("pointerup");
+  assert.deepEqual(selections, [[2, 1]]);
+});
 
 test("selects once on release in the same cell and accepts the next press", () => {
   const { selections, send } = setup();

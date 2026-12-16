@@ -30,6 +30,57 @@ export function createGameState(level) {
   };
 }
 
+export function advanceTime(state, seconds) {
+  if (state.status !== "Playing" || !Number.isFinite(seconds) || seconds <= 0) return state;
+
+  // A long frame must stop at the first loss, even if more bombs would expire later.
+  const timers = state.arrows
+    .filter((arrow) => arrow.bombCountdown !== undefined)
+    .map((arrow) => arrow.bombCountdown)
+    .sort((a, b) => a - b);
+  const lastHeartAt = timers[state.hearts - 1] ?? Infinity;
+  const elapsed = Math.min(seconds, state.timeRemaining, lastHeartAt);
+  const timeRemaining = state.timeRemaining - elapsed;
+  let hearts = state.hearts;
+  let arrows = state.arrows;
+  if (timers.length) {
+    arrows = arrows.map((arrow) => {
+      if (arrow.bombCountdown === undefined) return arrow;
+      const { bombCountdown, ...normal } = arrow;
+      if (bombCountdown > elapsed) return { ...normal, bombCountdown: bombCountdown - elapsed };
+      hearts = Math.max(0, hearts - 1);
+      return normal;
+    });
+  }
+  let status = "Playing";
+  if (hearts === 0) status = "OutOfHearts";
+  else if (timeRemaining === 0) status = "TimeOut";
+  return { ...state, arrows, hearts, timeRemaining, status };
+}
+
+export function pauseGame(state) {
+  if (state.status !== "Playing") return state;
+  return { ...state, status: "Paused" };
+}
+
+export function continueGame(state) {
+  if (state.status === "Paused") return { ...state, status: "Playing" };
+  if (state.status === "OutOfHearts") {
+    // A bomb may have taken the final heart exactly as time ran out.
+    const status = state.timeRemaining === 0 ? "TimeOut" : "Playing";
+    return { ...state, status, hearts: 1 };
+  }
+  if (state.status === "TimeOut") {
+    return { ...state, status: "Playing", timeRemaining: 30 };
+  }
+  return state;
+}
+
+export function finishLevel(state, hasNextLevel) {
+  if (state.status !== "Playing" || state.arrows.length) return state;
+  return { ...state, status: hasNextLevel ? "LevelCompleted" : "GameCompleted" };
+}
+
 export function getArrowIdAt(state, x, y) {
   if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
   return state.grid[y]?.[x] ?? null;

@@ -1,50 +1,200 @@
-import { createGameState, getArrowIdAt, moveArrow } from "./game.js";
+import {
+  advanceTime, continueGame, createGameState, finishLevel, getArrowIdAt, moveArrow, pauseGame,
+} from "./game.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels } from "./levels.js";
 import { createExit, renderBoard } from "./renderer.js";
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
+const levelLabel = document.querySelector("#level");
+const hearts = document.querySelector("#hearts");
+const timer = document.querySelector("#timer");
+const dialog = document.querySelector("#outcome");
+const proceed = document.querySelector("#proceed");
+const game = document.querySelector("main");
+const pauseMenu = document.querySelector("#pause-menu");
+const mainMenu = document.querySelector("#main-menu");
+const menuResume = document.querySelector("#menu-resume");
+
+function updateHud(state) {
+  const seconds = Math.ceil(state.timeRemaining);
+  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  if (timer.textContent !== time) timer.textContent = time;
+
+  if (hearts.dataset.count !== String(state.hearts)) {
+    hearts.dataset.count = state.hearts;
+    Array.from(hearts.children).forEach((heart, index) => {
+      heart.classList.toggle("empty", index >= state.hearts);
+    });
+    hearts.setAttribute("aria-label", `${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left`);
+  }
+}
+
+function showOutcome(status) {
+  const outcomes = {
+    OutOfHearts: ["Out of hearts", "Continue with one heart.", "Continue"],
+    TimeOut: ["Time’s up", "Continue with 30 more seconds.", "Continue"],
+    LevelCompleted: ["Level complete!", "The next puzzle is ready.", "Next level"],
+    GameCompleted: ["Game complete!", "You cleared every puzzle.", ""],
+  };
+  const [title, message, action] = outcomes[status];
+  document.querySelector("#outcome-level").textContent = levelLabel.textContent;
+  document.querySelector("#outcome-title").textContent = title;
+  document.querySelector("#outcome-message").textContent = message;
+  proceed.textContent = action;
+  proceed.hidden = !action;
+  if (!dialog.open) dialog.showModal();
+}
 
 async function start() {
   const levels = await loadLevels();
-  let state = createGameState(levels[0]);
-
+  let levelIndex = 0;
+  let state;
   let exits = [];
-  let frameTime = 0;
-  const draw = () => renderBoard(canvas, state, exits, frameTime);
-
-  function animate(now) {
-    if (state.status !== "Playing") return;
-    frameTime = now;
-    exits = exits.filter((exit) => now < exit.start + exit.duration);
-    draw();
-    if (exits.length) requestAnimationFrame(animate);
+  let playTime = 0;
+  let lastTick;
+  let frameId;
+  function draw() {
+    if (!game.hidden) renderBoard(canvas, state, exits, playTime);
   }
 
-  draw();
-  new ResizeObserver(draw).observe(canvas);
+  function pause() {
+    cancelAnimationFrame(frameId);
+    resetInput();
+    moveStatus.textContent = "";
+    if (state.status === "Paused") pauseMenu.showModal();
+    else showOutcome(state.status);
+  }
 
-  bindBoardInput(canvas, () => state, (x, y) => {
+  function tick() {
+    const now = performance.now();
+    let elapsed = now - lastTick;
+    lastTick = now;
+    // Stop at the last exit even if a slow frame also crossed the time limit.
+    if (!state.arrows.length && exits.length) {
+      const end = Math.max(...exits.map((exit) => exit.start + exit.duration));
+      elapsed = Math.min(elapsed, end - playTime);
+    }
+    const previous = state;
+    state = advanceTime(state, elapsed / 1000);
+    playTime += state.status === "Playing"
+      ? elapsed
+      : (previous.timeRemaining - state.timeRemaining) * 1000;
+
+    const badgeChanged = previous.arrows !== state.arrows && state.arrows.some((arrow, i) =>
+      Math.ceil(arrow.bombCountdown ?? 0) !== Math.ceil(previous.arrows[i].bombCountdown ?? 0)
+    );
+    const redraw = exits.length > 0 || badgeChanged;
+    if (exits.length) exits = exits.filter((exit) => playTime < exit.start + exit.duration);
+    if (!exits.length) state = finishLevel(state, levelIndex + 1 < levels.length);
+    if (state.hearts < previous.hearts) moveStatus.textContent = "Bomb exploded";
+    updateHud(state);
+    if (redraw) draw();
+    if (state.status !== "Playing") pause();
+  }
+
+  function animate() {
+    tick();
+    if (state.status === "Playing") frameId = requestAnimationFrame(animate);
+  }
+
+  function resume() {
+    dialog.close();
+    pauseMenu.close();
+    if (!mainMenu.hidden) {
+      mainMenu.hidden = true;
+      game.hidden = false;
+      document.querySelector("#pause").focus();
+    }
+    moveStatus.textContent = "";
+    updateHud(state);
+    draw();
+    lastTick = performance.now();
+    frameId = requestAnimationFrame(animate);
+  }
+
+  function restart() {
+    cancelAnimationFrame(frameId);
+    resetInput();
+    state = createGameState(levels[levelIndex]);
+    exits = [];
+    playTime = 0;
+    levelLabel.textContent = `Level ${levelIndex + 1}`;
+    resume();
+  }
+
+  const resetInput = bindBoardInput(canvas, () => state, (x, y) => {
+    if (state.status !== "Playing") return;
+    tick();
+    if (state.status !== "Playing") return;
     const arrowId = getArrowIdAt(state, x, y);
     if (arrowId === null) return;
 
-    const next = moveArrow(state, arrowId);
-    if (next === state) return;
     const previous = state;
-    state = next;
+    state = moveArrow(state, arrowId);
 
     if (state.hearts < previous.hearts) {
-      moveStatus.textContent = state.status === "OutOfHearts"
-        ? "Out of hearts. Reload to try again."
-        : `Blocked · ${state.hearts} ${state.hearts === 1 ? "heart" : "hearts"} left`;
+      updateHud(state);
+      moveStatus.textContent = "Blocked · −1 heart";
+      if (state.status !== "Playing") pause();
     } else {
       moveStatus.textContent = "";
       const arrow = previous.arrows.find((item) => item.id === arrowId);
-      exits.push(createExit(arrow, previous, performance.now()));
-      if (exits.length === 1) requestAnimationFrame(animate);
+      exits.push(createExit(arrow, previous, playTime));
+      draw();
     }
   });
+
+  function resumePausedGame() {
+    if (state.status !== "Paused") return;
+    state = continueGame(state);
+    resume();
+  }
+
+  document.querySelector("#pause").addEventListener("click", () => {
+    if (state.status !== "Playing") return;
+    tick();
+    if (state.status !== "Playing") return;
+    state = pauseGame(state);
+    pause();
+  });
+  document.querySelector("#resume").addEventListener("click", resumePausedGame);
+  pauseMenu.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    resumePausedGame();
+  });
+  document.querySelector("#to-menu").addEventListener("click", () => {
+    pauseMenu.close();
+    game.hidden = true;
+    mainMenu.hidden = false;
+    menuResume.textContent = `Resume · ${levelLabel.textContent}`;
+    menuResume.focus();
+  });
+  menuResume.addEventListener("click", resumePausedGame);
+  document.querySelector("#new-game").addEventListener("click", () => {
+    levelIndex = 0;
+    restart();
+  });
+  document.querySelector("#restart").addEventListener("click", restart);
+  document.querySelector("#restart-dialog").addEventListener("click", restart);
+  dialog.addEventListener("cancel", (event) => event.preventDefault());
+  proceed.addEventListener("click", () => {
+    if (state.status === "LevelCompleted") {
+      levelIndex++;
+      restart();
+    } else if (state.status === "OutOfHearts" || state.status === "TimeOut") {
+      state = continueGame(state);
+      if (state.status === "Playing") resume();
+      else {
+        updateHud(state);
+        showOutcome(state.status);
+      }
+    }
+  });
+
+  restart();
+  new ResizeObserver(draw).observe(canvas);
 
   // Moving between displays can change pixel density without resizing the canvas.
   function watchPixelRatio() {

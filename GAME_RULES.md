@@ -47,7 +47,8 @@ All levels use the [Open Lanes visual style](LEVEL_DESIGN.md#visual-style-for-ev
 
 | State | When it applies | Available actions |
 | --- | --- | --- |
-| `Playing` | The level is active. | Select an arrow or restart. |
+| `Playing` | The level is active. | Select an arrow or open Pause. |
+| `Paused` | The pause dialog or main menu is open. | Resume, restart the current level or go to the main menu. |
 | `OutOfHearts` | The heart count reaches zero. | Continue with exactly one heart or restart. |
 | `TimeOut` | The countdown reaches zero. | Continue with 30 additional seconds or restart. |
 | `LevelCompleted` | The last arrow clears the board and another level is available. | Open the next level or restart. |
@@ -57,9 +58,15 @@ Winning takes effect when the final exit animation finishes while the game is in
 
 While a loss dialog is open, the countdown and active animations are paused, the board is preserved, and only dialog actions are accepted. Continue returns to `Playing` with the same board. Continuing from `OutOfHearts` preserves the remaining time. Continuing from `TimeOut` preserves the remaining hearts.
 
+## Pause and main menu
+
+The HUD shows the level, countdown, three heart slots and a Pause button. Pause freezes the level timer, bomb countdowns and active exits. Resume or Escape closes the pause dialog and continues from the same instant.
+
+Main menu keeps the current game paused. Resume returns to that level and New game starts at the first loaded level. The paused game is held only for the current page session.
+
 ## Restart
 
-Restart is available during play and after a win or loss. It restores the current level's starting board, resets hearts to three and time to the level's initial limit, cancels all active animations, clears temporary effects and input locks, and closes any outcome dialog. The game returns to `Playing` and the countdown starts immediately.
+Restart is available in the pause dialog and after a win or loss. It restores the current level's starting board, resets hearts to three and time to the level's initial limit, cancels all active animations, clears temporary effects and input locks, and closes any outcome dialog. The game returns to `Playing` and the countdown starts immediately.
 
 ## Project scope
 
