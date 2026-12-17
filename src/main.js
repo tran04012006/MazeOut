@@ -10,6 +10,8 @@ import {
 } from "./game.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
+import { createFortuneDeck } from "./fortunes.js";
+import { celebrate, createTeller } from "./teller.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadChapters, loadLevels, nextArrowIntroduction, splitChapterLevels } from "./levels.js";
@@ -39,6 +41,8 @@ const menuResume = document.querySelector("#menu-resume");
 const menuChapter = document.querySelector("#menu-chapter");
 const fortuneRoom = document.querySelector("#fortune-room");
 const deck = document.querySelector("#fortune-cards");
+const roomMenu = document.querySelector("#chapter-menu");
+const chapterBlessing = document.querySelector("#chapter-blessing");
 const newGame = document.querySelector("#new-game");
 const introduction = document.querySelector("#arrow-introduction");
 
@@ -136,23 +140,37 @@ async function start() {
   const [chapter, tet] = chapters;
   const { classic: levels, fortunes } = splitChapterLevels(await loadLevels(chapter.levelFile), tet.cards);
   const chapterProgress = createChapterProgress(chapters);
+  const cards = createFortuneDeck(fortunes);
+  const teller = createTeller(fortuneRoom, tet.dialogue);
   applyTheme(document.documentElement, chapter.theme);
   let levelIndex = 0;
   let state;
   let exits = [];
   let ripples = [];
-  const blockedUntil = new Map();
-  const explodedAt = new Map(); // id bom -> playTime lúc nổ
+  let blockedUntil = new Map();
+  let explodedAt = new Map(); // id bom -> playTime lúc nổ
   const introducedTypes = new Set();
   let playTime = 0;
   let lastTick;
   let frameId;
   let highlightedArrowId = null;
   let recordSelection;
+  let classicRound = null;
+  let pausedFortune = null;
+
+  // Keep each paused board's clock and concurrent exits together.
+  function saveRound() {
+    return { state, exits, blockedUntil, explodedAt, playTime, recordSelection };
+  }
+
+  function restoreRound(round) {
+    ({ state, exits, blockedUntil, explodedAt, playTime, recordSelection } = round);
+    delete hearts.dataset.count;
+  }
 
   function draw() {
     if (game.hidden) return;
-    if (document.body.classList.contains("choosing-card")) {
+    if (!fortuneRoom.hidden && !classicRound) {
       renderBoard(canvas, fortunes[0].level);
       return;
     }
@@ -171,31 +189,108 @@ async function start() {
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
-  function openRoom() {
+  function updateCards() {
+    for (const [index, card] of fortunes.entries()) {
+      const button = deck.children[index];
+      const completed = cards.isCompleted(card.levelId);
+      const revealed = completed || cards.selected === card;
+      button.disabled = completed || !!cards.selected;
+      button.classList.toggle("revealed", revealed);
+      button.classList.toggle("completed", completed);
+      button.setAttribute("aria-label", revealed
+        ? card.name + (completed ? " · Đã hoàn thành" : "")
+        : `Lá bài ${index + 1}`);
+    }
+    document.querySelector("#tet-title").textContent =
+      `${tet.name} · ${cards.count}/${fortunes.length}`;
+  }
+
+  function startFortune() {
+    classicRound = saveRound();
+    document.body.classList.remove("choosing-card");
+    levelLabel.textContent = cards.selected.name;
+    document.querySelector("#pause").focus();
+    if (pausedFortune) {
+      restoreRound(pausedFortune);
+      pausedFortune = null;
+      resumePausedGame();
+    } else {
+      blockedUntil = new Map();
+      explodedAt = new Map();
+      restart();
+    }
+  }
+
+  function leaveFortune() {
+    restoreRound(classicRound);
+    classicRound = null;
+    levelLabel.textContent = `Level ${levelIndex + 1}`;
+  }
+
+  function openRoom(wonCard = null) {
     clearFeedback();
     mainMenu.hidden = true;
     game.hidden = false;
     document.body.classList.add("in-tet", "choosing-card");
     fortuneRoom.hidden = false;
     applyTheme(fortuneRoom, tet.theme);
-    document.querySelector("#tet-title").textContent = tet.name;
-    document.querySelector("#teller-speech").textContent = tet.greeting;
-    document.querySelector("#chapter-menu").focus();
+    updateCards();
+    if (cards.selected) {
+      startFortune();
+      return;
+    }
+    chapterBlessing.hidden = !cards.finished;
+    if (cards.finished) {
+      chapterBlessing.textContent = tet.greeting;
+      if (wonCard) {
+        const wish = document.createElement("small");
+        wish.textContent = wonCard.blessing;
+        chapterBlessing.append(wish);
+      }
+      teller.speak("finale");
+      if (wonCard) celebrate(fortuneRoom);
+    } else if (wonCard) {
+      teller.speak("win", wonCard.blessing);
+    } else {
+      teller.speak("wait");
+    }
+    (deck.querySelector("button:enabled") ?? roomMenu).focus();
     draw();
   }
 
-  for (const [index, card] of fortunes.entries()) {
+  for (const card of fortunes) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "fortune-card";
-    button.disabled = true;
-    button.setAttribute("aria-label", `Lá bài ${index + 1}`);
-    button.dataset.level = card.levelId;
+    const face = document.createElement("span");
+    face.textContent = card.name;
+    button.append(face);
+    button.addEventListener("click", () => {
+      if (fortuneRoom.hidden || !cards.select(card.levelId)) return;
+      roomMenu.disabled = true;
+      updateCards();
+      function finishFlip() {
+        roomMenu.disabled = false;
+        startFortune();
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishFlip();
+        return;
+      }
+      const flip = button.animate([
+        { transform: "rotateY(0)" },
+        { transform: "translateY(-10%) rotateY(90deg)" },
+        { transform: "rotateY(180deg)" },
+      ], { duration: 680, easing: "ease-in-out" });
+      flip.onfinish = finishFlip;
+      flip.oncancel = finishFlip;
+    });
     deck.append(button);
   }
 
   function playVictoryAnimation() {
-    const nextChapter = chapterProgress.complete(chapter, state.status);
+    const wonCard = classicRound && cards.finish(state);
+    const nextChapter = !classicRound && chapterProgress.complete(chapter, state.status);
     const startedAt = performance.now();
     function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
@@ -205,7 +300,8 @@ async function start() {
         frameId = requestAnimationFrame(frame);
         return;
       }
-      if (nextChapter) openRoom();
+      if (wonCard) leaveFortune();
+      if (nextChapter || wonCard) openRoom(wonCard);
       else showOutcome(state.status);
     }
     frameId = requestAnimationFrame(frame);
@@ -227,6 +323,7 @@ async function start() {
       playVictoryAnimation();
       return;
     }
+    if (classicRound) teller.speak("lose");
     showOutcome(state.status);
   }
 
@@ -241,11 +338,13 @@ async function start() {
     }
     const previous = state;
     const wasEntering = playTime < ENTRANCE_DURATION;
-    state = advanceTime(state, elapsed / 1000);
+    const entranceLeft = classicRound ? Math.max(0, ENTRANCE_DURATION - playTime) : 0;
+    const gameplayElapsed = Math.max(0, elapsed - entranceLeft);
+    state = advanceTime(state, gameplayElapsed / 1000);
     playTime +=
       state.status === "Playing"
         ? elapsed
-        : (previous.timeRemaining - state.timeRemaining) * 1000;
+        : entranceLeft + (previous.timeRemaining - state.timeRemaining) * 1000;
 
     if (previous.arrows !== state.arrows) {
       // An explosion restarts the countdown, so it is the only time it goes up.
@@ -280,7 +379,7 @@ async function start() {
     if (exits.length)
       exits = exits.filter((exit) => playTime < exit.start + exit.duration);
     if (!exits.length)
-      state = finishLevel(state, levelIndex + 1 < levels.length);
+      state = finishLevel(state, !classicRound && levelIndex + 1 < levels.length);
     if (state.hearts < previous.hearts) {
       moveStatus.textContent = "Bomb exploded";
       shakeBoard();
@@ -317,6 +416,7 @@ async function start() {
         return;
       }
     }
+    if (classicRound) teller.speak("play");
     lastTick = performance.now();
     frameId = requestAnimationFrame(animate);
   }
@@ -326,13 +426,13 @@ async function start() {
     resetInput();
     clearFeedback();
     recordSelection = createFeedbackTracker();
-    state = createGameState(levels[levelIndex]);
+    state = createGameState(classicRound ? cards.selected.level : levels[levelIndex]);
     exits = [];
     ripples = [];
     blockedUntil.clear();
     explodedAt.clear();
     playTime = 0;
-    levelLabel.textContent = `Level ${levelIndex + 1}`;
+    levelLabel.textContent = classicRound ? cards.selected.name : `Level ${levelIndex + 1}`;
     resume();
   }
 
@@ -427,6 +527,12 @@ async function start() {
   });
   function showMainMenu() {
     pauseMenu.close();
+    teller.reset();
+    chapterBlessing.hidden = true;
+    if (classicRound) {
+      pausedFortune = saveRound();
+      leaveFortune();
+    }
     document.body.classList.remove("in-tet", "choosing-card");
     fortuneRoom.hidden = true;
     clearFeedback();
@@ -435,13 +541,15 @@ async function start() {
     const completed = state.status === "GameCompleted";
     menuResume.textContent = `${completed ? "Replay" : "Resume"} · ${levelLabel.textContent}`;
     menuChapter.hidden = chapterProgress.unlocked === chapter;
-    menuChapter.textContent = `${chapterProgress.unlocked.name} chapter`;
+    menuChapter.textContent = cards.selected
+      ? `Resume · ${cards.selected.name}`
+      : `${chapterProgress.unlocked.name} chapter`;
     newGame.textContent = `New game · ${chapter.name}`;
     menuResume.focus();
   }
 
   document.querySelector("#to-menu").addEventListener("click", showMainMenu);
-  document.querySelector("#chapter-menu").addEventListener("click", showMainMenu);
+  roomMenu.addEventListener("click", showMainMenu);
   menuChapter.addEventListener("click", () => {
     if (chapterProgress.unlocked !== chapter) openRoom();
   });

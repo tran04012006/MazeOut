@@ -37,6 +37,11 @@ export async function loadChapters() {
       throw new Error(`Chapter "${chapter.id}" requires a name and theme`);
     }
   }
+  const tet = chapters[1];
+  const dialogueKeys = ["IDLE", "THINKING", "ENCOURAGING", "final"];
+  if (!tet?.greeting || dialogueKeys.some((key) => !tet.dialogue?.[key])) {
+    throw new Error("Missing Tết greeting or fortune teller dialogue");
+  }
   return chapters;
 }
 
@@ -45,7 +50,9 @@ export function splitChapterLevels(levels, cards) {
   if (!Array.isArray(cards) || !cards.length) throw new Error("Missing fortune cards");
   const fortunes = cards.map((card) => {
     const level = byId.get(card?.levelId);
-    if (!level || !card.name) throw new Error("Each card needs a unique level and a name");
+    if (!level || !card.name || !card.blessing) {
+      throw new Error("Each card needs a unique level, a name and a blessing");
+    }
     byId.delete(card.levelId);
     return { ...card, level };
   });

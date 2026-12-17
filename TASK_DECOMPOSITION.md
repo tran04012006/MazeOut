@@ -53,8 +53,8 @@
 ### Tết fortune teller
 - [x] Separate Classic from the four Tết card levels, unlock after Center Release and regression-test the boundary and solutions.
 - [x] Replace the drawing preview with a layered responsive room, flat playmat and victory transition.
-- [ ] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
-- [ ] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
+- [x] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
+- [x] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
@@ -111,6 +111,7 @@
 - [ ] Test edge cases
 - [ ] Test restart consistency
 - [ ] Test desktop and mobile layouts
+- [ ] Check the room fade, card flips, teller poses, touch alignment and final celebration on devices
 - [ ] Test rapid input
 - [x] Validate all nine levels and replay solver solutions with Node.js
 - [ ] Manually play all five Classic levels and four Tết levels on desktop and mobile

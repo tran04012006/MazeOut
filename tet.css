@@ -125,6 +125,8 @@
 
 #teller-speech {
   position: relative;
+  display: grid;
+  z-index: 1;
   box-sizing: border-box;
   margin: 0;
   padding: 0.65em 1.1em;
@@ -135,7 +137,18 @@
   color: #581f14;
   text-align: center;
   text-wrap: balance;
-  font: italic 600 clamp(1rem, 2.65vmin, 1.8rem)/1.28 Georgia, serif;
+  font: italic 600 clamp(0.85rem, 2.55vmin, 1.8rem)/1.28 Georgia, serif;
+}
+
+/* Reserve the full line while the visible dialogue is typed. */
+#teller-speech::before,
+#teller-speech span {
+  grid-area: 1 / 1;
+}
+
+#teller-speech::before {
+  content: attr(aria-label);
+  visibility: hidden;
 }
 
 #teller-speech::after {
@@ -158,25 +171,121 @@
   filter: drop-shadow(0 4px 4px #350d0d66);
 }
 
+#fortune-room[data-state="THINKING"] #teller { background-position: right top; }
+#fortune-room[data-state="BLESSING"] #teller { background-position: left bottom; }
+#fortune-room[data-state="ENCOURAGING"] #teller { background-position: right bottom; }
+
+.in-tet #outcome {
+  right: 45%;
+  width: min(22rem, 48vw);
+}
+
+.in-tet #outcome::backdrop {
+  background: linear-gradient(to right, #2c090d77 45%, transparent 68%);
+}
+
+.in-tet main:has(#chapter-blessing:not([hidden])) #board {
+  visibility: hidden;
+}
+
+#chapter-blessing {
+  position: absolute;
+  grid-area: 2 / 1;
+  align-self: center;
+  margin: 0 8%;
+  text-align: center;
+  color: #9a2413;
+  font: bold clamp(1.6rem, 6vmin, 4rem)/1.2 Georgia, serif;
+  text-wrap: balance;
+}
+
+#chapter-blessing small {
+  display: block;
+  margin-top: 1em;
+  font-size: 0.52em;
+}
+
+.tet-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tet-confetti span {
+  position: absolute;
+  top: -3rem;
+  color: var(--accent);
+  font-size: 1.6rem;
+  animation: petal-fall 3s ease-in both;
+}
+
+.tet-confetti span:nth-child(even) {
+  color: #ff654a;
+  font-size: 1.1rem;
+}
+
+@keyframes petal-fall {
+  50% { transform: translate(-3vw, 45vh) rotate(180deg); }
+  100% { transform: translate(4vw, 112vh) rotate(420deg); opacity: 0; }
+}
+
 #fortune-cards {
   display: flex;
   justify-content: center;
   gap: 1vw;
   width: 100%;
+  perspective: 950px;
 }
 
 .fortune-card {
+  position: relative;
+  transform-style: preserve-3d;
   flex: 0 1 22%;
   min-width: 0;
   max-width: 18svh;
   min-height: 0;
   padding: 0;
   aspect-ratio: 2 / 3;
-  background: #a6190a url("./assets/tet/card.png") center / 100% 100%;
+  background: #a6190a;
   border: 2px solid var(--accent);
   border-radius: 8%;
   box-shadow: 0 4px 0 #7c3011, 0 9px 10px #3e0e09aa;
 }
+
+.fortune-card::before,
+.fortune-card span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+
+.fortune-card::before {
+  content: "";
+  background: url("./assets/tet/card.png") center / 100% 100%;
+}
+
+.fortune-card span {
+  display: grid;
+  place-content: center;
+  transform: rotateY(180deg);
+  padding: 0.25em;
+  white-space: normal;
+  text-wrap: balance;
+  font: bold clamp(0.85rem, 2.4vmin, 1.55rem)/1.15 Georgia, serif;
+  color: #8c1a12;
+  background: #ffedc2 url("./assets/tet/mat.png") center / 100% 100%;
+}
+
+.fortune-card.revealed { transform: rotateY(180deg); }
+.fortune-card.completed span::after { content: "✓"; color: #06705d; }
+.fortune-card:disabled { cursor: default; }
+.fortune-card:disabled:not(.revealed) { opacity: 0.7; }
+.fortune-card:enabled:hover { transform: translateY(-5%); }
+.fortune-card:focus-visible { outline: 3px solid #fff4bc; outline-offset: 4px; }
+.fortune-card:hover { filter: none; }
 
 @media (max-aspect-ratio: 1/1) {
   .in-tet {
@@ -191,6 +300,10 @@
   .in-tet header { max-width: 97vw; }
   .in-tet #board { width: min(89vw, var(--board-height) * var(--board-ratio, 1)); }
   .in-tet::after { top: 81%; }
+  .in-tet #outcome { right: 0; bottom: 30%; width: min(22rem, 88vw); }
+  .in-tet #outcome::backdrop {
+    background: linear-gradient(#2c090d77 55%, transparent 75%);
+  }
   #fortune-room:not([hidden]) {
     height: auto;
     grid-template-columns: 32% 68%;
@@ -209,6 +322,13 @@
     animation: room-arrive 700ms ease-out both;
   }
   .in-tet main { animation: mat-arrive 700ms ease-out both; }
+  #fortune-room[data-state="BLESSING"] #teller {
+    animation: teller-cheer 450ms ease-in-out 2;
+  }
+}
+
+@keyframes teller-cheer {
+  50% { translate: 0 -4%; rotate: -3deg; }
 }
 
 @keyframes room-arrive {

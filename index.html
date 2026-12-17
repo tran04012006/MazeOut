@@ -114,6 +114,7 @@
       >
         MazeOut requires a browser that supports HTML canvas.
       </canvas>
+      <p id="chapter-blessing" lang="vi" hidden></p>
       <p id="player-feedback" role="status" aria-atomic="true"></p>
       <p id="move-status" role="status"></p>
     </main>
@@ -262,7 +263,7 @@
       <button type="button" id="new-game">New game</button>
     </section>
     <aside id="fortune-room" lang="vi" aria-label="Thầy bói ngày Tết" hidden>
-      <p id="teller-speech" role="status"></p>
+      <p id="teller-speech" role="status" aria-atomic="true"><span aria-hidden="true"></span></p>
       <div id="teller" aria-hidden="true"></div>
       <div id="fortune-cards" role="group" aria-label="Chọn lá bài"></div>
     </aside>

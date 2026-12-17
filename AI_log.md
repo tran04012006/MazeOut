@@ -36,3 +36,5 @@
 | --- | --- | --- | --- |
 | Phân chương | Codex | Tách bốn màn theo ID lá bài, kiểm tra mốc mở Tết sau Center Release và chạy lại lời giải cả chín màn. | — |
 | Căn phòng Tết | Codex, imagegen tích hợp | Tạo năm lớp ảnh trong `assets/tet/` theo ảnh mẫu. Mô tả tạo ảnh gồm phòng gỗ có đèn lồng và mai vàng, mặt bàn gỗ ngang, thảm giấy viền đỏ, lưng bài hoa mai và bốn tư thế bé áo dài xanh cầm quạt trên nền trong suốt. Ghép các lớp quanh Canvas sau hiệu ứng chiến thắng. | — |
+| Lật bài | Codex | Nối lá bài với màn chơi, tách ván Classic đang tạm dừng, lưu ID lá đã chọn và đã thắng, kiểm tra chơi lại và khôi phục sau khi tải lại trang. | — |
+| Thầy bói và kết chương | Codex | Chuyển bốn tư thế theo trạng thái ván, hiện thoại từng chữ và lời chúc theo lá bài, thêm hoa giấy khi hoàn tất. Kiểm tra lời giải, lưu tiến độ và cập nhật test theo ngưỡng feedback hiện hành. | — |
