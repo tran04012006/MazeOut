@@ -105,6 +105,7 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 - [x] Implement wave-based level analysis.
 - [x] Calculate initial available moves.
 - [x] Report initial available moves as a percentage of all move groups, counting each Soulmate pair once.
+- [x] Calculate and report Average Available Moves by counting legal move groups before each move in wave order.
 - [x] Calculate minimum moves.
 - [x] Calculate dependency depth.
 - [x] Support Soulmate arrow pairs.

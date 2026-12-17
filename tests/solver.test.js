@@ -38,6 +38,7 @@ test("returns null for a deadlock even after an independent arrow exits", () => 
     initialMoves: 1,
     totalMoves: 3,
     initialMovesRatio: 1 / 3,
+    averageAvailableMoves: null,
     minimumMoves: null,
     dependencyDepth: null,
     waves: [["free"]],
@@ -60,6 +61,7 @@ test("waves only include moves available at the beginning of each wave", () => {
     initialMoves: 2,
     totalMoves: 5,
     initialMovesRatio: 2 / 5,
+    averageAvailableMoves: (2 + 2 + 1 + 2 + 1) / 5,
     minimumMoves: 5,
     dependencyDepth: 2,
     waves: [["A", "B"], ["C"], ["D", "E"]],
@@ -70,6 +72,7 @@ test("an empty board has a zero initial move ratio", () => {
   const analysis = analyzeLevel({ width: 1, height: 1, timeLimit: 10, arrows: [] });
   assert.equal(analysis.totalMoves, 0);
   assert.equal(analysis.initialMovesRatio, 0);
+  assert.equal(analysis.averageAvailableMoves, 0);
 });
 
 test("prioritizes the earliest bomb through both halves of a Soulmate blocker", () => {
@@ -90,6 +93,7 @@ test("prioritizes the earliest bomb through both halves of a Soulmate blocker", 
   assert.equal(analysis.minimumMoves, 4);
   assert.equal(analysis.totalMoves, 4);
   assert.equal(analysis.initialMovesRatio, 2 / 4);
+  assert.equal(analysis.averageAvailableMoves, (2 + 1 + 1 + 1) / 4);
   for (const id of ["key", "a", "urgent", "later"]) {
     assert.equal(chooseBombPriorityMove(state), id);
     state = moveArrow(state, id);

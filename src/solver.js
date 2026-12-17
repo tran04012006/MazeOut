@@ -34,6 +34,7 @@ export function analyzeLevel(level) {
 
   const waves = [];
   let minimumMoves = 0;
+  let availableMovesSum = 0;
 
   while (state.arrows.length > 0) {
     // Không còn nước đi nhưng vẫn còn arrow.
@@ -43,20 +44,22 @@ export function analyzeLevel(level) {
         initialMoves,
         totalMoves,
         initialMovesRatio,
+        averageAvailableMoves: null,
         minimumMoves: null,
         dependencyDepth: null,
         waves,
       };
     }
 
-    waves.push(available);
-
-    // Loại bỏ toàn bộ arrow thuộc wave hiện tại.
-    for (const id of available) {
+    // Count newly unlocked choices immediately, but play them in the next wave.
+    const wave = available;
+    waves.push(wave);
+    for (const id of wave) {
+      availableMovesSum += available.length;
       state = moveArrow(state, id);
       minimumMoves++;
+      available = getAvailableMoves(state);
     }
-    available = getAvailableMoves(state);
   }
 
   return {
@@ -64,6 +67,7 @@ export function analyzeLevel(level) {
     initialMoves,
     totalMoves,
     initialMovesRatio,
+    averageAvailableMoves: minimumMoves ? availableMovesSum / minimumMoves : 0,
     minimumMoves,
     dependencyDepth: Math.max(0, waves.length - 1),
     waves,
