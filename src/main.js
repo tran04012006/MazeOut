@@ -8,6 +8,8 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
+import { showTetIntro } from "../tet-intro.js";
+
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { createFortuneDeck } from "./fortunes.js";
@@ -143,7 +145,7 @@ async function start() {
   const cards = createFortuneDeck(fortunes);
   const teller = createTeller(fortuneRoom, tet.dialogue);
   applyTheme(document.documentElement, chapter.theme);
-  let levelIndex = 0;
+  let levelIndex = 4;
   let state;
   let exits = [];
   let ripples = [];
@@ -292,7 +294,7 @@ async function start() {
     const wonCard = classicRound && cards.finish(state);
     const nextChapter = !classicRound && chapterProgress.complete(chapter, state.status);
     const startedAt = performance.now();
-    function frame(now) {
+    async function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
       draw();
       drawVictoryBurst(canvas, progress);
@@ -300,9 +302,17 @@ async function start() {
         frameId = requestAnimationFrame(frame);
         return;
       }
-      if (wonCard) leaveFortune();
-      if (nextChapter || wonCard) openRoom(wonCard);
-      else showOutcome(state.status);
+      if (nextChapter) {
+        await showTetIntro();
+        openRoom();
+        return;
+      }
+      if (wonCard) {
+        leaveFortune();
+        openRoom(wonCard);
+        return;
+      }
+      showOutcome(state.status);
     }
     frameId = requestAnimationFrame(frame);
   }

@@ -7,8 +7,8 @@ import { loadChapters, loadLevels, splitChapterLevels } from "../src/levels.js";
 import { createExit, ENTRANCE_DURATION } from "../src/renderer.js";
 import { solveLevel } from "../src/solver.js";
 
-function playThrough(level, secondsPerMove) {
-  let state = advanceTime(createGameState(level), ENTRANCE_DURATION / 1000);
+function playThrough(level, secondsPerMove, entranceMs = ENTRANCE_DURATION) {
+  let state = advanceTime(createGameState(level), entranceMs / 1000);
   let lastExit = 0;
   for (const id of solveLevel(level)) {
     state = advanceTime(state, secondsPerMove);
@@ -37,8 +37,9 @@ test("Classic unlocks Tết only on the final victory and remembers it on reload
   ]);
   assert.throws(() => splitChapterLevels(all, [...tet.cards, tet.cards[0]]), /unique/);
   for (const { level } of fortunes) {
-    const solved = playThrough(level, 0.4);
-    assert.equal(solved.hearts, 3);
+    // Tết countdowns start after the entrance animation.
+    const solved = playThrough(level, 0.4, 0);
+    assert.equal(solved.hearts, 3, level.id);
     assert.equal(finishLevel(solved, false).status, "GameCompleted");
   }
   const saved = new Map();

@@ -340,3 +340,44 @@
   from { opacity: 0; transform: translateX(22vw); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+/* Thầy bói nhí cử động nhẹ theo từng trạng thái */
+@media (prefers-reduced-motion: no-preference) {
+  #teller {
+    transform-origin: 50% 100%;
+    animation: teller-breathe 3.6s ease-in-out infinite;
+  }
+  #fortune-room[data-state="THINKING"] #teller {
+    animation: teller-ponder 4.5s ease-in-out infinite;
+  }
+  #fortune-room[data-state="BLESSING"] #teller {
+    animation:
+      teller-cheer 450ms ease-in-out 2,
+      teller-joy 2.2s ease-in-out 900ms infinite;
+  }
+  #fortune-room[data-state="ENCOURAGING"] #teller {
+    animation: teller-nod 2.8s ease-in-out infinite;
+  }
+}
+
+/* Thở nhẹ */
+@keyframes teller-breathe {
+  50% { scale: 1.012 1.025; }
+}
+
+/* Nghiêng qua lại như đang suy nghĩ */
+@keyframes teller-ponder {
+  25% { rotate: -1.8deg; }
+  75% { rotate: 1.8deg; }
+}
+
+/* Nhún vui */
+@keyframes teller-joy {
+  50% { translate: 0 -2%; scale: 0.99 1.025; }
+}
+
+/* Gật gù động viên */
+@keyframes teller-nod {
+  35% { rotate: 1.5deg; scale: 1.015 0.985; }
+  70% { rotate: -0.8deg; }
+}
