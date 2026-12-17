@@ -52,7 +52,7 @@
 - [x] Restore the active chapter and level after reload, starting a fresh attempt and preserving Tết progress.
 
 ### Tết chapter
-- [x] Keep the Classic victory burst and Enter Tết introduction after Center Release.
+- [x] Enter Tết directly after the Center Release victory burst without an introduction dialog.
 - [x] Center the board and HUD against the Tết room and wooden desk, removing the teller and cards.
 - [x] Play the configured Tết levels in order and resume older saves, skipping completed levels.
 - [x] Show static wishes and the next-level action immediately after a win, with a final New Year greeting.
@@ -97,7 +97,7 @@
 - [ ] `heart-lost.wav`
 - [ ] `time-warning.wav`
 - [x] `level-win.wav`
-- [ ] `level-lose.wav`
+- [x] `level-lose.wav`
 - [ ] `level-start.wav`
 
 #### 2. Sound Manager Implementation

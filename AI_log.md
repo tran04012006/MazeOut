@@ -35,3 +35,9 @@
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 | --- | --- | --- | --- |
 | Thiết kế thầy bói trong chương Tết | Codex | Tạo các trạng thái của thầy bói |  Thay đổi trạng thái "thinking", cho lá bài bay vào tay thầy bói, và thầy bói cầm lá bài và suy nghĩ |
+
+# 8
+| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
+| --- | --- | --- | --- |
+| Làm sound manager | Codex | gợi ý Audio Assets | bỏ một vài assets ko cần thiết
+

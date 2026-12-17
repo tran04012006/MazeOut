@@ -8,7 +8,6 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
-import { showTetIntro } from "../tet-intro.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { createTetProgress } from "./tetProgress.js";
@@ -239,7 +238,7 @@ async function start() {
       chapterProgress.savePosition(chapter, levels[levelIndex + 1]);
     }
     const startedAt = performance.now();
-    async function frame(now) {
+    function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
       draw();
       drawVictoryBurst(canvas, progress);
@@ -248,7 +247,6 @@ async function start() {
         return;
       }
       if (nextChapter) {
-        await showTetIntro();
         enterTet();
         return;
       }
