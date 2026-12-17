@@ -8,11 +8,13 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
+import { growClover } from "./luckyClover.js";
 import { showTetIntro } from "../tet-intro.js";
 import { readCard } from "./cardReading.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { createFortuneDeck } from "./fortunes.js";
+import { fillMoneyBag } from "./moneyBag.js";
 import { celebrate, createTeller } from "./teller.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
@@ -342,6 +344,8 @@ async function start() {
         return;
       }
       if (wonCard) {
+        if (wonCard.levelId === "tai-loc") await fillMoneyBag();
+        if (wonCard?.levelId === "may-man") growClover();
         leaveFortune();
         openRoom(wonCard);
         return;

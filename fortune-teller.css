@@ -1,0 +1,112 @@
+.fortune-character {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* IDLE - Waving fan */
+
+.ft-fan-wave,
+.ft-fan-open {
+  transform-origin: 0px 0px;
+}
+
+.ft-fan-wave {
+  animation:
+    ft-wave-fan 2.8s ease-in-out infinite;
+}
+
+/* BLESSING - Opening fan */
+
+.ft-fan-open {
+  animation:
+    ft-open-fan 0.55s ease-out both;
+}
+
+/* IDLE - Blinking eyes */
+
+.ft-blink {
+  transform-origin: 340px 176px;
+
+  animation:
+    ft-blink 4.6s ease-in-out infinite;
+}
+
+/* ENCOURAGING - Scratching head */
+
+.ft-scratch {
+  transform-origin: 429px 152px;
+
+  animation:
+    ft-scratch 1.45s ease-in-out infinite;
+}
+
+/* BLESSING - Sparkles */
+
+.ft-twinkle {
+  animation:
+    ft-twinkle 2s ease-in-out infinite;
+}
+
+/* Animation keyframes */
+
+@keyframes ft-wave-fan {
+  0%, 100% {
+    transform: rotate(-9deg);
+  }
+
+  50% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes ft-blink {
+  0%, 44%, 50%, 100% {
+    transform: scaleY(1);
+  }
+
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes ft-open-fan {
+  from {
+    transform: rotate(-18deg) scaleX(0.28);
+  }
+
+  to {
+    transform: rotate(0) scaleX(1);
+  }
+}
+
+@keyframes ft-scratch {
+  0%, 55%, 100% {
+    transform: rotate(0);
+  }
+
+  12%, 36% {
+    transform: rotate(12deg);
+  }
+
+  24%, 48% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes ft-twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortune-character * {
+    animation: none !important;
+  }
+}

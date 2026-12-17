@@ -11,21 +11,27 @@
   background: #642311;
 }
 
-.in-tet::before,
-.in-tet::after {
-  content: "";
+.tet-scenery { display: none; }
+
+.in-tet .tet-scenery {
+  display: block;
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -2;
-  background: url("./assets/tet/room.png") center top / cover;
+  z-index: -3;
 }
 
-.in-tet::after {
-  top: 62%;
+/* The top of the card row is also the desk edge on both layouts. */
+#fortune-room::before {
+  content: "";
+  position: absolute;
+  grid-area: 3 / 1;
+  inset: 0 auto 0 calc(50% - 77.5vw);
+  width: 100vw;
+  pointer-events: none;
   z-index: -1;
   border-top: 3px solid #da813e;
-  background: #853512 url("./assets/tet/desk.png") center / cover;
+  background: var(--wood);
   box-shadow: 0 -6px 20px #44100066, inset 0 -12px 0 #421606a8;
 }
 
@@ -43,10 +49,11 @@
   position: absolute;
   grid-area: 2 / 1;
   inset: calc(-1 * var(--mat-rim));
-  background: #ffe5a9 url("./assets/tet/mat.png") center / 100% 100%;
+  background: var(--parchment);
   border: clamp(3px, 0.65vmin, 8px) solid #972616;
   border-radius: 0.7rem;
-  box-shadow: 0 5px 0 #57180c, 0 14px 20px #2a09088a;
+  box-shadow: inset 0 0 0 2px #f5bc54, inset 0 0 0 4px #b53d1e,
+    inset 0 0 1.4rem #a4491966, 0 5px 0 #57180c, 0 14px 20px #2a09088a;
   pointer-events: none;
 }
 
@@ -72,7 +79,7 @@
   padding: 0.25rem clamp(0.55rem, 1.6vmin, 1.5rem);
   border: 2px solid #d88a3d;
   border-radius: 1.4rem;
-  background: linear-gradient(#722506cc, #431306ee), url("./assets/tet/desk.png") center / cover;
+  background: linear-gradient(#722506aa, #431306dd), var(--wood);
   box-shadow: 0 4px 0 #501b0d, 0 7px 10px #2e090a6b;
 }
 
@@ -115,6 +122,7 @@
 }
 
 #fortune-room:not([hidden]) {
+  position: relative;
   width: 94%;
   height: 100svh;
   display: grid;
@@ -163,30 +171,20 @@
 }
 
 #teller {
+  position: relative;
+  z-index: -2;
+  pointer-events: none;
+  container-type: inline-size;
   align-self: end;
-  width: min(100%, 47svh);
-  aspect-ratio: 1;
-  background: url("./assets/tet/teller.png") left top / 200% 200%;
-  transform: translateY(4%);
+  width: min(100%, 56svh);
+  aspect-ratio: 365 / 320;
+  transform: translateY(9%);
   filter: drop-shadow(0 4px 4px #350d0d66);
 }
 
-/* Load the reading pose with the room, before the first card arrives. */
-#teller::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("./assets/tet/teller-thinking.png") center / 100% 100% no-repeat;
-  opacity: 0;
-}
-
-#fortune-room[data-state="THINKING"] #teller { background-image: none; }
-#fortune-room[data-state="THINKING"] #teller::before { opacity: 1; }
 #fortune-room[data-state="THINKING"] .fortune-card.revealed:not(.completed) {
   visibility: hidden;
 }
-#fortune-room[data-state="BLESSING"] #teller { background-position: left bottom; }
-#fortune-room[data-state="ENCOURAGING"] #teller { background-position: right bottom; }
 
 .in-tet #outcome {
   right: 45%;
@@ -277,7 +275,6 @@
 
 .fortune-card::before {
   content: "";
-  background: url("./assets/tet/card.png") center / 100% 100%;
 }
 
 .fortune-card span {
@@ -289,7 +286,6 @@
   text-wrap: balance;
   font: bold clamp(0.85rem, 2.4vmin, 1.55rem)/1.15 Georgia, serif;
   color: #8c1a12;
-  background: #ffedc2 url("./assets/tet/mat.png") center / 100% 100%;
 }
 
 .fortune-card.revealed { transform: rotateY(180deg); }
@@ -312,7 +308,11 @@
   .in-tet main { --board-height: 52svh; }
   .in-tet header { max-width: 97vw; }
   .in-tet #board { width: min(89vw, var(--board-height) * var(--board-ratio, 1)); }
-  .in-tet::after { top: 81%; }
+  #fortune-room::before {
+    grid-area: 2 / 1 / 3 / -1;
+    left: calc(50% - 50vw);
+    box-shadow: 0 -6px 20px #44100066, 0 12svh #531908;
+  }
   .in-tet #outcome { right: 0; bottom: 30%; width: min(22rem, 88vw); }
   .in-tet #outcome::backdrop {
     background: linear-gradient(#2c090d77 55%, transparent 75%);
@@ -323,7 +323,7 @@
     grid-template-rows: auto auto;
     max-width: 36rem;
   }
-  #teller { grid-area: 1 / 1; width: min(30vw, 16svh); transform: none; }
+  #teller { grid-area: 1 / 1; width: min(30vw, 18svh); }
   #teller-speech { grid-area: 1 / 2; font-size: clamp(0.85rem, 3.8vw, 1.1rem); }
   #teller-speech::after { top: 50%; right: 99%; transform: rotate(90deg); }
   #fortune-cards { grid-column: 1 / -1; gap: 3vw; margin: 0.5rem 0; }
@@ -331,17 +331,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .in-tet::before, .in-tet::after, #fortune-room:not([hidden]) {
+  .in-tet .tet-scenery, #fortune-room::before, #teller, #teller-speech, #fortune-cards {
     animation: room-arrive 700ms ease-out both;
   }
   .in-tet main { animation: mat-arrive 700ms ease-out both; }
-  #fortune-room[data-state="BLESSING"] #teller {
-    animation: teller-cheer 450ms ease-in-out 2;
-  }
-}
-
-@keyframes teller-cheer {
-  50% { translate: 0 -4%; rotate: -3deg; }
 }
 
 @keyframes room-arrive {
@@ -354,50 +347,7 @@
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* Thầy bói nhí cử động nhẹ theo từng trạng thái */
-@media (prefers-reduced-motion: no-preference) {
-  #teller {
-    transform-origin: 50% 100%;
-    animation: teller-breathe 3.6s ease-in-out infinite;
-  }
-  #fortune-room[data-state="THINKING"] #teller {
-    animation: teller-ponder 4.5s ease-in-out infinite;
-  }
-  #fortune-room[data-state="BLESSING"] #teller {
-    animation:
-      teller-cheer 450ms ease-in-out 2,
-      teller-joy 2.2s ease-in-out 900ms infinite;
-  }
-  #fortune-room[data-state="ENCOURAGING"] #teller {
-    animation: teller-nod 2.8s ease-in-out infinite;
-  }
-}
-
-/* Thở nhẹ */
-@keyframes teller-breathe {
-  50% { scale: 1.012 1.025; }
-}
-
-/* Nghiêng qua lại như đang suy nghĩ */
-@keyframes teller-ponder {
-  25% { rotate: -1.8deg; }
-  75% { rotate: 1.8deg; }
-}
-
-/* Nhún vui */
-@keyframes teller-joy {
-  50% { translate: 0 -2%; scale: 0.99 1.025; }
-}
-
-/* Gật gù động viên */
-@keyframes teller-nod {
-  35% { rotate: 1.5deg; scale: 1.015 0.985; }
-  70% { rotate: -0.8deg; }
-}
-
 /* Lá bài bay vào tay và thầy bói xem quẻ */
-#teller { position: relative; }
-
 .held-card {
   position: fixed;
   z-index: 4;
@@ -407,7 +357,6 @@
   container-type: inline-size;
   border: 2px solid var(--accent);
   border-radius: 8%;
-  background: #a6190a url("./assets/tet/card.png") center / 100% 100%;
   box-shadow: 0 6px 12px #3e0e0977;
   text-align: center;
   pointer-events: none;
@@ -420,7 +369,6 @@
   place-content: center;
   border-radius: inherit;
   backface-visibility: hidden;
-  background: #ffedc2 url("./assets/tet/mat.png") center / 100% 100%;
   padding: 0 6cqw;
   color: #8c1a12;
   font: bold 17cqw/1.15 Georgia, serif;
@@ -453,4 +401,73 @@
 @keyframes thought-dot {
   0%, 100% { opacity: 0.25; }
   50% { opacity: 1; translate: 0 -0.2rem; }
+}
+
+.money-scene {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+}
+.money-stage { position: absolute; }
+
+.money-stage s {
+  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
+}
+
+.money-bag {
+  position: absolute; z-index: 1;
+  width: var(--bag); height: calc(var(--bag) * 0.8);
+  display: grid; place-items: center;
+  border-radius: 46% 46% 42% 42%;
+  background: radial-gradient(circle at 30% 30%, #ff4b43, #d3121c 55%, #9c0712);
+  animation: bag-bump 0.4s ease-in-out 2.3s 6;
+}
+.money-bag::before {
+  content: ""; position: absolute; bottom: 88%; left: 20%; width: 60%; height: 34%;
+  background: #c30d18;
+  clip-path: polygon(0 0, 20% 18%, 38% 4%, 50% 20%, 64% 4%, 80% 18%, 100% 0, 76% 100%, 24% 100%);
+}
+.money-bag::after {
+  content: ""; position: absolute; bottom: 89%; left: 27%; width: 46%; height: 7%;
+  border-radius: 1em; background: #ffc62b; box-shadow: 0 3px 0 #c98a00;
+}
+.money-bag b {
+  display: grid; place-content: center; width: 52%; aspect-ratio: 1; border-radius: 50%;
+  background: #f0503a; border: 3px double #ffd45a; color: #ffe27a;
+  font: bold calc(var(--bag) * 0.14) Georgia, serif;
+}
+
+.money-stage i {
+  position: absolute; border-radius: 50%;
+  box-sizing: border-box; border: 0.7vmin solid #e89b00;
+  background: radial-gradient(circle, #ffe66b 45%, #ffc21f);
+}
+.money-stage i::after {
+  content: ""; position: absolute; inset: 34%; background: #b87400; rotate: 45deg;
+}
+
+@keyframes bag-bump { 50% { scale: 1.05 0.95; } }
+
+.clover-stage { overflow: hidden; }
+.clover { position: absolute; width: 0; height: 0; }
+
+.clover-stem {
+  position: absolute; top: 0;
+  left: calc(var(--leaf) * -0.05); width: calc(var(--leaf) * 0.1);
+  border-radius: 1em; background: linear-gradient(90deg, #35a947, #17702d);
+}
+
+/* Each leaf is a heart whose tip sits at the clover's center. */
+.clover-leaf {
+  position: absolute; left: calc(var(--leaf) * -0.45); bottom: 0;
+  width: calc(var(--leaf) * 0.9); height: var(--leaf); transform-origin: 50% 100%;
+}
+.clover-leaf::before {
+  content: ""; position: absolute; inset: 0;
+  clip-path: polygon(50% 100%, 24% 74%, 6% 50%, 2% 30%, 10% 12%, 26% 3%, 40% 7%, 50% 20%,
+    60% 7%, 74% 3%, 90% 12%, 98% 30%, 94% 50%, 76% 74%);
+  background: radial-gradient(circle at 40% 28%, #7ee06a, #2fab45 55%, #1b8434);
+}
+/* Gân lá */
+.clover-leaf::after {
+  content: ""; position: absolute; left: 49%; bottom: 0; width: 2%; height: 68%;
+  border-radius: 1em; background: #146b2a;
 }

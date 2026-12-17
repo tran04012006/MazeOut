@@ -57,6 +57,9 @@
 - [x] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
 - [x] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
 - [x] Flip the flying card into the teller's hand and keep it visible throughout the THINKING state.
+- [x] Draw the Tết room, wooden desk, playmat and cards in CSS.
+- [x] Place the SVG fortune teller behind the desk and sync all four moods with gameplay while keeping the existing speech bubble.
+- [x] Play the money bag animation after winning Tài Lộc, before showing the blessing.
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations

@@ -1,3 +1,5 @@
+import { createFortuneTeller } from "../fortune-teller.js";
+
 const transitions = {
   IDLE: { play: "THINKING", finale: "BLESSING" },
   THINKING: { win: "BLESSING", lose: "ENCOURAGING", finale: "BLESSING" },
@@ -10,23 +12,29 @@ export function nextTellerState(state, event) {
 }
 
 export function createTeller(room, dialogue) {
+  const portrait = createFortuneTeller(room.querySelector(".teller-portrait"));
   const speech = room.querySelector("#teller-speech");
   const text = speech.querySelector("span");
   let state = "IDLE";
   let typingTimer;
   let idleTimer;
 
+  function setState(next) {
+    state = next;
+    room.dataset.state = state;
+    portrait.setMood(state.toLowerCase());
+  }
+
   function reset() {
     clearTimeout(typingTimer);
     clearTimeout(idleTimer);
-    state = "IDLE";
+    setState("IDLE");
   }
 
   function speak(event, blessing) {
     clearTimeout(typingTimer);
     clearTimeout(idleTimer);
-    state = nextTellerState(state, event);
-    room.dataset.state = state;
+    setState(nextTellerState(state, event));
     const line = event === "finale" ? dialogue.final : blessing ?? dialogue[state];
     speech.setAttribute("aria-label", line);
     const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 36;
