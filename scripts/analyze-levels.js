@@ -23,6 +23,8 @@ const report = levels.map((level) => {
     initialMoves: analysis.initialMoves,
     initialRatio: `${(analysis.initialMovesRatio * 100).toFixed(1)}%`,
     averageAvailableMoves: analysis.averageAvailableMoves?.toFixed(2) ?? "N/A",
+    minimumAvailableMoves: analysis.minimumAvailableMoves ?? "N/A",
+    forcedMovesCount: analysis.forcedMovesCount ?? "N/A",
     pressure: timing ? `${(timing.pressure * 100).toFixed(1)}%` : "N/A",
   };
   for (const [name, profile] of Object.entries(PLAYER_PROFILES)) {

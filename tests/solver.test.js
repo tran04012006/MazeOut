@@ -39,6 +39,8 @@ test("returns null for a deadlock even after an independent arrow exits", () => 
     totalMoves: 3,
     initialMovesRatio: 1 / 3,
     averageAvailableMoves: null,
+    minimumAvailableMoves: null,
+    forcedMovesCount: null,
     minimumMoves: null,
     dependencyDepth: null,
     waves: [["free"]],
@@ -62,17 +64,40 @@ test("waves only include moves available at the beginning of each wave", () => {
     totalMoves: 5,
     initialMovesRatio: 2 / 5,
     averageAvailableMoves: (2 + 2 + 1 + 2 + 1) / 5,
+    minimumAvailableMoves: 1,
+    forcedMovesCount: 1,
     minimumMoves: 5,
     dependencyDepth: 2,
     waves: [["A", "B"], ["C"], ["D", "E"]],
   });
 });
 
-test("an empty board has a zero initial move ratio", () => {
+test("an empty board has zero move metrics", () => {
   const analysis = analyzeLevel({ width: 1, height: 1, timeLimit: 10, arrows: [] });
   assert.equal(analysis.totalMoves, 0);
   assert.equal(analysis.initialMovesRatio, 0);
   assert.equal(analysis.averageAvailableMoves, 0);
+  assert.equal(analysis.minimumAvailableMoves, 0);
+  assert.equal(analysis.forcedMovesCount, 0);
+});
+
+test("the final Soulmate pair counts as one remaining group and is excluded", () => {
+  const level = {
+    id: "pair", width: 3, height: 1, timeLimit: 30,
+    arrows: [
+      { id: "a", partnerId: "b", direction: "up", cells: [[1, 0]] },
+      { id: "b", partnerId: "a", direction: "up", cells: [[2, 0]] },
+    ],
+  };
+  const pairOnly = analyzeLevel(level);
+  assert.equal(pairOnly.minimumAvailableMoves, 0);
+  assert.equal(pairOnly.forcedMovesCount, 0);
+
+  level.arrows.unshift({ id: "free", direction: "up", cells: [[0, 0]] });
+  const twoChoices = analyzeLevel(level);
+  assert.equal(twoChoices.minimumAvailableMoves, 2);
+  assert.equal(twoChoices.forcedMovesCount, 0);
+  assert.equal(twoChoices.averageAvailableMoves, 1.5);
 });
 
 test("prioritizes the earliest bomb through both halves of a Soulmate blocker", () => {
@@ -94,6 +119,8 @@ test("prioritizes the earliest bomb through both halves of a Soulmate blocker", 
   assert.equal(analysis.totalMoves, 4);
   assert.equal(analysis.initialMovesRatio, 2 / 4);
   assert.equal(analysis.averageAvailableMoves, (2 + 1 + 1 + 1) / 4);
+  assert.equal(analysis.minimumAvailableMoves, 1);
+  assert.equal(analysis.forcedMovesCount, 2);
   for (const id of ["key", "a", "urgent", "later"]) {
     assert.equal(chooseBombPriorityMove(state), id);
     state = moveArrow(state, id);

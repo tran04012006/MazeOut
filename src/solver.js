@@ -35,6 +35,8 @@ export function analyzeLevel(level) {
   const waves = [];
   let minimumMoves = 0;
   let availableMovesSum = 0;
+  let minimumAvailableMoves = totalMoves > 1 ? totalMoves : 0;
+  let forcedMovesCount = 0;
 
   while (state.arrows.length > 0) {
     // Không còn nước đi nhưng vẫn còn arrow.
@@ -45,6 +47,8 @@ export function analyzeLevel(level) {
         totalMoves,
         initialMovesRatio,
         averageAvailableMoves: null,
+        minimumAvailableMoves: null,
+        forcedMovesCount: null,
         minimumMoves: null,
         dependencyDepth: null,
         waves,
@@ -56,6 +60,11 @@ export function analyzeLevel(level) {
     waves.push(wave);
     for (const id of wave) {
       availableMovesSum += available.length;
+      // Each move removes one group, even when it releases two Soulmates.
+      if (totalMoves - minimumMoves >= 2) {
+        minimumAvailableMoves = Math.min(minimumAvailableMoves, available.length);
+        if (available.length === 1) forcedMovesCount++;
+      }
       state = moveArrow(state, id);
       minimumMoves++;
       available = getAvailableMoves(state);
@@ -68,6 +77,8 @@ export function analyzeLevel(level) {
     totalMoves,
     initialMovesRatio,
     averageAvailableMoves: minimumMoves ? availableMovesSum / minimumMoves : 0,
+    minimumAvailableMoves,
+    forcedMovesCount,
     minimumMoves,
     dependencyDepth: Math.max(0, waves.length - 1),
     waves,
