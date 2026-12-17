@@ -37,6 +37,32 @@
 - [x] Animate coin transfers and balance changes, respecting reduced motion.
 - [x] Test rewards, duplicate events, purchases, storage failures and reloads.
 
+### Power-up Visual Effects
+
+#### Freeze Effect
+- [x] Create a full-screen frost overlay using Canvas and CSS.
+- [x] Generate ice crystals procedurally.
+- [x] Animate frost appearance.
+- [x] Synchronize frost visibility with Freeze duration.
+- [x] Fade out frost when Freeze expires.
+- [x] Keep board interactions available.
+
+#### Hint Effect
+- [x] Identify a valid arrow using existing gameplay logic.
+- [x] Calculate Hint button screen coordinates.
+- [x] Calculate target arrow head screen coordinates.
+- [x] Animate a glowing particle along a curved path.
+- [x] Add a sparkle trail.
+- [x] Highlight the target arrow on arrival.
+- [x] Cancel effects on restart or level transition.
+
+#### Testing
+- [x] Verify desktop and mobile coordinates with unit tests using sample rectangles.
+- [x] Check that both overlays ignore pointer events in CSS.
+- [x] Verify existing booster and gameplay rules with Node tests.
+- [x] Support reduced-motion preferences.
+- [ ] Manually verify alignment, timing and uninterrupted board input on desktop and mobile.
+
 ## Phase 4 — Canvas Rendering
 - [x] Render the board
 - [x] Render continuous arrow paths and triangular heads using the [shared board style](LEVEL_DESIGN.md#visual-style-for-every-level)

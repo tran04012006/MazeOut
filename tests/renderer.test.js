@@ -1,11 +1,31 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getHintPath } from "../src/powerup-effects.js";
 import { createExit, exitPath } from "../src/renderer.js";
 
 const bent = {
   direction: "right",
   cells: [[3, 1], [2, 1], [2, 2], [1, 2], [1, 3]],
 };
+
+test("hint travels from the desktop button center to the first cell of a bent arrow", () => {
+  const button = { left: 1100, top: 690, width: 160, height: 44, right: 1260 };
+  const board = { left: 320, top: 120, width: 640, height: 480, right: 960 };
+  const path = getHintPath(button, board, { width: 8, height: 6 }, bent);
+  assert.deepEqual(path.start, { x: 1180, y: 712 });
+  assert.deepEqual(path.end, { x: 600, y: 240 });
+  assert.deepEqual(path.control, { x: 960, y: 396 });
+});
+
+test("hint follows the portrait layout and keeps the curve inside the right edge", () => {
+  const button = { left: 196, top: 738, width: 140, height: 44, right: 336 };
+  const board = { left: 16, top: 195, width: 360, height: 270, right: 376 };
+  const arrow = { cells: [[7, 5]] };
+  const path = getHintPath(button, board, { width: 8, height: 6 }, arrow);
+  assert.deepEqual(path.start, { x: 266, y: 760 });
+  assert.deepEqual(path.end, { x: 353.5, y: 442.5 });
+  assert.equal(path.control.x, board.right);
+});
 
 test("the head extends straight while the tail follows each bend", () => {
   assert.deepEqual(exitPath(bent, 0), bent.cells);

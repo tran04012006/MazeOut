@@ -16,6 +16,7 @@ import { createTetProgress } from "./tetProgress.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadChapters, loadLevels, splitChapterLevels } from "./levels.js";
+import { createFreezeEffect, createHintEffect } from "./powerup-effects.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -167,6 +168,8 @@ async function start() {
   );
   const chapterProgress = createChapterProgress(chapters);
   const tetProgress = createTetProgress(tetLevels);
+  const freezeEffect = createFreezeEffect();
+  const hintEffect = createHintEffect(draw);
   applyTheme(document.documentElement, chapter.theme);
   const position = chapterProgress.restorePosition(levels);
   let levelIndex = position.levelIndex;
@@ -211,7 +214,7 @@ async function start() {
       playTime,
       blockedUntil,
       entranceProgress,
-      highlightedArrowId ?? state.hintId,
+      highlightedArrowId ?? (hintEffect.flying ? null : state.hintId),
       explodedAt,
     );
     if (ripples.length)
@@ -290,6 +293,8 @@ async function start() {
 
   async function pause() {
     cancelAnimationFrame(frameId);
+    freezeEffect.hide();
+    hintEffect.cancel();
     if (ripples.length) {
       ripples = [];
       draw();
@@ -338,6 +343,7 @@ async function start() {
       : 0;
     const gameplayElapsed = Math.max(0, elapsed - entranceLeft);
     state = advanceTime(state, gameplayElapsed / 1000);
+    if (previous.frozenFor > 0 && state.frozenFor === 0) freezeEffect.hide();
     if (state.status === "Playing") {
       playTime += elapsed;
     } else {
@@ -405,6 +411,7 @@ async function start() {
       game.hidden = false;
       document.querySelector("#pause").focus();
     }
+    if (state.frozenFor > 0) freezeEffect.show();
     moveStatus.textContent = "";
     updateHud(state);
     draw();
@@ -415,6 +422,8 @@ async function start() {
 
   function resetRound() {
     cancelAnimationFrame(frameId);
+    freezeEffect.hide();
+    hintEffect.cancel();
     resetInput();
     clearFeedback();
     recordSelection = createFeedbackTracker();
@@ -467,6 +476,7 @@ async function start() {
       const previous = state;
       const group = moveGroup(previous, arrowId);
       state = moveArrow(state, arrowId);
+      if (previous.hintId !== state.hintId) hintEffect.cancel();
 
       const blocked = state.hearts < previous.hearts;
       const effect = recordSelection(!blocked, playTime - ENTRANCE_DURATION);
@@ -521,9 +531,13 @@ async function start() {
     tick();
     if (state.status !== "Playing") return;
     const previousBalance = wallet.balance;
+    const previous = state;
     state = wallet.useOrBuy(state, key);
     updateHud(state);
     if (wallet.balance < previousBalance) coinDisplay.spend(button, wallet.balance);
+    if (previous.frozenFor === 0 && state.frozenFor > 0) freezeEffect.show();
+    if (previous.hintId === null && state.hintId !== null)
+      hintEffect.play(hintButton, canvas, () => state, state.hintId);
     draw();
   }
 

@@ -293,7 +293,7 @@ button:focus-visible {
   box-shadow: inset 0 2px 3px #93aed6;
 }
 
-canvas {
+#board {
   --rim: clamp(6px, 1.5vmin, 14px);
   display: block;
   width: min(40rem, 88vw, calc(76vh * var(--board-ratio, 1)));
@@ -478,7 +478,7 @@ h2 {
     padding: 0;
     font-size: 0.9rem;
   }
-  canvas {
+  #board {
     border-radius: 0;
     box-shadow: none;
   }
