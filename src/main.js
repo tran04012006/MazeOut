@@ -145,7 +145,7 @@ async function start() {
   const cards = createFortuneDeck(fortunes);
   const teller = createTeller(fortuneRoom, tet.dialogue);
   applyTheme(document.documentElement, chapter.theme);
-  let levelIndex = 4;
+  let levelIndex = 0;
   let state;
   let exits = [];
   let ripples = [];

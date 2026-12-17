@@ -2,8 +2,10 @@ import { readFile } from "node:fs/promises";
 import { validateLevels } from "../src/levels.js";
 import { analyzeLevel } from "../src/solver.js";
 import {
+  analyzeProfileTimePressure,
   estimateTimePressure,
   PLAYER_PROFILES,
+  recommendTimeLimit,
   runSimulations,
 } from "../src/player-simulator.js";
 
@@ -11,9 +13,14 @@ const file = new URL("../levels/levels.json", import.meta.url);
 const levels = JSON.parse(await readFile(file, "utf8"));
 validateLevels(levels);
 
+function formatPressure(timing) {
+  return timing ? `${(timing.pressure * 100).toFixed(1)}%` : "N/A";
+}
+
 const report = levels.map((level) => {
   const analysis = analyzeLevel(level);
   const timing = estimateTimePressure(level);
+  const profiles = analyzeProfileTimePressure(level);
   const row = {
     level: level.id,
     arrows: level.arrows.length,
@@ -25,8 +32,12 @@ const report = levels.map((level) => {
     averageAvailableMoves: analysis.averageAvailableMoves?.toFixed(2) ?? "N/A",
     minimumAvailableMoves: analysis.minimumAvailableMoves ?? "N/A",
     forcedMovesCount: analysis.forcedMovesCount ?? "N/A",
-    pressure: timing ? `${(timing.pressure * 100).toFixed(1)}%` : "N/A",
+    pressure: formatPressure(timing),
+    recommendedTimeLimit: recommendTimeLimit(level) ?? "N/A",
   };
+  for (const [name, estimate] of Object.entries(profiles)) {
+    row[`${name}Pressure`] = formatPressure(estimate);
+  }
   for (const [name, profile] of Object.entries(PLAYER_PROFILES)) {
     const { winRate } = runSimulations(level, profile);
     row[name] = `${(winRate * 100).toFixed(0)}%`;

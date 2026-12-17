@@ -1,4 +1,9 @@
-import { advanceTime, createGameState, finishLevel, moveArrow } from "./game.js";
+import {
+  advanceTime,
+  createGameState,
+  finishLevel,
+  moveArrow,
+} from "./game.js";
 import {
   analyzeLevel,
   chooseBombPriorityMove,
@@ -28,6 +33,20 @@ export function estimateTimePressure(
     remainingTime: level.timeLimit - estimatedTime,
     pressure: estimatedTime / level.timeLimit,
   };
+}
+
+export function recommendTimeLimit(level, targetPressure = 0.8) {
+  const result = estimateTimePressure(level);
+  if (!result) return null;
+  return Math.ceil(result.estimatedTime / targetPressure);
+}
+
+export function analyzeProfileTimePressure(level) {
+  const results = {};
+  for (const [name, profile] of Object.entries(PLAYER_PROFILES)) {
+    results[name] = estimateTimePressure(level, profile.secondsPerMove);
+  }
+  return results;
 }
 
 export function simulatePlayer(level, profile, random = Math.random) {
@@ -71,16 +90,26 @@ export function simulatePlayer(level, profile, random = Math.random) {
   };
 }
 
-export function runSimulations(level, profile, rounds = 100, random = Math.random) {
+export function runSimulations(
+  level,
+  profile,
+  rounds = 100,
+  random = Math.random,
+) {
   if (!Number.isInteger(rounds) || rounds < 1) {
     throw new RangeError("Rounds must be a positive integer");
   }
   let wins = 0;
+  const failureReasons = {};
   let totalTime = 0;
   let totalMistakes = 0;
   for (let i = 0; i < rounds; i++) {
     const result = simulatePlayer(level, profile, random);
-    if (result.won) wins++;
+    if (result.won) {
+      wins++;
+    } else {
+      failureReasons[result.reason] = (failureReasons[result.reason] ?? 0) + 1;
+    }
     totalTime += result.elapsedTime;
     totalMistakes += result.mistakes;
   }
@@ -88,6 +117,8 @@ export function runSimulations(level, profile, rounds = 100, random = Math.rando
     rounds,
     wins,
     winRate: wins / rounds,
+    failureReasons,
+    timeoutRate: (failureReasons.TimeOut ?? 0) / rounds,
     averageTime: totalTime / rounds,
     averageMistakes: totalMistakes / rounds,
   };

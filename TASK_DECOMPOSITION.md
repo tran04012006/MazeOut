@@ -92,9 +92,14 @@
 ### Automated Level Analysis (5/6)
 - [x] Task 1 — Dependency Depth Analyzer
 - [x] Task 2 — Time Pressure Analyzer
+  - [x] Estimate pressure for each player profile using its seconds per move.
 - [x] Task 3 — Bomb Priority Solver
 - [x] Task 4 — Automated Player Simulator
+  - [x] Count failures by reason and calculate the timeout rate across all rounds.
 - [x] Task 5 — Level Difficulty Report (`npm run analyze`)
+  - [x] Recommend a time limit in whole seconds for each solvable level using 80% target pressure by default.
+  - [x] Apply the recommended time limits to all Classic and Tết levels.
+  - [x] Display beginner, intermediate and expert pressure alongside the default estimate.
 - [ ] Task 6 — Manual Playtest & Calibration
   - Compare observed move times, mistakes and win rates with the three assumed player profiles.
   - Check the pressure estimate (2 seconds per move plus 1 second for the last exit) separately from bomb deadlines.
@@ -124,10 +129,10 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 
 | Level | Board | Arrows | Starting moves | Depth | Solution moves | Time limit |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 6 · Tài Lộc | 19 × 19 | 22 | 13 | 3 | 22 | 200 s |
-| 7 · May Mắn | 27 × 28 | 38 | 15 | 5 | 38 | 210 s |
-| 8 · Nhân Duyên | 21 × 18 | 24 | 10 | 4 | 21 | 220 s |
-| 9 · Thành Công | 21 × 20 | 27 | 11 | 6 | 27 | 240 s |
+| 6 · Tài Lộc | 19 × 19 | 22 | 13 | 3 | 22 | 57 s |
+| 7 · May Mắn | 27 × 28 | 38 | 15 | 5 | 38 | 97 s |
+| 8 · Nhân Duyên | 21 × 18 | 24 | 10 | 4 | 21 | 54 s |
+| 9 · Thành Công | 21 × 20 | 27 | 11 | 6 | 27 | 69 s |
 
 ## Phase 10 — Testing
 - [x] Verify startup module imports and initialize Open Lanes with five arrows

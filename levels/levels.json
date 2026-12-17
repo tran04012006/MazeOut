@@ -3,7 +3,7 @@
     "id": "open-lanes",
     "width": 8,
     "height": 6,
-    "timeLimit": 20,
+    "timeLimit": 14,
     "arrows": [
       {
         "id": "a",
@@ -89,7 +89,7 @@
     "id": "first-turn",
     "width": 9,
     "height": 7,
-    "timeLimit": 20,
+    "timeLimit": 22,
     "arrows": [
       {
         "id": "a",
@@ -208,7 +208,7 @@
     "id": "crossing-lanes",
     "width": 11,
     "height": 9,
-    "timeLimit": 30,
+    "timeLimit": 42,
     "arrows": [
       {
         "id": "a",
@@ -413,7 +413,7 @@
     "id": "soulmate-connection",
     "width": 12,
     "height": 9,
-    "timeLimit": 20,
+    "timeLimit": 42,
     "arrows": [
       {
         "id": "a",
@@ -641,7 +641,7 @@
     "id": "center-release",
     "width": 13,
     "height": 9,
-    "timeLimit": 60,
+    "timeLimit": 47,
     "arrows": [
       {
         "id": "a",
@@ -901,7 +901,7 @@
     "id": "tai-loc",
     "width": 19,
     "height": 19,
-    "timeLimit": 30,
+    "timeLimit": 57,
     "arrows": [
       {
         "id": "a01",
@@ -1269,7 +1269,7 @@
     "id": "may-man",
     "width": 27,
     "height": 28,
-    "timeLimit": 30,
+    "timeLimit": 90,
     "arrows": [
       {
         "id": "a01",
@@ -1851,7 +1851,7 @@
     "id": "nhan-duyen",
     "width": 21,
     "height": 18,
-    "timeLimit": 30,
+    "timeLimit": 54,
     "arrows": [
       {
         "id": "a01",
@@ -2255,7 +2255,7 @@
     "id": "thanh-cong",
     "width": 21,
     "height": 20,
-    "timeLimit": 30,
+    "timeLimit": 69,
     "arrows": [
       {
         "id": "a01",
