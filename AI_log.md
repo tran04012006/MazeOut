@@ -30,3 +30,8 @@
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 | --- | --- | --- | --- |
 | Thiết kế bomb arrow | Codex | Tạo quả bomb ở trên arrow |  Thay đổi lại hình dạng, thêm đóm lửa ở trên, và tạo hiệu ứng khi bomb nổ |
+
+# 7 — Chương Tết
+| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
+| --- | --- | --- | --- |
+| Phân chương | Codex | Tách bốn màn theo ID lá bài, kiểm tra mốc mở Tết sau Center Release và chạy lại lời giải cả chín màn. | — |

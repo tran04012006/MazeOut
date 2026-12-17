@@ -36,12 +36,21 @@ export async function loadChapters() {
     if (!chapter.name || !chapter.theme?.paper || !chapter.theme.ink || !chapter.theme.accent) {
       throw new Error(`Chapter "${chapter.id}" requires a name and theme`);
     }
-    if (chapter !== chapters[0] &&
-        (!chapter.greeting || !chapter.nextScreen?.id || !chapter.nextScreen.name)) {
-      throw new Error(`Chapter "${chapter.id}" requires a greeting and a destination`);
-    }
   }
   return chapters;
+}
+
+export function splitChapterLevels(levels, cards) {
+  const byId = new Map(levels.map((level) => [level.id, level]));
+  if (!Array.isArray(cards) || !cards.length) throw new Error("Missing fortune cards");
+  const fortunes = cards.map((card) => {
+    const level = byId.get(card?.levelId);
+    if (!level || !card.name) throw new Error("Each card needs a unique level and a name");
+    byId.delete(card.levelId);
+    return { ...card, level };
+  });
+  if (!byId.size) throw new Error("Missing Classic levels");
+  return { classic: [...byId.values()], fortunes };
 }
 
 function validateId(id, seen, label) {

@@ -18,9 +18,11 @@
       "accent": "#ffcf65"
     },
     "greeting": "Chúc mừng năm mới!",
-    "nextScreen": {
-      "id": "fortune-drawing",
-      "name": "Fortune drawing"
-    }
+    "cards": [
+      { "levelId": "tai-loc", "name": "Tài Lộc" },
+      { "levelId": "may-man", "name": "May Mắn" },
+      { "levelId": "nhan-duyen", "name": "Nhân Duyên" },
+      { "levelId": "thanh-cong", "name": "Thành Công" }
+    ]
   }
 ]

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createChapterProgress } from "../src/chapters.js";
 import { advanceTime, createGameState, finishLevel, moveArrow, moveGroup } from "../src/game.js";
-import { loadChapters, loadLevels } from "../src/levels.js";
+import { loadChapters, loadLevels, splitChapterLevels } from "../src/levels.js";
 import { createExit, ENTRANCE_DURATION } from "../src/renderer.js";
 import { solveLevel } from "../src/solver.js";
 
@@ -26,9 +26,21 @@ test("Classic unlocks Tết only on the final victory and remembers it on reload
   t.mock.method(globalThis, "fetch", async (url) => new Response(await readFile(url)));
   const chapters = await loadChapters();
   const [classic, tet] = chapters;
-  const levels = await loadLevels(classic.levelFile);
+  const all = await loadLevels(classic.levelFile);
+  const { classic: levels, fortunes } = splitChapterLevels(all, tet.cards);
   assert.equal(classic.id, "classic");
-  assert.deepEqual(levels, await loadLevels());
+  assert.deepEqual(levels.map((level) => level.id), [
+    "open-lanes", "first-turn", "crossing-lanes", "soulmate-connection", "center-release",
+  ]);
+  assert.deepEqual(fortunes.map((card) => card.level.id), [
+    "tai-loc", "may-man", "nhan-duyen", "thanh-cong",
+  ]);
+  assert.throws(() => splitChapterLevels(all, [...tet.cards, tet.cards[0]]), /unique/);
+  for (const { level } of fortunes) {
+    const solved = playThrough(level, 0.4);
+    assert.equal(solved.hearts, 3);
+    assert.equal(finishLevel(solved, false).status, "GameCompleted");
+  }
   const saved = new Map();
   const storage = { getItem: saved.get.bind(saved), setItem: saved.set.bind(saved) };
   const progress = createChapterProgress(chapters, storage);
@@ -46,7 +58,6 @@ test("Classic unlocks Tết only on the final victory and remembers it on reload
     assert.equal(progress.complete(classic, won.status), hasNext ? null : tet);
   }
   assert.equal(tet.id, "tet");
-  assert.equal(tet.nextScreen.id, "fortune-drawing");
   assert.equal(createChapterProgress(chapters, storage).unlocked, tet);
   assert.equal(progress.complete(classic, "GameCompleted"), tet);
   assert.equal(progress.complete(tet, "GameCompleted"), null);

@@ -48,11 +48,13 @@
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
 - [x] Implement next level
 - [x] Implement final completion state
-- [x] Configure Classic and Tết chapters, themes and the future fortune screen destination
-- [x] Finish the victory burst before fading into the chapter introduction
-- [ ] Unlock Tết after Center Release (Level 5). Classic currently loads all nine entries in `levels.json`, delaying the unlock until Level 9.
-- [x] Preserve chapter access and paused Classic progress when returning from the introduction
-- [ ] Add a regression test for the Classic chapter boundary at Center Release with all four Tết boards present
+- [x] Configure Classic and Tết chapters and themes
+
+### Tết fortune teller
+- [x] Separate Classic from the four Tết card levels, unlock after Center Release and regression-test the boundary and solutions.
+- [ ] Replace the drawing preview with a layered responsive room, flat playmat and victory transition.
+- [ ] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
+- [ ] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations

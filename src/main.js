@@ -12,7 +12,7 @@ import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
-import { loadChapters, loadLevels, nextArrowIntroduction } from "./levels.js";
+import { loadChapters, loadLevels, nextArrowIntroduction, splitChapterLevels } from "./levels.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -133,8 +133,8 @@ function applyTheme(element, theme) {
 
 async function start() {
   const chapters = await loadChapters();
-  const chapter = chapters[0];
-  const levels = await loadLevels(chapter.levelFile);
+  const [chapter, tet] = chapters;
+  const { classic: levels } = splitChapterLevels(await loadLevels(chapter.levelFile), tet.cards);
   const chapterProgress = createChapterProgress(chapters);
   applyTheme(document.documentElement, chapter.theme);
   let levelIndex = 0;
@@ -173,8 +173,7 @@ async function start() {
     document.querySelector("#chapter-complete").textContent = `${chapter.name} complete`;
     document.querySelector("#chapter-title").textContent = next.name;
     document.querySelector("#chapter-greeting").textContent = next.greeting;
-    chapterIntro.dataset.nextScreen = next.nextScreen.id;
-    document.querySelector("#chapter-next").textContent = `${next.nextScreen.name} is coming soon.`;
+    document.querySelector("#chapter-next").textContent = next.cards.map((card) => card.name).join(" · ");
     chapterReplay.hidden = state.status !== "GameCompleted";
     chapterReplay.textContent = `Replay ${levelLabel.textContent}`;
     chapterIntro.showModal();
