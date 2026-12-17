@@ -1,12 +1,13 @@
 [
   {
-    "id": "open-lanes",
+    "levelId": 1,
+    "legacyId": "open-lanes",
     "width": 8,
     "height": 6,
     "timeLimit": 14,
     "arrows": [
       {
-        "id": "a",
+        "arrowId": "a",
         "direction": "up",
         "cells": [
           [0, 0],
@@ -20,7 +21,7 @@
         ]
       },
       {
-        "id": "b",
+        "arrowId": "b",
         "direction": "right",
         "cells": [
           [7, 1],
@@ -32,7 +33,7 @@
         ]
       },
       {
-        "id": "c",
+        "arrowId": "c",
         "direction": "right",
         "cells": [
           [4, 0],
@@ -42,7 +43,7 @@
         ]
       },
       {
-        "id": "d",
+        "arrowId": "d",
         "direction": "left",
         "cells": [
           [0, 2],
@@ -58,7 +59,7 @@
         ]
       },
       {
-        "id": "e",
+        "arrowId": "e",
         "direction": "left",
         "cells": [
           [1, 4],
@@ -86,13 +87,14 @@
     ]
   },
   {
-    "id": "first-turn",
+    "levelId": 2,
+    "legacyId": "first-turn",
     "width": 9,
     "height": 7,
     "timeLimit": 22,
     "arrows": [
       {
-        "id": "a",
+        "arrowId": "a",
         "direction": "right",
         "cells": [
           [2, 0],
@@ -109,7 +111,7 @@
         ]
       },
       {
-        "id": "b",
+        "arrowId": "b",
         "direction": "up",
         "cells": [
           [2, 1],
@@ -121,7 +123,7 @@
         ]
       },
       {
-        "id": "c",
+        "arrowId": "c",
         "direction": "right",
         "cells": [
           [8, 0],
@@ -135,7 +137,7 @@
         ]
       },
       {
-        "id": "d",
+        "arrowId": "d",
         "direction": "left",
         "cells": [
           [0, 6],
@@ -155,7 +157,7 @@
         ]
       },
       {
-        "id": "e",
+        "arrowId": "e",
         "direction": "up",
         "cells": [
           [5, 4],
@@ -168,7 +170,7 @@
         ]
       },
       {
-        "id": "f",
+        "arrowId": "f",
         "direction": "up",
         "cells": [
           [4, 1],
@@ -178,7 +180,7 @@
         ]
       },
       {
-        "id": "g",
+        "arrowId": "g",
         "direction": "right",
         "cells": [
           [7, 3],
@@ -193,7 +195,7 @@
         ]
       },
       {
-        "id": "h",
+        "arrowId": "h",
         "direction": "down",
         "cells": [
           [6, 5],
@@ -205,13 +207,14 @@
     ]
   },
   {
-    "id": "crossing-lanes",
+    "levelId": 3,
+    "legacyId": "crossing-lanes",
     "width": 11,
     "height": 9,
     "timeLimit": 42,
     "arrows": [
       {
-        "id": "a",
+        "arrowId": "a",
         "direction": "left",
         "cells": [
           [6, 6],
@@ -223,7 +226,7 @@
         ]
       },
       {
-        "id": "b",
+        "arrowId": "b",
         "direction": "up",
         "cells": [
           [7, 7],
@@ -240,7 +243,7 @@
         ]
       },
       {
-        "id": "c",
+        "arrowId": "c",
         "direction": "left",
         "cells": [
           [5, 4],
@@ -251,7 +254,7 @@
         ]
       },
       {
-        "id": "d",
+        "arrowId": "d",
         "direction": "left",
         "cells": [
           [3, 4],
@@ -260,7 +263,7 @@
         "bombCountdown": 11
       },
       {
-        "id": "e",
+        "arrowId": "e",
         "direction": "left",
         "cells": [
           [3, 3],
@@ -274,7 +277,7 @@
         ]
       },
       {
-        "id": "f",
+        "arrowId": "f",
         "direction": "left",
         "cells": [
           [9, 3],
@@ -286,7 +289,7 @@
         ]
       },
       {
-        "id": "g",
+        "arrowId": "g",
         "direction": "left",
         "cells": [
           [5, 2],
@@ -294,7 +297,7 @@
         ]
       },
       {
-        "id": "h",
+        "arrowId": "h",
         "direction": "left",
         "cells": [
           [5, 1],
@@ -307,7 +310,7 @@
         ]
       },
       {
-        "id": "i",
+        "arrowId": "i",
         "direction": "left",
         "cells": [
           [4, 0],
@@ -320,7 +323,7 @@
         "bombCountdown": 6
       },
       {
-        "id": "j",
+        "arrowId": "j",
         "direction": "left",
         "cells": [
           [0, 0],
@@ -331,7 +334,7 @@
         ]
       },
       {
-        "id": "k",
+        "arrowId": "k",
         "direction": "down",
         "cells": [
           [0, 2],
@@ -339,7 +342,7 @@
         ]
       },
       {
-        "id": "l",
+        "arrowId": "l",
         "direction": "down",
         "cells": [
           [1, 2],
@@ -348,7 +351,7 @@
         ]
       },
       {
-        "id": "m",
+        "arrowId": "m",
         "direction": "up",
         "cells": [
           [4, 1],
@@ -368,7 +371,7 @@
         ]
       },
       {
-        "id": "n",
+        "arrowId": "n",
         "direction": "left",
         "cells": [
           [2, 6],
@@ -380,7 +383,7 @@
         ]
       },
       {
-        "id": "o",
+        "arrowId": "o",
         "direction": "down",
         "cells": [
           [2, 8],
@@ -394,7 +397,7 @@
         ]
       },
       {
-        "id": "p",
+        "arrowId": "p",
         "direction": "left",
         "cells": [
           [3, 8],
@@ -410,13 +413,14 @@
     ]
   },
   {
-    "id": "soulmate-connection",
+    "levelId": 4,
+    "legacyId": "soulmate-connection",
     "width": 12,
     "height": 9,
     "timeLimit": 42,
     "arrows": [
       {
-        "id": "a",
+        "arrowId": "a",
         "direction": "down",
         "cells": [
           [11, 8],
@@ -427,7 +431,7 @@
         ]
       },
       {
-        "id": "b",
+        "arrowId": "b",
         "direction": "right",
         "cells": [
           [10, 7],
@@ -442,7 +446,7 @@
         ]
       },
       {
-        "id": "c",
+        "arrowId": "c",
         "direction": "right",
         "cells": [
           [10, 8],
@@ -453,7 +457,7 @@
         ]
       },
       {
-        "id": "d",
+        "arrowId": "d",
         "direction": "down",
         "cells": [
           [11, 5],
@@ -468,7 +472,7 @@
         ]
       },
       {
-        "id": "e",
+        "arrowId": "e",
         "direction": "right",
         "cells": [
           [5, 8],
@@ -480,7 +484,7 @@
         "partnerId": "r"
       },
       {
-        "id": "f",
+        "arrowId": "f",
         "direction": "up",
         "cells": [
           [0, 0],
@@ -492,7 +496,7 @@
         ]
       },
       {
-        "id": "g",
+        "arrowId": "g",
         "direction": "left",
         "cells": [
           [2, 3],
@@ -505,7 +509,7 @@
         "partnerId": "l"
       },
       {
-        "id": "h",
+        "arrowId": "h",
         "direction": "down",
         "cells": [
           [9, 5],
@@ -519,7 +523,7 @@
         ]
       },
       {
-        "id": "i",
+        "arrowId": "i",
         "direction": "down",
         "cells": [
           [6, 4],
@@ -532,7 +536,7 @@
         ]
       },
       {
-        "id": "j",
+        "arrowId": "j",
         "direction": "right",
         "cells": [
           [3, 8],
@@ -548,7 +552,7 @@
         ]
       },
       {
-        "id": "k",
+        "arrowId": "k",
         "direction": "down",
         "cells": [
           [8, 6],
@@ -562,7 +566,7 @@
         ]
       },
       {
-        "id": "l",
+        "arrowId": "l",
         "direction": "up",
         "cells": [
           [0, 4],
@@ -572,7 +576,7 @@
         "partnerId": "g"
       },
       {
-        "id": "m",
+        "arrowId": "m",
         "direction": "down",
         "cells": [
           [8, 2],
@@ -586,7 +590,7 @@
         ]
       },
       {
-        "id": "n",
+        "arrowId": "n",
         "direction": "down",
         "cells": [
           [1, 2],
@@ -596,7 +600,7 @@
         ]
       },
       {
-        "id": "o",
+        "arrowId": "o",
         "direction": "right",
         "cells": [
           [5, 6],
@@ -605,7 +609,7 @@
         ]
       },
       {
-        "id": "p",
+        "arrowId": "p",
         "direction": "right",
         "cells": [
           [3, 6],
@@ -615,7 +619,7 @@
         ]
       },
       {
-        "id": "q",
+        "arrowId": "q",
         "direction": "right",
         "cells": [
           [3, 2],
@@ -624,7 +628,7 @@
         ]
       },
       {
-        "id": "r",
+        "arrowId": "r",
         "direction": "right",
         "cells": [
           [6, 0],
@@ -638,94 +642,563 @@
     ]
   },
   {
-    "id": "center-release",
-    "width": 13,
-    "height": 9,
-    "timeLimit": 47,
+    "levelId": 5,
+    "legacyId": "center-release",
+    "width": 22,
+    "height": 17,
+    "timeLimit": 120,
     "arrows": [
       {
-        "id": "a",
+        "arrowId": "a01",
         "direction": "right",
         "cells": [
+          [21, 13],
+          [20, 13],
+          [20, 14],
+          [21, 14],
+          [21, 15],
+          [21, 16],
+          [20, 16],
+          [20, 15],
+          [19, 15],
+          [19, 16],
+          [18, 16],
+          [18, 15],
+          [17, 15],
+          [17, 16],
+          [16, 16],
+          [16, 15]
+        ]
+      },
+      {
+        "arrowId": "a02",
+        "direction": "down",
+        "cells": [
+          [18, 14],
+          [18, 13],
+          [17, 13],
+          [17, 14],
+          [16, 14],
+          [15, 14],
+          [15, 13],
+          [16, 13],
+          [16, 12]
+        ]
+      },
+      {
+        "arrowId": "a03",
+        "direction": "down",
+        "cells": [
+          [17, 12],
+          [17, 11],
+          [18, 11],
+          [18, 12],
+          [19, 12],
+          [19, 11],
+          [20, 11],
+          [21, 11],
+          [21, 12],
+          [20, 12]
+        ]
+      },
+      {
+        "arrowId": "a04",
+        "direction": "left",
+        "cells": [
+          [0, 2],
+          [1, 2],
+          [1, 1],
+          [0, 1],
+          [0, 0],
+          [1, 0],
+          [2, 0],
+          [3, 0],
+          [3, 1],
+          [2, 1],
+          [2, 2],
+          [3, 2],
+          [4, 2],
+          [4, 1],
+          [4, 0],
+          [5, 0],
+          [5, 1]
+        ]
+      },
+      {
+        "arrowId": "a05",
+        "direction": "right",
+        "cells": [
+          [15, 12],
+          [14, 12],
+          [14, 11],
+          [15, 11],
+          [16, 11],
+          [16, 10],
+          [17, 10],
+          [18, 10],
+          [19, 10]
+        ]
+      },
+      {
+        "arrowId": "a06",
+        "direction": "down",
+        "cells": [
+          [18, 9],
+          [18, 8],
+          [17, 8],
+          [17, 9],
+          [16, 9],
+          [15, 9],
+          [15, 10],
+          [14, 10],
+          [14, 9],
+          [14, 8],
+          [15, 8],
+          [15, 7],
+          [16, 7],
+          [16, 8]
+        ],
+        "partnerId": "a07"
+      },
+      {
+        "arrowId": "a07",
+        "direction": "right",
+        "cells": [
+          [13, 12],
+          [12, 12],
+          [12, 11],
+          [13, 11],
+          [13, 10],
+          [12, 10]
+        ],
+        "partnerId": "a06"
+      },
+      {
+        "arrowId": "a08",
+        "direction": "down",
+        "cells": [
+          [16, 6],
+          [16, 5],
+          [16, 4],
+          [17, 4],
+          [17, 5],
+          [17, 6],
+          [17, 7],
+          [18, 7],
+          [18, 6],
+          [19, 6]
+        ],
+        "bombCountdown": 24
+      },
+      {
+        "arrowId": "a09",
+        "direction": "right",
+        "cells": [
+          [11, 11],
+          [10, 11],
+          [10, 12],
+          [11, 12],
+          [11, 13],
+          [11, 14],
+          [10, 14],
+          [10, 13]
+        ]
+      },
+      {
+        "arrowId": "a10",
+        "direction": "down",
+        "cells": [
+          [18, 5],
+          [18, 4],
+          [19, 4],
+          [19, 5],
+          [20, 5],
+          [20, 4],
+          [21, 4],
+          [21, 5],
+          [21, 6],
+          [20, 6]
+        ]
+      },
+      {
+        "arrowId": "a11",
+        "direction": "right",
+        "cells": [
+          [15, 6],
+          [14, 6],
+          [14, 7],
+          [13, 7],
+          [13, 8],
+          [13, 9],
+          [12, 9],
           [12, 8],
-          [11, 8],
-          [10, 8]
-        ]
-      },
-      {
-        "id": "b",
-        "direction": "down",
-        "cells": [
           [12, 7],
-          [12, 6],
-          [11, 6],
-          [10, 6]
+          [11, 7],
+          [11, 8],
+          [11, 9]
         ]
       },
       {
-        "id": "c",
+        "arrowId": "a12",
         "direction": "down",
         "cells": [
-          [12, 5],
-          [12, 4]
+          [18, 3],
+          [18, 2],
+          [17, 2],
+          [17, 3],
+          [16, 3],
+          [16, 2],
+          [15, 2],
+          [15, 3],
+          [14, 3],
+          [14, 2],
+          [13, 2]
         ]
       },
       {
-        "id": "d",
+        "arrowId": "a13",
+        "direction": "down",
+        "cells": [
+          [17, 1],
+          [17, 0],
+          [18, 0],
+          [18, 1],
+          [19, 1],
+          [19, 0],
+          [20, 0],
+          [21, 0]
+        ]
+      },
+      {
+        "arrowId": "a14",
+        "direction": "up",
+        "cells": [
+          [21, 1],
+          [21, 2],
+          [21, 3],
+          [20, 3],
+          [20, 2],
+          [19, 2],
+          [19, 3]
+        ]
+      },
+      {
+        "arrowId": "a15",
         "direction": "right",
         "cells": [
-          [11, 7],
+          [15, 4],
+          [14, 4],
+          [14, 5],
+          [15, 5]
+        ]
+      },
+      {
+        "arrowId": "a16",
+        "direction": "up",
+        "cells": [
+          [21, 7],
+          [21, 8],
+          [21, 9],
+          [21, 10],
+          [20, 10],
+          [20, 9],
+          [19, 9],
+          [19, 8]
+        ]
+      },
+      {
+        "arrowId": "a17",
+        "direction": "right",
+        "cells": [
+          [10, 9],
+          [9, 9],
+          [8, 9],
+          [8, 8],
+          [9, 8],
+          [10, 8],
           [10, 7],
           [9, 7],
-          [9, 6],
-          [9, 5],
-          [9, 4],
-          [9, 3]
+          [8, 7],
+          [7, 7],
+          [7, 8],
+          [7, 9],
+          [7, 10]
         ],
-        "bombCountdown": 8
+        "partnerId": "a18"
       },
       {
-        "id": "e",
+        "arrowId": "a18",
         "direction": "down",
         "cells": [
-          [10, 5],
-          [10, 4],
-          [10, 3],
-          [11, 3],
-          [12, 3],
-          [12, 2],
-          [12, 1],
-          [12, 0]
-        ]
-      },
-      {
-        "id": "f",
-        "direction": "right",
-        "cells": [
-          [8, 7],
-          [7, 7]
+          [20, 8],
+          [20, 7],
+          [19, 7]
         ],
-        "bombCountdown": 22
+        "partnerId": "a17"
       },
       {
-        "id": "g",
+        "arrowId": "a19",
         "direction": "right",
         "cells": [
-          [9, 8],
-          [8, 8],
-          [7, 8],
-          [6, 8],
           [6, 7],
+          [5, 7],
+          [5, 6],
           [6, 6],
-          [5, 6]
+          [7, 6],
+          [7, 5],
+          [6, 5],
+          [6, 4],
+          [7, 4],
+          [7, 3],
+          [6, 3]
         ]
       },
       {
-        "id": "h",
+        "arrowId": "a20",
+        "direction": "up",
+        "cells": [
+          [19, 13],
+          [19, 14]
+        ]
+      },
+      {
+        "arrowId": "a21",
         "direction": "right",
         "cells": [
-          [8, 3],
-          [7, 3],
+          [4, 7],
+          [3, 7]
+        ]
+      },
+      {
+        "arrowId": "a22",
+        "direction": "right",
+        "cells": [
+          [14, 14],
+          [13, 14],
+          [12, 14],
+          [12, 13]
+        ]
+      },
+      {
+        "arrowId": "a23",
+        "direction": "right",
+        "cells": [
+          [11, 10],
+          [10, 10],
+          [9, 10],
+          [8, 10],
+          [8, 11],
+          [9, 11],
+          [9, 12],
+          [8, 12],
+          [8, 13],
+          [9, 13],
+          [9, 14],
+          [8, 14],
+          [7, 14]
+        ]
+      },
+      {
+        "arrowId": "a24",
+        "direction": "right",
+        "cells": [
+          [2, 7],
+          [1, 7],
+          [1, 6],
+          [0, 6],
+          [0, 7],
+          [0, 8],
+          [1, 8],
+          [2, 8],
+          [2, 9],
+          [1, 9],
+          [0, 9],
+          [0, 10],
+          [1, 10],
+          [2, 10],
+          [2, 11]
+        ]
+      },
+      {
+        "arrowId": "a25",
+        "direction": "left",
+        "cells": [
+          [3, 10],
+          [4, 10],
+          [4, 9],
+          [3, 9],
+          [3, 8],
+          [4, 8],
+          [5, 8],
+          [5, 9],
+          [6, 9],
+          [6, 8]
+        ],
+        "bombCountdown": 60
+      },
+      {
+        "arrowId": "a26",
+        "direction": "left",
+        "cells": [
+          [2, 6],
+          [3, 6],
+          [4, 6],
+          [4, 5],
+          [3, 5],
+          [2, 5],
+          [1, 5],
+          [0, 5],
+          [0, 4],
+          [0, 3]
+        ]
+      },
+      {
+        "arrowId": "a27",
+        "direction": "up",
+        "cells": [
+          [0, 11],
+          [0, 12],
+          [0, 13],
+          [1, 13],
+          [1, 14],
+          [0, 14],
+          [0, 15],
+          [1, 15],
+          [1, 16],
+          [0, 16]
+        ]
+      },
+      {
+        "arrowId": "a28",
+        "direction": "down",
+        "cells": [
+          [1, 12],
+          [1, 11]
+        ]
+      },
+      {
+        "arrowId": "a29",
+        "direction": "left",
+        "cells": [
+          [2, 12],
+          [3, 12],
+          [3, 11],
+          [4, 11],
+          [4, 12],
+          [5, 12],
+          [6, 12],
+          [6, 13],
+          [7, 13]
+        ]
+      },
+      {
+        "arrowId": "a30",
+        "direction": "down",
+        "cells": [
+          [1, 4],
+          [1, 3],
+          [2, 3],
+          [2, 4],
+          [3, 4],
+          [3, 3],
+          [4, 3],
+          [4, 4],
+          [5, 4]
+        ]
+      },
+      {
+        "arrowId": "a31",
+        "direction": "up",
+        "cells": [
+          [4, 13],
+          [4, 14],
+          [3, 14],
+          [2, 14],
+          [2, 13],
+          [3, 13]
+        ]
+      },
+      {
+        "arrowId": "a32",
+        "direction": "up",
+        "cells": [
+          [2, 15],
+          [2, 16],
+          [3, 16],
+          [3, 15],
+          [4, 15],
+          [4, 16],
+          [5, 16],
+          [5, 15]
+        ]
+      },
+      {
+        "arrowId": "a33",
+        "direction": "left",
+        "cells": [
+          [6, 16],
+          [7, 16],
+          [7, 15],
+          [8, 15],
+          [8, 16],
+          [9, 16],
+          [9, 15]
+        ]
+      },
+      {
+        "arrowId": "a34",
+        "direction": "down",
+        "cells": [
+          [6, 15],
+          [6, 14],
+          [5, 14],
+          [5, 13]
+        ]
+      },
+      {
+        "arrowId": "a35",
+        "direction": "left",
+        "cells": [
+          [13, 13],
+          [14, 13]
+        ]
+      },
+      {
+        "arrowId": "a36",
+        "direction": "down",
+        "cells": [
+          [5, 11],
+          [5, 10],
+          [6, 10],
+          [6, 11],
+          [7, 11],
+          [7, 12]
+        ]
+      },
+      {
+        "arrowId": "a37",
+        "direction": "down",
+        "cells": [
+          [6, 2],
+          [6, 1],
+          [6, 0],
+          [7, 0],
+          [8, 0],
+          [9, 0],
+          [10, 0],
+          [11, 0],
+          [12, 0],
+          [13, 0],
+          [13, 1],
+          [12, 1],
+          [11, 1]
+        ]
+      },
+      {
+        "arrowId": "a38",
+        "direction": "up",
+        "cells": [
+          [7, 1],
           [7, 2],
           [8, 2],
           [8, 1],
@@ -734,177 +1207,135 @@
         ]
       },
       {
-        "id": "i",
-        "direction": "right",
-        "cells": [
-          [11, 0],
-          [10, 0],
-          [9, 0],
-          [8, 0],
-          [7, 0],
-          [6, 0],
-          [5, 0],
-          [4, 0]
-        ]
-      },
-      {
-        "id": "j",
+        "arrowId": "a39",
         "direction": "up",
         "cells": [
+          [8, 3],
           [8, 4],
-          [8, 5],
-          [8, 6],
-          [7, 6],
-          [7, 5],
-          [7, 4]
-        ],
-        "bombCountdown": 19
-      },
-      {
-        "id": "k",
-        "direction": "right",
-        "cells": [
-          [11, 1],
-          [10, 1],
+          [9, 4],
+          [9, 3],
+          [10, 3],
           [10, 2],
-          [11, 2]
+          [10, 1]
         ],
-        "partnerId": "t"
+        "bombCountdown": 95
       },
       {
-        "id": "l",
-        "direction": "down",
-        "cells": [
-          [6, 4],
-          [6, 3],
-          [5, 3],
-          [4, 3],
-          [3, 3]
-        ]
-      },
-      {
-        "id": "m",
+        "arrowId": "a40",
         "direction": "up",
         "cells": [
-          [4, 1],
-          [4, 2],
-          [3, 2],
-          [2, 2],
-          [2, 1],
-          [3, 1]
-        ]
-      },
-      {
-        "id": "n",
-        "direction": "right",
-        "cells": [
-          [5, 7],
-          [4, 7],
-          [4, 6]
+          [9, 5],
+          [9, 6],
+          [8, 6],
+          [8, 5]
         ],
-        "partnerId": "q"
+        "partnerId": "a42"
       },
       {
-        "id": "o",
-        "direction": "right",
+        "arrowId": "a41",
+        "direction": "left",
         "cells": [
-          [2, 3],
-          [1, 3],
-          [1, 4]
-        ]
-      },
-      {
-        "id": "p",
-        "direction": "right",
-        "cells": [
-          [3, 6],
-          [2, 6],
-          [1, 6],
-          [1, 5],
-          [2, 5],
-          [2, 4],
-          [3, 4],
-          [3, 5],
-          [4, 5],
-          [4, 4],
-          [5, 4],
-          [5, 5],
-          [6, 5]
-        ]
-      },
-      {
-        "id": "q",
-        "direction": "right",
-        "cells": [
-          [3, 0],
-          [2, 0],
-          [1, 0],
-          [0, 0],
-          [0, 1]
-        ],
-        "partnerId": "n"
-      },
-      {
-        "id": "r",
-        "direction": "up",
-        "cells": [
+          [10, 4],
           [11, 4],
+          [11, 3],
+          [11, 2],
+          [12, 2],
+          [12, 3],
+          [13, 3],
+          [13, 4],
+          [12, 4],
+          [12, 5],
+          [13, 5],
+          [13, 6],
+          [12, 6],
+          [11, 6],
           [11, 5]
-        ],
-        "partnerId": "s"
+        ]
       },
       {
-        "id": "s",
+        "arrowId": "a42",
+        "direction": "left",
+        "cells": [
+          [14, 1],
+          [15, 1],
+          [16, 1],
+          [16, 0],
+          [15, 0],
+          [14, 0]
+        ],
+        "partnerId": "a40"
+      },
+      {
+        "arrowId": "a43",
         "direction": "up",
         "cells": [
-          [1, 1],
-          [1, 2],
-          [0, 2],
-          [0, 3],
-          [0, 4],
-          [0, 5],
-          [0, 6]
-        ],
-        "partnerId": "r"
+          [15, 15],
+          [15, 16],
+          [14, 16],
+          [14, 15],
+          [13, 15],
+          [13, 16],
+          [12, 16],
+          [11, 16],
+          [11, 15],
+          [12, 15]
+        ]
       },
       {
-        "id": "t",
-        "direction": "down",
-        "cells": [
-          [6, 2],
-          [5, 2],
-          [5, 1],
-          [6, 1],
-          [7, 1]
-        ],
-        "partnerId": "k"
-      },
-      {
-        "id": "u",
+        "arrowId": "a44",
         "direction": "right",
         "cells": [
-          [3, 7],
-          [2, 7],
-          [1, 7],
-          [0, 7],
-          [0, 8],
-          [1, 8],
-          [2, 8],
-          [3, 8],
-          [4, 8],
-          [5, 8]
+          [5, 3]
+        ]
+      },
+      {
+        "arrowId": "a45",
+        "direction": "up",
+        "cells": [
+          [10, 5],
+          [10, 6]
+        ]
+      },
+      {
+        "arrowId": "a46",
+        "direction": "left",
+        "cells": [
+          [20, 1]
+        ]
+      },
+      {
+        "arrowId": "a47",
+        "direction": "up",
+        "cells": [
+          [10, 15],
+          [10, 16]
+        ]
+      },
+      {
+        "arrowId": "a48",
+        "direction": "right",
+        "cells": [
+          [5, 5]
+        ]
+      },
+      {
+        "arrowId": "a49",
+        "direction": "up",
+        "cells": [
+          [5, 2]
         ]
       }
     ]
   },
   {
-    "id": "tai-loc",
+    "levelId": 6,
+    "legacyId": "tai-loc",
     "width": 19,
     "height": 19,
     "timeLimit": 57,
     "arrows": [
       {
-        "id": "a01",
+        "arrowId": "a01",
         "direction": "left",
         "cells": [
           [2, 3],
@@ -919,7 +1350,7 @@
         ]
       },
       {
-        "id": "a02",
+        "arrowId": "a02",
         "direction": "up",
         "cells": [
           [1, 5],
@@ -939,7 +1370,7 @@
         ]
       },
       {
-        "id": "a03",
+        "arrowId": "a03",
         "direction": "up",
         "cells": [
           [0, 7],
@@ -954,7 +1385,7 @@
         ]
       },
       {
-        "id": "a04",
+        "arrowId": "a04",
         "direction": "up",
         "cells": [
           [2, 8],
@@ -974,7 +1405,7 @@
         ]
       },
       {
-        "id": "a05",
+        "arrowId": "a05",
         "direction": "left",
         "cells": [
           [1, 13],
@@ -991,7 +1422,7 @@
         ]
       },
       {
-        "id": "a06",
+        "arrowId": "a06",
         "direction": "left",
         "cells": [
           [1, 12],
@@ -1009,7 +1440,7 @@
         ]
       },
       {
-        "id": "a07",
+        "arrowId": "a07",
         "direction": "down",
         "cells": [
           [18, 11],
@@ -1022,7 +1453,7 @@
         ]
       },
       {
-        "id": "a08",
+        "arrowId": "a08",
         "direction": "right",
         "cells": [
           [17, 13],
@@ -1042,7 +1473,7 @@
         ]
       },
       {
-        "id": "a09",
+        "arrowId": "a09",
         "direction": "down",
         "cells": [
           [16, 10],
@@ -1062,7 +1493,7 @@
         ]
       },
       {
-        "id": "a10",
+        "arrowId": "a10",
         "direction": "right",
         "cells": [
           [14, 14],
@@ -1082,7 +1513,7 @@
         ]
       },
       {
-        "id": "a11",
+        "arrowId": "a11",
         "direction": "left",
         "cells": [
           [5, 1],
@@ -1098,7 +1529,7 @@
         ]
       },
       {
-        "id": "a12",
+        "arrowId": "a12",
         "direction": "up",
         "cells": [
           [5, 2],
@@ -1111,7 +1542,7 @@
         ]
       },
       {
-        "id": "a13",
+        "arrowId": "a13",
         "direction": "left",
         "cells": [
           [7, 3],
@@ -1129,7 +1560,7 @@
         ]
       },
       {
-        "id": "a14",
+        "arrowId": "a14",
         "direction": "down",
         "cells": [
           [7, 18],
@@ -1149,7 +1580,7 @@
         ]
       },
       {
-        "id": "a15",
+        "arrowId": "a15",
         "direction": "left",
         "cells": [
           [10, 4],
@@ -1166,7 +1597,7 @@
         ]
       },
       {
-        "id": "a16",
+        "arrowId": "a16",
         "direction": "left",
         "cells": [
           [6, 13],
@@ -1186,7 +1617,7 @@
         ]
       },
       {
-        "id": "a17",
+        "arrowId": "a17",
         "direction": "down",
         "cells": [
           [9, 16],
@@ -1195,7 +1626,7 @@
         ]
       },
       {
-        "id": "a18",
+        "arrowId": "a18",
         "direction": "left",
         "cells": [
           [5, 17],
@@ -1205,7 +1636,7 @@
         ]
       },
       {
-        "id": "a19",
+        "arrowId": "a19",
         "direction": "up",
         "cells": [
           [12, 1],
@@ -1221,7 +1652,7 @@
         ]
       },
       {
-        "id": "a20",
+        "arrowId": "a20",
         "direction": "up",
         "cells": [
           [13, 1],
@@ -1239,7 +1670,7 @@
         ]
       },
       {
-        "id": "a21",
+        "arrowId": "a21",
         "direction": "right",
         "cells": [
           [18, 8],
@@ -1255,7 +1686,7 @@
         ]
       },
       {
-        "id": "a22",
+        "arrowId": "a22",
         "direction": "down",
         "cells": [
           [17, 6],
@@ -1266,13 +1697,14 @@
     ]
   },
   {
-    "id": "may-man",
+    "levelId": 7,
+    "legacyId": "may-man",
     "width": 27,
     "height": 28,
     "timeLimit": 90,
     "arrows": [
       {
-        "id": "a01",
+        "arrowId": "a01",
         "direction": "right",
         "cells": [
           [20, 27],
@@ -1283,7 +1715,7 @@
         ]
       },
       {
-        "id": "a02",
+        "arrowId": "a02",
         "direction": "right",
         "cells": [
           [18, 25],
@@ -1292,7 +1724,7 @@
         ]
       },
       {
-        "id": "a03",
+        "arrowId": "a03",
         "direction": "right",
         "cells": [
           [17, 24],
@@ -1301,7 +1733,7 @@
         ]
       },
       {
-        "id": "a04",
+        "arrowId": "a04",
         "direction": "down",
         "cells": [
           [15, 24],
@@ -1321,7 +1753,7 @@
         ]
       },
       {
-        "id": "a05",
+        "arrowId": "a05",
         "direction": "down",
         "cells": [
           [13, 18],
@@ -1340,7 +1772,7 @@
         ]
       },
       {
-        "id": "a06",
+        "arrowId": "a06",
         "direction": "left",
         "cells": [
           [4, 23],
@@ -1355,7 +1787,7 @@
         ]
       },
       {
-        "id": "a07",
+        "arrowId": "a07",
         "direction": "down",
         "cells": [
           [13, 12],
@@ -1370,7 +1802,7 @@
         ]
       },
       {
-        "id": "a08",
+        "arrowId": "a08",
         "direction": "left",
         "cells": [
           [0, 17],
@@ -1390,7 +1822,7 @@
         ]
       },
       {
-        "id": "a09",
+        "arrowId": "a09",
         "direction": "down",
         "cells": [
           [14, 11],
@@ -1404,7 +1836,7 @@
         ]
       },
       {
-        "id": "a10",
+        "arrowId": "a10",
         "direction": "down",
         "cells": [
           [7, 20],
@@ -1421,7 +1853,7 @@
         ]
       },
       {
-        "id": "a11",
+        "arrowId": "a11",
         "direction": "up",
         "cells": [
           [26, 15],
@@ -1441,7 +1873,7 @@
         ]
       },
       {
-        "id": "a12",
+        "arrowId": "a12",
         "direction": "down",
         "cells": [
           [8, 20],
@@ -1454,7 +1886,7 @@
         ]
       },
       {
-        "id": "a13",
+        "arrowId": "a13",
         "direction": "left",
         "cells": [
           [5, 18],
@@ -1467,7 +1899,7 @@
         ]
       },
       {
-        "id": "a14",
+        "arrowId": "a14",
         "direction": "right",
         "cells": [
           [17, 8],
@@ -1485,7 +1917,7 @@
         ]
       },
       {
-        "id": "a15",
+        "arrowId": "a15",
         "direction": "right",
         "cells": [
           [24, 17],
@@ -1503,7 +1935,7 @@
         ]
       },
       {
-        "id": "a16",
+        "arrowId": "a16",
         "direction": "up",
         "cells": [
           [14, 1],
@@ -1521,7 +1953,7 @@
         ]
       },
       {
-        "id": "a17",
+        "arrowId": "a17",
         "direction": "down",
         "cells": [
           [20, 21],
@@ -1533,7 +1965,7 @@
         ]
       },
       {
-        "id": "a18",
+        "arrowId": "a18",
         "direction": "left",
         "cells": [
           [8, 2],
@@ -1552,7 +1984,7 @@
         ]
       },
       {
-        "id": "a19",
+        "arrowId": "a19",
         "direction": "left",
         "cells": [
           [0, 16],
@@ -1568,7 +2000,7 @@
         ]
       },
       {
-        "id": "a20",
+        "arrowId": "a20",
         "direction": "left",
         "cells": [
           [3, 12],
@@ -1587,7 +2019,7 @@
         ]
       },
       {
-        "id": "a21",
+        "arrowId": "a21",
         "direction": "up",
         "cells": [
           [19, 12],
@@ -1598,7 +2030,7 @@
         ]
       },
       {
-        "id": "a22",
+        "arrowId": "a22",
         "direction": "left",
         "cells": [
           [2, 14],
@@ -1611,7 +2043,7 @@
         ]
       },
       {
-        "id": "a23",
+        "arrowId": "a23",
         "direction": "left",
         "cells": [
           [5, 14],
@@ -1628,7 +2060,7 @@
         ]
       },
       {
-        "id": "a24",
+        "arrowId": "a24",
         "direction": "right",
         "cells": [
           [19, 20],
@@ -1648,7 +2080,7 @@
         ]
       },
       {
-        "id": "a25",
+        "arrowId": "a25",
         "direction": "right",
         "cells": [
           [25, 13],
@@ -1662,7 +2094,7 @@
         ]
       },
       {
-        "id": "a26",
+        "arrowId": "a26",
         "direction": "left",
         "cells": [
           [9, 6],
@@ -1673,7 +2105,7 @@
         ]
       },
       {
-        "id": "a27",
+        "arrowId": "a27",
         "direction": "down",
         "cells": [
           [22, 17],
@@ -1692,7 +2124,7 @@
         ]
       },
       {
-        "id": "a28",
+        "arrowId": "a28",
         "direction": "left",
         "cells": [
           [18, 19],
@@ -1709,7 +2141,7 @@
         ]
       },
       {
-        "id": "a29",
+        "arrowId": "a29",
         "direction": "down",
         "cells": [
           [22, 15],
@@ -1720,7 +2152,7 @@
         ]
       },
       {
-        "id": "a30",
+        "arrowId": "a30",
         "direction": "left",
         "cells": [
           [8, 17],
@@ -1732,7 +2164,7 @@
         ]
       },
       {
-        "id": "a31",
+        "arrowId": "a31",
         "direction": "left",
         "cells": [
           [9, 14],
@@ -1751,7 +2183,7 @@
         ]
       },
       {
-        "id": "a32",
+        "arrowId": "a32",
         "direction": "left",
         "cells": [
           [15, 1],
@@ -1770,7 +2202,7 @@
         ]
       },
       {
-        "id": "a33",
+        "arrowId": "a33",
         "direction": "right",
         "cells": [
           [18, 7],
@@ -1787,7 +2219,7 @@
         ]
       },
       {
-        "id": "a34",
+        "arrowId": "a34",
         "direction": "down",
         "cells": [
           [11, 6],
@@ -1801,7 +2233,7 @@
         ]
       },
       {
-        "id": "a35",
+        "arrowId": "a35",
         "direction": "left",
         "cells": [
           [15, 2],
@@ -1810,7 +2242,7 @@
         ]
       },
       {
-        "id": "a36",
+        "arrowId": "a36",
         "direction": "left",
         "cells": [
           [12, 5],
@@ -1823,7 +2255,7 @@
         ]
       },
       {
-        "id": "a37",
+        "arrowId": "a37",
         "direction": "up",
         "cells": [
           [18, 14],
@@ -1835,7 +2267,7 @@
         ]
       },
       {
-        "id": "a38",
+        "arrowId": "a38",
         "direction": "up",
         "cells": [
           [19, 17],
@@ -1848,13 +2280,14 @@
     ]
   },
   {
-    "id": "nhan-duyen",
+    "levelId": 8,
+    "legacyId": "nhan-duyen",
     "width": 21,
     "height": 18,
     "timeLimit": 54,
     "arrows": [
       {
-        "id": "a01",
+        "arrowId": "a01",
         "direction": "down",
         "cells": [
           [10, 17],
@@ -1873,7 +2306,7 @@
         "partnerId": "a18"
       },
       {
-        "id": "a02",
+        "arrowId": "a02",
         "direction": "down",
         "cells": [
           [16, 11],
@@ -1889,7 +2322,7 @@
         "partnerId": "a16"
       },
       {
-        "id": "a03",
+        "arrowId": "a03",
         "direction": "down",
         "cells": [
           [9, 16],
@@ -1909,7 +2342,7 @@
         "partnerId": "a13"
       },
       {
-        "id": "a04",
+        "arrowId": "a04",
         "direction": "right",
         "cells": [
           [20, 6],
@@ -1928,7 +2361,7 @@
         ]
       },
       {
-        "id": "a05",
+        "arrowId": "a05",
         "direction": "right",
         "cells": [
           [13, 10],
@@ -1945,7 +2378,7 @@
         ]
       },
       {
-        "id": "a06",
+        "arrowId": "a06",
         "direction": "down",
         "cells": [
           [1, 8],
@@ -1962,7 +2395,7 @@
         ]
       },
       {
-        "id": "a07",
+        "arrowId": "a07",
         "direction": "down",
         "cells": [
           [7, 14],
@@ -1982,7 +2415,7 @@
         ]
       },
       {
-        "id": "a08",
+        "arrowId": "a08",
         "direction": "left",
         "cells": [
           [2, 1],
@@ -1994,7 +2427,7 @@
         ]
       },
       {
-        "id": "a09",
+        "arrowId": "a09",
         "direction": "down",
         "cells": [
           [6, 13],
@@ -2009,7 +2442,7 @@
         ]
       },
       {
-        "id": "a10",
+        "arrowId": "a10",
         "direction": "down",
         "cells": [
           [5, 12],
@@ -2027,7 +2460,7 @@
         ]
       },
       {
-        "id": "a11",
+        "arrowId": "a11",
         "direction": "down",
         "cells": [
           [4, 11],
@@ -2041,7 +2474,7 @@
         ]
       },
       {
-        "id": "a12",
+        "arrowId": "a12",
         "direction": "down",
         "cells": [
           [5, 10],
@@ -2059,7 +2492,7 @@
         ]
       },
       {
-        "id": "a13",
+        "arrowId": "a13",
         "direction": "up",
         "cells": [
           [19, 2],
@@ -2079,7 +2512,7 @@
         "partnerId": "a03"
       },
       {
-        "id": "a14",
+        "arrowId": "a14",
         "direction": "down",
         "cells": [
           [6, 9],
@@ -2092,7 +2525,7 @@
         ]
       },
       {
-        "id": "a15",
+        "arrowId": "a15",
         "direction": "down",
         "cells": [
           [7, 6],
@@ -2109,7 +2542,7 @@
         ]
       },
       {
-        "id": "a16",
+        "arrowId": "a16",
         "direction": "left",
         "cells": [
           [4, 0],
@@ -2123,7 +2556,7 @@
         "partnerId": "a02"
       },
       {
-        "id": "a17",
+        "arrowId": "a17",
         "direction": "right",
         "cells": [
           [16, 6],
@@ -2138,7 +2571,7 @@
         ]
       },
       {
-        "id": "a18",
+        "arrowId": "a18",
         "direction": "right",
         "cells": [
           [18, 1],
@@ -2156,7 +2589,7 @@
         "partnerId": "a01"
       },
       {
-        "id": "a19",
+        "arrowId": "a19",
         "direction": "right",
         "cells": [
           [16, 7],
@@ -2176,7 +2609,7 @@
         ]
       },
       {
-        "id": "a20",
+        "arrowId": "a20",
         "direction": "down",
         "cells": [
           [9, 6],
@@ -2189,7 +2622,7 @@
         ]
       },
       {
-        "id": "a21",
+        "arrowId": "a21",
         "direction": "down",
         "cells": [
           [11, 6],
@@ -2204,7 +2637,7 @@
         ]
       },
       {
-        "id": "a22",
+        "arrowId": "a22",
         "direction": "down",
         "cells": [
           [7, 4],
@@ -2223,7 +2656,7 @@
         ]
       },
       {
-        "id": "a23",
+        "arrowId": "a23",
         "direction": "right",
         "cells": [
           [2, 5],
@@ -2234,7 +2667,7 @@
         ]
       },
       {
-        "id": "a24",
+        "arrowId": "a24",
         "direction": "left",
         "cells": [
           [11, 4],
@@ -2252,13 +2685,14 @@
     ]
   },
   {
-    "id": "thanh-cong",
+    "levelId": 9,
+    "legacyId": "thanh-cong",
     "width": 21,
     "height": 20,
     "timeLimit": 69,
     "arrows": [
       {
-        "id": "a01",
+        "arrowId": "a01",
         "direction": "right",
         "cells": [
           [13, 12],
@@ -2272,7 +2706,7 @@
         "bombCountdown": 3
       },
       {
-        "id": "a02",
+        "arrowId": "a02",
         "direction": "down",
         "cells": [
           [1, 8],
@@ -2287,7 +2721,7 @@
         ]
       },
       {
-        "id": "a03",
+        "arrowId": "a03",
         "direction": "down",
         "cells": [
           [20, 7],
@@ -2302,7 +2736,7 @@
         ]
       },
       {
-        "id": "a04",
+        "arrowId": "a04",
         "direction": "up",
         "cells": [
           [3, 0],
@@ -2322,7 +2756,7 @@
         "bombCountdown": 6
       },
       {
-        "id": "a05",
+        "arrowId": "a05",
         "direction": "up",
         "cells": [
           [19, 3],
@@ -2338,7 +2772,7 @@
         ]
       },
       {
-        "id": "a06",
+        "arrowId": "a06",
         "direction": "right",
         "cells": [
           [12, 14],
@@ -2352,7 +2786,7 @@
         ]
       },
       {
-        "id": "a07",
+        "arrowId": "a07",
         "direction": "left",
         "cells": [
           [4, 19],
@@ -2372,7 +2806,7 @@
         ]
       },
       {
-        "id": "a08",
+        "arrowId": "a08",
         "direction": "right",
         "cells": [
           [16, 17],
@@ -2392,7 +2826,7 @@
         "bombCountdown": 32
       },
       {
-        "id": "a09",
+        "arrowId": "a09",
         "direction": "left",
         "cells": [
           [0, 3],
@@ -2411,7 +2845,7 @@
         ]
       },
       {
-        "id": "a10",
+        "arrowId": "a10",
         "direction": "left",
         "cells": [
           [0, 2],
@@ -2427,7 +2861,7 @@
         "bombCountdown": 8
       },
       {
-        "id": "a11",
+        "arrowId": "a11",
         "direction": "left",
         "cells": [
           [4, 7],
@@ -2442,7 +2876,7 @@
         ]
       },
       {
-        "id": "a12",
+        "arrowId": "a12",
         "direction": "down",
         "cells": [
           [16, 9],
@@ -2459,7 +2893,7 @@
         ]
       },
       {
-        "id": "a13",
+        "arrowId": "a13",
         "direction": "left",
         "cells": [
           [7, 1],
@@ -2471,7 +2905,7 @@
         ]
       },
       {
-        "id": "a14",
+        "arrowId": "a14",
         "direction": "left",
         "cells": [
           [6, 16],
@@ -2488,7 +2922,7 @@
         ]
       },
       {
-        "id": "a15",
+        "arrowId": "a15",
         "direction": "down",
         "cells": [
           [9, 18],
@@ -2502,7 +2936,7 @@
         ]
       },
       {
-        "id": "a16",
+        "arrowId": "a16",
         "direction": "down",
         "cells": [
           [13, 17],
@@ -2512,7 +2946,7 @@
         ]
       },
       {
-        "id": "a17",
+        "arrowId": "a17",
         "direction": "left",
         "cells": [
           [12, 0],
@@ -2532,7 +2966,7 @@
         ]
       },
       {
-        "id": "a18",
+        "arrowId": "a18",
         "direction": "down",
         "cells": [
           [5, 6],
@@ -2544,7 +2978,7 @@
         ]
       },
       {
-        "id": "a19",
+        "arrowId": "a19",
         "direction": "down",
         "cells": [
           [7, 10],
@@ -2564,7 +2998,7 @@
         "bombCountdown": 24
       },
       {
-        "id": "a20",
+        "arrowId": "a20",
         "direction": "right",
         "cells": [
           [15, 1],
@@ -2584,7 +3018,7 @@
         ]
       },
       {
-        "id": "a21",
+        "arrowId": "a21",
         "direction": "up",
         "cells": [
           [12, 4],
@@ -2600,7 +3034,7 @@
         ]
       },
       {
-        "id": "a22",
+        "arrowId": "a22",
         "direction": "right",
         "cells": [
           [10, 2],
@@ -2619,7 +3053,7 @@
         "bombCountdown": 43
       },
       {
-        "id": "a23",
+        "arrowId": "a23",
         "direction": "up",
         "cells": [
           [11, 7],
@@ -2634,7 +3068,7 @@
         ]
       },
       {
-        "id": "a24",
+        "arrowId": "a24",
         "direction": "right",
         "cells": [
           [14, 11],
@@ -2651,7 +3085,7 @@
         ]
       },
       {
-        "id": "a25",
+        "arrowId": "a25",
         "direction": "right",
         "cells": [
           [12, 9],
@@ -2668,7 +3102,7 @@
         ]
       },
       {
-        "id": "a26",
+        "arrowId": "a26",
         "direction": "down",
         "cells": [
           [8, 10],
@@ -2687,7 +3121,7 @@
         ]
       },
       {
-        "id": "a27",
+        "arrowId": "a27",
         "direction": "left",
         "cells": [
           [7, 4],

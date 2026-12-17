@@ -32,7 +32,7 @@ export async function loadChapters() {
 }
 
 export function splitChapterLevels(levels, tetLevels) {
-  const byId = new Map(levels.map((level) => [level.id, level]));
+  const byId = new Map(levels.map((level) => [level.levelId, level]));
   if (!Array.isArray(tetLevels) || !tetLevels.length) throw new Error("Missing Tết levels");
   const tet = tetLevels.map((entry) => {
     const level = byId.get(entry?.levelId);
@@ -46,9 +46,10 @@ export function splitChapterLevels(levels, tetLevels) {
   return { classic: [...byId.values()], tet };
 }
 
-function validateId(id, seen, label) {
-  if (typeof id !== "string" || !id.trim()) {
-    throw new Error(`${label} requires a non-empty string ID`);
+function validateId(id, seen, label, allowNumber = false) {
+  const validNumber = allowNumber && Number.isInteger(id) && id > 0;
+  if (!validNumber && (typeof id !== "string" || !id.trim())) {
+    throw new Error(`${label} requires a non-empty string ID${allowNumber ? " or a positive integer" : ""}`);
   }
   if (seen.has(id)) {
     throw new Error(`${label} has duplicate ID "${id}"`);
@@ -95,8 +96,9 @@ export function validateLevels(levels) {
 
   const levelIds = new Set();
   for (const [index, level] of levels.entries()) {
-    validateId(level?.id, levelIds, `Level at index ${index}`);
-    const label = `Level "${level.id}"`;
+    validateId(level?.levelId, levelIds, `Level at index ${index}`, true);
+    const label = `Level "${level.levelId}"`;
+    if (level.legacyId !== undefined) validateId(level.legacyId, levelIds, label);
     if (!Number.isInteger(level.width) || level.width <= 0 ||
         !Number.isInteger(level.height) || level.height <= 0) {
       throw new Error(`${label} width and height must be positive integers`);
@@ -109,8 +111,8 @@ export function validateLevels(levels) {
     const arrowIds = new Set();
     const occupied = new Set();
     for (const [i, arrow] of level.arrows.entries()) {
-      validateId(arrow?.id, arrowIds, `${label} arrow at index ${i}`);
-      const arrowLabel = `${label} arrow "${arrow.id}"`;
+      validateId(arrow?.arrowId, arrowIds, `${label} arrow at index ${i}`);
+      const arrowLabel = `${label} arrow "${arrow.arrowId}"`;
       if (!directions.includes(arrow.direction)) {
         throw new Error(`${arrowLabel} has an invalid direction`);
       }
@@ -121,17 +123,17 @@ export function validateLevels(levels) {
     }
     for (const arrow of level.arrows) {
       if (arrow.partnerId === undefined) continue;
-      const partner = level.arrows.find((item) => item.id === arrow.partnerId);
-      if (!partner || partner === arrow || partner.partnerId !== arrow.id) {
-        throw new Error(`${label} arrow "${arrow.id}" requires a reciprocal partner`);
+      const partner = level.arrows.find((item) => item.arrowId === arrow.partnerId);
+      if (!partner || partner === arrow || partner.partnerId !== arrow.arrowId) {
+        throw new Error(`${label} arrow "${arrow.arrowId}" requires a reciprocal partner`);
       }
       if (arrow.bombCountdown !== undefined) {
-        throw new Error(`${label} Soulmate arrow "${arrow.id}" cannot be a bomb`);
+        throw new Error(`${label} Soulmate arrow "${arrow.arrowId}" cannot be a bomb`);
       }
-      if (arrow.id < partner.id) {
+      if (arrow.arrowId < partner.arrowId) {
         const pairOnly = createGameState({ ...level, arrows: [arrow, partner] });
-        if (!canExit(pairOnly, arrow.id)) {
-          throw new Error(`${label} Soulmate pair "${arrow.id}", "${partner.id}" cannot exit together`);
+        if (!canExit(pairOnly, arrow.arrowId)) {
+          throw new Error(`${label} Soulmate pair "${arrow.arrowId}", "${partner.arrowId}" cannot exit together`);
         }
       }
     }

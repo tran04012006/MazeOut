@@ -6,9 +6,15 @@
   "minItems": 1,
   "items": {
     "type": "object",
-    "required": ["id", "width", "height", "timeLimit", "arrows"],
+    "required": ["levelId", "width", "height", "timeLimit", "arrows"],
     "properties": {
-      "id": { "$ref": "#/$defs/id" },
+      "levelId": {
+        "oneOf": [
+          { "type": "integer", "minimum": 1 },
+          { "$ref": "#/$defs/id" }
+        ]
+      },
+      "legacyId": { "$ref": "#/$defs/id" },
       "width": { "type": "integer", "minimum": 1 },
       "height": { "type": "integer", "minimum": 1 },
       "timeLimit": { "$ref": "#/$defs/seconds" },
@@ -25,9 +31,9 @@
     "seconds": { "type": "number", "exclusiveMinimum": 0 },
     "arrow": {
       "type": "object",
-      "required": ["id", "direction", "cells"],
+      "required": ["arrowId", "direction", "cells"],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
+        "arrowId": { "$ref": "#/$defs/id" },
         "direction": { "enum": ["up", "right", "down", "left"] },
         "bombCountdown": { "$ref": "#/$defs/seconds" },
         "cells": {

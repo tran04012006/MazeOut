@@ -483,3 +483,57 @@ h2 {
     box-shadow: none;
   }
 }
+
+#boosters {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 5;
+  display: grid;
+  gap: 0.6rem;
+}
+
+main[hidden] + #boosters,
+.tet-complete #boosters {
+  display: none;
+}
+
+#boosters button {
+  justify-content: space-between;
+  background: white;
+  border: 2px solid #111;
+}
+
+#boosters button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#boosters b {
+  min-width: 1.6em;
+  padding: 0.15em 0.35em;
+  border-radius: 1em;
+  background: var(--accent);
+  color: white;
+}
+
+.clock.frozen {
+  background: #e2f3ff !important;
+  border-color: #2b8fd6 !important;
+  color: #1269a8 !important;
+}
+
+@media (orientation: portrait) {
+  #boosters {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    grid-auto-flow: column;
+    width: max-content;
+  }
+
+  #boosters button {
+    padding-inline: clamp(0.4rem, 4vw - 0.4rem, 1rem);
+    font-size: min(1rem, 4.3vw);
+  }
+}

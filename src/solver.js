@@ -6,10 +6,10 @@ export function solveLevel(level) {
   const solution = [];
   while (state.arrows.length) {
     // A legal exit only frees cells, so taking it cannot block a later exit.
-    const next = state.arrows.find((arrow) => canExit(state, arrow.id));
+    const next = state.arrows.find((arrow) => canExit(state, arrow.arrowId));
     if (!next) return null;
-    state = moveArrow(state, next.id);
-    solution.push(next.id);
+    state = moveArrow(state, next.arrowId);
+    solution.push(next.arrowId);
   }
   return solution;
 }
@@ -17,8 +17,8 @@ export function solveLevel(level) {
 export function getMoveIds(state) {
   // One representative per Soulmate pair, independent of arrow order.
   return state.arrows
-    .filter((arrow) => arrow.partnerId === undefined || arrow.id < arrow.partnerId)
-    .map((arrow) => arrow.id);
+    .filter((arrow) => arrow.partnerId === undefined || arrow.arrowId < arrow.partnerId)
+    .map((arrow) => arrow.arrowId);
 }
 
 export function getAvailableMoves(state) {
@@ -97,8 +97,8 @@ export function chooseBombPriorityMove(state, available = getAvailableMoves(stat
     if (visited.has(id)) return null;
     const group = moveGroup(state, id);
     for (const arrow of group) {
-      visited.add(arrow.id);
-      if (available.includes(arrow.id)) return arrow.id;
+      visited.add(arrow.arrowId);
+      if (available.includes(arrow.arrowId)) return arrow.arrowId;
     }
     for (const arrow of group) {
       const blocker = findBlocker(state, arrow);
@@ -110,7 +110,7 @@ export function chooseBombPriorityMove(state, available = getAvailableMoves(stat
   }
 
   for (const bomb of bombs) {
-    const move = findUnlockMove(bomb.id);
+    const move = findUnlockMove(bomb.arrowId);
     if (move !== null) return move;
   }
   return available[0];

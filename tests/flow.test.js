@@ -10,15 +10,15 @@ import {
 } from "../src/game.js";
 
 const level = {
-  id: "timers",
+  levelId: "timers",
   width: 4,
   height: 2,
   timeLimit: 10,
   arrows: [
-    { id: "a", direction: "up", cells: [[0, 0]], bombCountdown: 2 },
-    { id: "b", direction: "up", cells: [[1, 0]], bombCountdown: 5 },
-    { id: "c", direction: "up", cells: [[2, 0]], bombCountdown: 3 },
-    { id: "d", direction: "up", cells: [[3, 0]], bombCountdown: 7 },
+    { arrowId: "a", direction: "up", cells: [[0, 0]], bombCountdown: 2 },
+    { arrowId: "b", direction: "up", cells: [[1, 0]], bombCountdown: 5 },
+    { arrowId: "c", direction: "up", cells: [[2, 0]], bombCountdown: 3 },
+    { arrowId: "d", direction: "up", cells: [[3, 0]], bombCountdown: 7 },
   ],
 };
 

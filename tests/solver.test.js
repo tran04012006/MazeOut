@@ -12,10 +12,10 @@ import {
 
 test("removes a blocker before the arrow it unlocks", () => {
   const level = {
-    id: "dependency", width: 3, height: 2, timeLimit: 30,
+    levelId: "dependency", width: 3, height: 2, timeLimit: 30,
     arrows: [
-      { id: "bent", direction: "right", cells: [[0, 0], [0, 1]] },
-      { id: "bomb", direction: "up", cells: [[2, 0]], bombCountdown: 5 },
+      { arrowId: "bent", direction: "right", cells: [[0, 0], [0, 1]] },
+      { arrowId: "bomb", direction: "up", cells: [[2, 0]], bombCountdown: 5 },
     ],
   };
   const original = structuredClone(level);
@@ -25,11 +25,11 @@ test("removes a blocker before the arrow it unlocks", () => {
 
 test("returns null for a deadlock even after an independent arrow exits", () => {
   const level = {
-    id: "deadlock", width: 3, height: 2, timeLimit: 30,
+    levelId: "deadlock", width: 3, height: 2, timeLimit: 30,
     arrows: [
-      { id: "left", direction: "right", cells: [[0, 0]] },
-      { id: "right", direction: "left", cells: [[2, 0]] },
-      { id: "free", direction: "down", cells: [[1, 1]] },
+      { arrowId: "left", direction: "right", cells: [[0, 0]] },
+      { arrowId: "right", direction: "left", cells: [[2, 0]] },
+      { arrowId: "free", direction: "down", cells: [[1, 1]] },
     ],
   };
   assert.equal(solveLevel(level), null);
@@ -49,13 +49,13 @@ test("returns null for a deadlock even after an independent arrow exits", () => 
 
 test("waves only include moves available at the beginning of each wave", () => {
   const level = {
-    id: "waves", width: 3, height: 3, timeLimit: 30,
+    levelId: "waves", width: 3, height: 3, timeLimit: 30,
     arrows: [
-      { id: "A", direction: "right", cells: [[2, 1]] },
-      { id: "B", direction: "left", cells: [[0, 0]] },
-      { id: "C", direction: "right", cells: [[1, 1]] },
-      { id: "D", direction: "down", cells: [[1, 0]] },
-      { id: "E", direction: "right", cells: [[0, 1]] },
+      { arrowId: "A", direction: "right", cells: [[2, 1]] },
+      { arrowId: "B", direction: "left", cells: [[0, 0]] },
+      { arrowId: "C", direction: "right", cells: [[1, 1]] },
+      { arrowId: "D", direction: "down", cells: [[1, 0]] },
+      { arrowId: "E", direction: "right", cells: [[0, 1]] },
     ],
   };
   assert.deepEqual(analyzeLevel(level), {
@@ -83,17 +83,17 @@ test("an empty board has zero move metrics", () => {
 
 test("the final Soulmate pair counts as one remaining group and is excluded", () => {
   const level = {
-    id: "pair", width: 3, height: 1, timeLimit: 30,
+    levelId: "pair", width: 3, height: 1, timeLimit: 30,
     arrows: [
-      { id: "a", partnerId: "b", direction: "up", cells: [[1, 0]] },
-      { id: "b", partnerId: "a", direction: "up", cells: [[2, 0]] },
+      { arrowId: "a", partnerId: "b", direction: "up", cells: [[1, 0]] },
+      { arrowId: "b", partnerId: "a", direction: "up", cells: [[2, 0]] },
     ],
   };
   const pairOnly = analyzeLevel(level);
   assert.equal(pairOnly.minimumAvailableMoves, 0);
   assert.equal(pairOnly.forcedMovesCount, 0);
 
-  level.arrows.unshift({ id: "free", direction: "up", cells: [[0, 0]] });
+  level.arrows.unshift({ arrowId: "free", direction: "up", cells: [[0, 0]] });
   const twoChoices = analyzeLevel(level);
   assert.equal(twoChoices.minimumAvailableMoves, 2);
   assert.equal(twoChoices.forcedMovesCount, 0);
@@ -102,13 +102,13 @@ test("the final Soulmate pair counts as one remaining group and is excluded", ()
 
 test("prioritizes the earliest bomb through both halves of a Soulmate blocker", () => {
   const level = {
-    id: "priority", width: 4, height: 3, timeLimit: 30,
+    levelId: "priority", width: 4, height: 3, timeLimit: 30,
     arrows: [
-      { id: "later", direction: "down", cells: [[3, 2]], bombCountdown: 10 },
-      { id: "urgent", direction: "right", cells: [[0, 0]], bombCountdown: 4 },
-      { id: "z", partnerId: "a", direction: "up", cells: [[1, 0]] },
-      { id: "a", partnerId: "z", direction: "right", cells: [[1, 1]] },
-      { id: "key", direction: "up", cells: [[2, 1]] },
+      { arrowId: "later", direction: "down", cells: [[3, 2]], bombCountdown: 10 },
+      { arrowId: "urgent", direction: "right", cells: [[0, 0]], bombCountdown: 4 },
+      { arrowId: "z", partnerId: "a", direction: "up", cells: [[1, 0]] },
+      { arrowId: "a", partnerId: "z", direction: "right", cells: [[1, 1]] },
+      { arrowId: "key", direction: "up", cells: [[2, 1]] },
     ],
   };
   let state = createGameState(level);
@@ -130,11 +130,11 @@ test("prioritizes the earliest bomb through both halves of a Soulmate blocker", 
 
 test("skips cyclic bomb dependencies and falls back to a legal move", () => {
   const state = createGameState({
-    id: "cycle", width: 3, height: 2, timeLimit: 10,
+    levelId: "cycle", width: 3, height: 2, timeLimit: 10,
     arrows: [
-      { id: "bomb", direction: "right", cells: [[0, 0]], bombCountdown: 1 },
-      { id: "other", direction: "left", cells: [[2, 0]] },
-      { id: "free", direction: "down", cells: [[1, 1]] },
+      { arrowId: "bomb", direction: "right", cells: [[0, 0]], bombCountdown: 1 },
+      { arrowId: "other", direction: "left", cells: [[2, 0]] },
+      { arrowId: "free", direction: "down", cells: [[1, 1]] },
     ],
   });
   assert.equal(chooseBombPriorityMove(state), "free");
@@ -145,12 +145,12 @@ test("every shipped level has a solution that replays using the gameplay rules",
   const levels = JSON.parse(await readFile(new URL("../levels/levels.json", import.meta.url), "utf8"));
   for (const level of levels) {
     const solution = solveLevel(level);
-    assert.ok(solution, level.id);
+    assert.ok(solution, level.levelId);
     let state = createGameState(level);
     for (const id of solution) {
-      assert.ok(canExit(state, id), `${level.id}: ${id}`);
+      assert.ok(canExit(state, id), `${level.levelId}: ${id}`);
       state = moveArrow(state, id);
     }
-    assert.equal(state.arrows.length, 0, level.id);
+    assert.equal(state.arrows.length, 0, level.levelId);
   }
 });

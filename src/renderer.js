@@ -137,7 +137,7 @@ export function createExit(arrow, board, start) {
   const palette = Math.floor(Math.random() * ARROW_PALETTES.length);
   return {
     arrow: {
-      id: arrow.id,
+      arrowId: arrow.arrowId,
       partnerId: arrow.partnerId,
       direction: arrow.direction,
       cells: arrow.cells,
@@ -787,14 +787,14 @@ function drawThread(ctx, [x, y], [otherX, otherY], opacity) {
 
 function drawConnections(ctx, arrows, exits, now, entranceProgress) {
   for (const arrow of arrows) {
-    if (!arrow.partnerId || arrow.id > arrow.partnerId) continue;
-    const partner = arrows.find((item) => item.id === arrow.partnerId);
+    if (!arrow.partnerId || arrow.arrowId > arrow.partnerId) continue;
+    const partner = arrows.find((item) => item.arrowId === arrow.partnerId);
     drawThread(ctx, arrow.cells.at(-1), partner.cells.at(-1), entranceProgress);
   }
   for (const exit of exits) {
     const arrow = exit.arrow;
-    if (!arrow.partnerId || arrow.id > arrow.partnerId) continue;
-    const partner = exits.find((item) => item.arrow.id === arrow.partnerId);
+    if (!arrow.partnerId || arrow.arrowId > arrow.partnerId) continue;
+    const partner = exits.find((item) => item.arrow.arrowId === arrow.partnerId);
     if (!partner) continue;
     const progress = clamp01((now - exit.start) / exit.duration);
     const otherProgress = clamp01((now - partner.start) / partner.duration);
@@ -860,21 +860,21 @@ export function renderBoard(
   const blinking = new Map();
   const blockedPaths = new Set();
   for (const arrow of state.arrows) {
-    const end = blockedUntil?.get(arrow.id);
+    const end = blockedUntil?.get(arrow.arrowId);
     if (end === undefined || now >= end) continue;
     const id = findBlocker(state, arrow);
-    if (id !== null) blockedPaths.add(arrow.id);
-    if (id !== null && id !== arrow.id)
+    if (id !== null) blockedPaths.add(arrow.arrowId);
+    if (id !== null && id !== arrow.arrowId)
       blinking.set(id, Math.max(end, blinking.get(id) ?? 0));
   }
   const blasts = new Map();
   for (const arrow of state.arrows) {
-    const start = explodedAt?.get(arrow.id);
+    const start = explodedAt?.get(arrow.arrowId);
     if (!reduceMotion && start !== undefined && now - start < BLAST_DURATION)
-      blasts.set(arrow.id, (now - start) / BLAST_DURATION);
+      blasts.set(arrow.arrowId, (now - start) / BLAST_DURATION);
   }
   for (const arrow of state.arrows) {
-    const blast = blasts.get(arrow.id) ?? null;
+    const blast = blasts.get(arrow.arrowId) ?? null;
     const look = reduceMotion ? undefined : bombLookAt(arrow, blast);
     ctx.save();
     if (blast !== null) {
@@ -886,12 +886,12 @@ export function renderBoard(
         0.4 * power * Math.sin(shake * 5 * Math.PI),
       );
     }
-    const end = blockedUntil?.get(arrow.id);
+    const end = blockedUntil?.get(arrow.arrowId);
     if (end === undefined || now >= end) {
-      const highlighted = arrow.id === highlightedArrowId || arrow.partnerId === highlightedArrowId;
+      const highlighted = arrow.arrowId === highlightedArrowId || arrow.partnerId === highlightedArrowId;
       const color = highlighted ? HOVER_COLOR : IDLE_COLOR;
       drawArrow(ctx, arrow, badgeRadius, 0, color, 1, look);
-      const blinkEnd = blinking.get(arrow.id);
+      const blinkEnd = blinking.get(arrow.arrowId);
       if (blinkEnd !== undefined) {
         const t = clamp01(1 - (blinkEnd - now) / BLOCKED_DURATION);
         ctx.save();
@@ -908,7 +908,7 @@ export function renderBoard(
         const shake = clamp01((progress * BLOCKED_DURATION) / SHAKE_DURATION);
         ctx.translate(0.12 * (1 - shake) * Math.sin(shake * 4 * Math.PI), 0);
       }
-      const color = arrow.partnerId && !blockedPaths.has(arrow.id) ? HOVER_COLOR : BLOCKED_COLOR;
+      const color = arrow.partnerId && !blockedPaths.has(arrow.arrowId) ? HOVER_COLOR : BLOCKED_COLOR;
       drawArrow(ctx, arrow, badgeRadius, 0, color, 1, look);
       ctx.restore();
     }
@@ -920,7 +920,7 @@ export function renderBoard(
     ctx.restore();
   }
   for (const arrow of state.arrows) {
-    const blast = blasts.get(arrow.id);
+    const blast = blasts.get(arrow.arrowId);
     if (blast !== undefined) drawBoom(ctx, arrow, badgeRadius, blast);
   }
   for (const exit of exits) {

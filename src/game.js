@@ -9,22 +9,26 @@ function createGrid(width, height, arrows) {
   const grid = Array.from({ length: height }, () => Array(width).fill(null));
   for (const arrow of arrows) {
     for (const [x, y] of arrow.cells) {
-      grid[y][x] = arrow.id;
+      grid[y][x] = arrow.arrowId;
     }
   }
   return grid;
 }
 
 export function createGameState(level) {
-  const { id, width, height, timeLimit } = level;
+  const { levelId, width, height, timeLimit } = level;
   const arrows = structuredClone(level.arrows);
   return {
-    levelId: id,
+    levelId,
     width,
     height,
     status: "Playing",
     hearts: 3,
     timeRemaining: timeLimit,
+    freezes: 2,
+    hints: 3,
+    frozenFor: 0,
+    hintId: null,
     arrows,
     grid: createGrid(width, height, arrows),
   };
@@ -33,6 +37,13 @@ export function createGameState(level) {
 export function advanceTime(state, seconds) {
   if (state.status !== "Playing" || !Number.isFinite(seconds) || seconds <= 0)
     return state;
+
+  if (state.frozenFor > 0) {
+    const frozen = Math.min(seconds, state.frozenFor);
+    state = { ...state, frozenFor: state.frozenFor - frozen };
+    seconds -= frozen;
+    if (seconds <= 0) return state;
+  }
 
   let { hearts, arrows, timeRemaining } = state;
   let left = Math.min(seconds, timeRemaining);
@@ -103,7 +114,7 @@ export function findBlocker(state, arrow) {
 
     const occupant = state.grid[y][x];
     if (occupant === null) continue;
-    if (occupant !== arrow.id) return occupant;
+    if (occupant !== arrow.arrowId) return occupant;
 
     // The tail vacates its cell on step 1, then one more body cell per step.
     const index = arrow.cells.findIndex(([cx, cy]) => cx === x && cy === y);
@@ -113,7 +124,7 @@ export function findBlocker(state, arrow) {
 
 export function moveGroup(state, arrowId) {
   if (arrowId == null) return [];
-  return state.arrows.filter((arrow) => arrow.id === arrowId || arrow.partnerId === arrowId);
+  return state.arrows.filter((arrow) => arrow.arrowId === arrowId || arrow.partnerId === arrowId);
 }
 
 function pathsAreClear(state, group) {
@@ -143,6 +154,23 @@ export function moveArrow(state, arrowId) {
   return {
     ...state,
     arrows,
+    hintId: null,
     grid: createGrid(state.width, state.height, arrows),
   };
+}
+
+export const FREEZE_SECONDS = 10;
+
+export function useFreeze(state) {
+  if (state.status !== "Playing" || state.freezes <= 0 || state.frozenFor > 0)
+    return state;
+  return { ...state, freezes: state.freezes - 1, frozenFor: FREEZE_SECONDS };
+}
+
+export function useHint(state) {
+  if (state.status !== "Playing" || state.hints <= 0 || state.hintId !== null)
+    return state;
+  const arrow = state.arrows.find(({ arrowId }) => canExit(state, arrowId));
+  if (!arrow) return state;
+  return { ...state, hints: state.hints - 1, hintId: arrow.arrowId };
 }

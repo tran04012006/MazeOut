@@ -20,19 +20,19 @@
     "greeting": "Chúc mừng năm mới!",
     "levels": [
       {
-        "levelId": "tai-loc", "name": "Tài Lộc",
+        "levelId": 6, "name": "Tài Lộc",
         "blessing": "Lộc xuân đầy túi, cả năm sung túc nhé!"
       },
       {
-        "levelId": "may-man", "name": "May Mắn",
+        "levelId": 7, "name": "May Mắn",
         "blessing": "Chúc con bước ra ngõ là gặp may, về nhà là gặp niềm vui!"
       },
       {
-        "levelId": "nhan-duyen", "name": "Nhân Duyên",
+        "levelId": 8, "name": "Nhân Duyên",
         "blessing": "Năm mới thêm bạn hiền, tình thân càng thêm gắn bó!"
       },
       {
-        "levelId": "thanh-cong", "name": "Thành Công",
+        "levelId": 9, "name": "Thành Công",
         "blessing": "Chúc con học đâu hiểu đó, làm gì cũng thành công!"
       }
     ]

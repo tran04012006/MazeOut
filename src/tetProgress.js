@@ -10,10 +10,13 @@ export function createTetProgress(levels, storage) {
   }
 
   const savedIds = Array.isArray(saved?.completed) ? saved.completed : [];
-  const completed = new Set(levels.map(({ levelId }) => levelId).filter((id) => savedIds.includes(id)));
+  const matches = (entry, id) => id != null && (entry.levelId === id || entry.level?.legacyId === id);
+  const completed = new Set(levels
+    .filter((entry) => savedIds.some((id) => matches(entry, id)))
+    .map((entry) => entry.levelId));
   const unfinished = (entry) => !completed.has(entry.levelId);
   // Older saves may have played the Tết levels in any order.
-  let current = levels.find((entry) => entry.levelId === saved?.selected && unfinished(entry)) ?? null;
+  let current = levels.find((entry) => matches(entry, saved?.selected) && unfinished(entry)) ?? null;
 
   function save() {
     try {

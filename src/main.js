@@ -7,6 +7,8 @@ import {
   moveArrow,
   moveGroup,
   pauseGame,
+  useFreeze,
+  useHint,
 } from "./game.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
@@ -58,7 +60,34 @@ function shakeBoard() {
   canvas.animate(frames, { duration: SHAKE_DURATION, easing: "ease-out" });
 }
 
+const freezeButton = document.querySelector("#freeze");
+const hintButton = document.querySelector("#hint");
+const freezeCount = freezeButton.querySelector("b");
+const hintCount = hintButton.querySelector("b");
+
+function updateBoosters(state) {
+  const playing = state.status === "Playing";
+  const frozen = state.frozenFor > 0;
+  freezeButton.toggleAttribute(
+    "disabled",
+    !playing || frozen || state.freezes === 0,
+  );
+  hintButton.toggleAttribute(
+    "disabled",
+    !playing || state.hintId !== null || state.hints === 0,
+  );
+  const freezeLabel = frozen
+    ? `${Math.ceil(state.frozenFor)}s`
+    : String(state.freezes);
+  if (freezeCount.textContent !== freezeLabel)
+    freezeCount.textContent = freezeLabel;
+  if (hintCount.textContent !== String(state.hints))
+    hintCount.textContent = state.hints;
+  timer.parentElement.classList.toggle("frozen", frozen);
+}
+
 function updateHud(state) {
+  updateBoosters(state);
   const seconds = Math.ceil(state.timeRemaining);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   if (timer.textContent !== time) timer.textContent = time;
@@ -178,7 +207,7 @@ async function start() {
       playTime,
       blockedUntil,
       entranceProgress,
-      highlightedArrowId,
+      highlightedArrowId ?? state.hintId,
       explodedAt,
     );
     if (ripples.length)
@@ -264,6 +293,7 @@ async function start() {
     resetInput();
     moveStatus.textContent = "";
     if (state.status === "Paused") {
+      updateBoosters(state);
       pauseMenu.showModal();
       return;
     }
@@ -301,16 +331,19 @@ async function start() {
       : 0;
     const gameplayElapsed = Math.max(0, elapsed - entranceLeft);
     state = advanceTime(state, gameplayElapsed / 1000);
-    playTime +=
-      state.status === "Playing"
-        ? elapsed
-        : entranceLeft + (previous.timeRemaining - state.timeRemaining) * 1000;
+    if (state.status === "Playing") {
+      playTime += elapsed;
+    } else {
+      const frozen = previous.frozenFor - state.frozenFor;
+      const running = previous.timeRemaining - state.timeRemaining;
+      playTime += entranceLeft + (frozen + running) * 1000;
+    }
 
     if (previous.arrows !== state.arrows) {
       // An explosion restarts the countdown, so it is the only time it goes up.
       state.arrows.forEach((arrow, i) => {
         if (arrow.bombCountdown > previous.arrows[i].bombCountdown)
-          explodedAt.set(arrow.id, playTime);
+          explodedAt.set(arrow.arrowId, playTime);
       });
     }
 
@@ -433,7 +466,7 @@ async function start() {
       if (effect) showFeedback(effect);
       if (blocked) {
         for (const arrow of group)
-          blockedUntil.set(arrow.id, playTime + BLOCKED_DURATION);
+          blockedUntil.set(arrow.arrowId, playTime + BLOCKED_DURATION);
         draw();
         updateHud(state);
         moveStatus.textContent = "Blocked · −1 heart";
@@ -475,6 +508,18 @@ async function start() {
     state = pauseGame(state);
     pause();
   });
+
+  function useBooster(action) {
+    if (!interactiveBoard()) return;
+    tick();
+    if (state.status !== "Playing") return;
+    state = action(state);
+    updateHud(state);
+    draw();
+  }
+
+  freezeButton.addEventListener("click", () => useBooster(useFreeze));
+  hintButton.addEventListener("click", () => useBooster(useHint));
   document.querySelector("#resume").addEventListener("click", resumePausedGame);
   pauseMenu.addEventListener("cancel", (event) => {
     event.preventDefault();

@@ -16,6 +16,8 @@
 
 ## Phase 2 — Level Data
 - [x] Define JSON schema for arrow shapes, directions, and level time limits
+- [x] Number levels from 1 in play order and recognize previous IDs in Classic and Tết saves.
+- [x] Distinguish `levelId` from `arrowId` in level data, validation and gameplay.
 - [x] Implement level loading
 - [x] Validate level configuration
 - [x] Support dynamic level count
@@ -26,6 +28,9 @@
 - [x] Implement movement validation for arrows spanning one or more cells
 - [x] Implement state transitions
 - [x] Write unit tests
+- [x] Add two 10-second freezes per round for the level timer and bomb countdowns.
+- [x] Add three hints per round using legal exits, including Soulmate pairs.
+- [x] Show booster controls and remaining uses, and test timing, availability and hint clearing.
 
 ## Phase 4 — Canvas Rendering
 - [x] Render the board
@@ -88,41 +93,37 @@
 - [x] `classic.mp3`
 
 **Gameplay Sound Effects — assets/audio/sfx/**
-- [ ] `button-click.wav`
-- [ ] `arrow-exit.wav`
-- [ ] `arrow-blocked.wav`
-- [ ] `soulmate-exit.wav`
-- [ ] `bomb-tick.wav`
-- [ ] `bomb-explosion.wav`
-- [ ] `heart-lost.wav`
-- [ ] `time-warning.wav`
+- [x] `button-click.wav` 
+- [x] `arrow-exit.wav`
+- [x] `arrow-blocked.wav`
+- [x] `bomb-explosion.wav`
 - [x] `level-win.wav`
 - [x] `level-lose.wav`
-- [ ] `level-start.wav`
+- [x] `level-start.wav`
 
 #### 2. Sound Manager Implementation
 
 - [ ] Create `src/sound-manager.js`.
-- [ ] Preload audio assets.
+- [ ] Preload available audio assets.
 - [ ] Unlock audio after first user interaction.
 - [ ] Implement BGM playback and looping.
-- [ ] Implement SFX playback.
-- [ ] Implement music transitions.
+- [ ] Implement concurrent SFX playback.
 - [ ] Prevent excessive overlapping sound effects.
+- [ ] Handle missing audio assets gracefully.
 
 #### 3. Audio Integration
 
-- [ ] Integrate UI sound effects.
-- [ ] Integrate normal arrow sound effects.
-- [ ] Integrate Soulmate arrow sound effects.
-- [ ] Integrate bomb countdown and explosion sounds.
-- [ ] Integrate heart loss and time warning sounds.
-- [ ] Integrate level start, win and lose sounds.
-- [ ] Integrate Classic background music.
-- [ ] Integrate Tết background music.
-- [ ] Integrate card flip and flight sounds.
-- [ ] Integrate fortune teller sounds.
-- [ ] Integrate Tài Lộc coin sound effects.
+- [ ] Play `arrow-exit.wav` on successful arrow exits.
+- [ ] Reuse `arrow-exit.wav` for Soulmate exits.
+- [ ] Play `arrow-blocked.wav` on invalid moves.
+- [ ] Play `bomb-explosion.wav` when bombs explode.
+- [ ] Play `level-start.wav` when starting or restarting a level.
+- [ ] Play `level-win.wav` on level completion.
+- [ ] Play `level-lose.wav` when reaching a lose condition.
+- [ ] Play `classic.mp3` as looping background music.
+- [ ] Reuse background music across chapters.
+- [ ] Integrate button click sound if available.
+- [ ] Prevent duplicated outcome sounds.
 
 #### 4. Audio Settings
 
@@ -135,9 +136,11 @@
 #### 5. Testing
 
 - [ ] Verify all audio asset paths.
-- [ ] Verify music transitions between chapters.
-- [ ] Verify restart and pause audio behavior.
+- [ ] Verify BGM looping.
 - [ ] Verify concurrent arrow sound effects.
+- [ ] Verify bomb explosion sounds.
+- [ ] Verify win and lose sounds.
+- [ ] Verify restart and pause behavior.
 - [ ] Verify audio settings persistence.
 - [ ] Verify desktop and mobile audio behavior.
 
@@ -190,7 +193,8 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 
 ## Phase 9 — Level Design
 - [x] Create five original Classic levels in the Open Lanes style
-- [x] Increase Classic difficulty progressively (5, 8, 16, 18 and 21 arrows with dependency depths of 1, 2, 5, 6 and 9)
+- [x] Increase Classic difficulty progressively (5, 8, 16, 18 and 49 arrows with dependency depths of 1, 2, 5, 6 and 29)
+- [x] Replace Center Release with the supplied 22 × 17 board and verify its 46-move solution.
 - [x] Introduce bombs in Crossing Lanes, teach paired exits in Soulmate Connection and combine both mechanics in Center Release
 - [x] Verify that adding levels beyond the first five requires only JSON changes for loading and solving
 - [x] Add four Tết boards to `levels/levels.json` and validate their cells, head directions, bomb timers and Soulmate pairs

@@ -15,8 +15,8 @@ test("the current Tết level survives timeout, continue, reload and restart", (
   const progress = createTetProgress(levels, storage);
   assert.equal(progress.startNext(), levels[0]);
   const level = {
-    id: "first", width: 1, height: 1, timeLimit: 10,
-    arrows: [{ id: "a", direction: "up", cells: [[0, 0]] }],
+    levelId: "first", width: 1, height: 1, timeLimit: 10,
+    arrows: [{ arrowId: "a", direction: "up", cells: [[0, 0]] }],
   };
   const loss = advanceTime(createGameState(level), 10);
   progress.finish(loss);

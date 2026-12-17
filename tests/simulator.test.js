@@ -10,10 +10,10 @@ import {
 } from "../src/player-simulator.js";
 
 const level = {
-  id: "two-moves", width: 2, height: 1, timeLimit: 10,
+  levelId: "two-moves", width: 2, height: 1, timeLimit: 10,
   arrows: [
-    { id: "a", direction: "right", cells: [[0, 0]] },
-    { id: "b", direction: "right", cells: [[1, 0]] },
+    { arrowId: "a", direction: "right", cells: [[0, 0]] },
+    { arrowId: "b", direction: "right", cells: [[1, 0]] },
   ],
 };
 const steady = { secondsPerMove: 2, mistakeRate: 0 };
@@ -30,7 +30,7 @@ test("bomb timing includes blockers and counts an exact deadline as missed", () 
   const timed = structuredClone(level);
   timed.height = 2;
   timed.arrows[0].bombCountdown = 4;
-  timed.arrows.unshift({ id: "later", direction: "down", cells: [[0, 1]], bombCountdown: 5 });
+  timed.arrows.unshift({ arrowId: "later", direction: "down", cells: [[0, 1]], bombCountdown: 5 });
   const original = structuredClone(timed);
   assert.deepEqual(analyzeBombPressure(timed), {
     bombCount: 2,

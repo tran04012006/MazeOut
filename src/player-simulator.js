@@ -64,13 +64,13 @@ export function analyzeBombPressure(level, secondsPerMove = 2, targetPressure = 
     const selected = chooseBombPriorityMove(state);
     if (selected === null) break;
 
-    const arrow = state.arrows.find((item) => item.id === selected);
+    const arrow = state.arrows.find((item) => item.arrowId === selected);
     moves++;
     if (arrow.bombCountdown !== undefined) {
       const deadline = arrow.bombCountdown;
       const disarmTime = moves * secondsPerMove;
       bombs.push({
-        id: arrow.id,
+        id: arrow.arrowId,
         deadline,
         disarmTime,
         recommendedCountdown: Math.ceil(disarmTime / targetPressure),

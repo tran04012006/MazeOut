@@ -24,7 +24,7 @@ const report = levels.map((level) => {
   const bombAnalysis = analyzeBombPressure(level);
   for (const bomb of bombAnalysis.bombs) {
     bombReport.push({
-      level: level.id,
+      level: level.levelId,
       bombId: bomb.id,
       countdown: bomb.deadline,
       disarmTime: bomb.disarmTime,
@@ -34,10 +34,10 @@ const report = levels.map((level) => {
   if (bombAnalysis.unresolvedBombs) {
     const scheduled = new Set(bombAnalysis.bombs.map((bomb) => bomb.id));
     for (const arrow of level.arrows) {
-      if (arrow.bombCountdown === undefined || scheduled.has(arrow.id)) continue;
+      if (arrow.bombCountdown === undefined || scheduled.has(arrow.arrowId)) continue;
       bombReport.push({
-        level: level.id,
-        bombId: arrow.id,
+        level: level.levelId,
+        bombId: arrow.arrowId,
         countdown: arrow.bombCountdown,
         disarmTime: "N/A",
         recommendedCountdown: "N/A",
@@ -47,7 +47,7 @@ const report = levels.map((level) => {
   const timing = estimateTimePressure(level);
   const profiles = analyzeProfileTimePressure(level);
   const row = {
-    level: level.id,
+    level: level.levelId,
     arrows: level.arrows.length,
     solvable: analysis.solvable,
     depth: analysis.dependencyDepth,
