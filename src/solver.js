@@ -1,4 +1,4 @@
-import { canExit, createGameState, moveArrow } from "./game.js";
+import { canExit, createGameState, findBlocker, moveArrow, moveGroup } from "./game.js";
 
 // Returns a complete sequence of arrow IDs, or null if the board cannot be cleared.
 export function solveLevel(level) {
@@ -12,4 +12,84 @@ export function solveLevel(level) {
     solution.push(next.id);
   }
   return solution;
+}
+
+export function getMoveIds(state) {
+  // One representative per Soulmate pair, independent of arrow order.
+  return state.arrows
+    .filter((arrow) => arrow.partnerId === undefined || arrow.id < arrow.partnerId)
+    .map((arrow) => arrow.id);
+}
+
+export function getAvailableMoves(state) {
+  return getMoveIds(state).filter((id) => canExit(state, id));
+}
+
+export function analyzeLevel(level) {
+  let state = createGameState(level);
+
+  const waves = [];
+  let minimumMoves = 0;
+
+  while (state.arrows.length > 0) {
+    const available = getAvailableMoves(state);
+
+    // Không còn nước đi nhưng vẫn còn arrow.
+    if (available.length === 0) {
+      return {
+        solvable: false,
+        initialMoves: waves[0]?.length ?? 0,
+        minimumMoves: null,
+        dependencyDepth: null,
+        waves,
+      };
+    }
+
+    waves.push(available);
+
+    // Loại bỏ toàn bộ arrow thuộc wave hiện tại.
+    for (const id of available) {
+      state = moveArrow(state, id);
+      minimumMoves++;
+    }
+  }
+
+  return {
+    solvable: true,
+    initialMoves: waves[0]?.length ?? 0,
+    minimumMoves,
+    dependencyDepth: Math.max(0, waves.length - 1),
+    waves,
+  };
+}
+
+// Follow blockers of the most urgent bomb first. This is a scheduling heuristic.
+export function chooseBombPriorityMove(state, available = getAvailableMoves(state)) {
+  if (!available.length) return null;
+  const bombs = state.arrows
+    .filter((arrow) => arrow.bombCountdown !== undefined)
+    .sort((a, b) => a.bombCountdown - b.bombCountdown);
+  const visited = new Set();
+
+  function findUnlockMove(id) {
+    if (visited.has(id)) return null;
+    const group = moveGroup(state, id);
+    for (const arrow of group) {
+      visited.add(arrow.id);
+      if (available.includes(arrow.id)) return arrow.id;
+    }
+    for (const arrow of group) {
+      const blocker = findBlocker(state, arrow);
+      if (blocker === null) continue;
+      const move = findUnlockMove(blocker);
+      if (move !== null) return move;
+    }
+    return null;
+  }
+
+  for (const bomb of bombs) {
+    const move = findUnlockMove(bomb.id);
+    if (move !== null) return move;
+  }
+  return available[0];
 }

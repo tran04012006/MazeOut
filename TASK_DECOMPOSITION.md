@@ -89,6 +89,27 @@
 - [x] Return a solution sequence when available
 - [x] Test solvable and unsolvable configurations
 
+### Automated Level Analysis (5/6)
+- [x] Task 1 — Dependency Depth Analyzer
+- [x] Task 2 — Time Pressure Analyzer
+- [x] Task 3 — Bomb Priority Solver
+- [x] Task 4 — Automated Player Simulator
+- [x] Task 5 — Level Difficulty Report (`npm run analyze`)
+- [ ] Task 6 — Manual Playtest & Calibration
+  - Compare observed move times, mistakes and win rates with the three assumed player profiles.
+  - Check the pressure estimate (2 seconds per move plus 1 second for the last exit) separately from bomb deadlines.
+
+Run `npm run analyze` to validate every level in `levels/levels.json` and simulate 100 rounds per profile per level. Win rates vary between runs. Bomb priority follows blockers of the most urgent bomb and does not guarantee an optimal schedule.
+
+#### Level Difficulty Analyzer
+- [x] Implement wave-based level analysis.
+- [x] Calculate initial available moves.
+- [x] Calculate minimum moves.
+- [x] Calculate dependency depth.
+- [x] Support Soulmate arrow pairs.
+- [x] Detect unsolvable levels.
+- [x] Write unit tests for difficulty analysis.
+
 ## Phase 9 — Level Design
 - [x] Create five original Classic levels in the Open Lanes style
 - [x] Increase Classic difficulty progressively (5, 8, 16, 18 and 21 arrows with dependency depths of 1, 2, 5, 6 and 9)

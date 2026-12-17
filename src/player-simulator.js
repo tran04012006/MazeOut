@@ -1,0 +1,94 @@
+import { advanceTime, createGameState, finishLevel, moveArrow } from "./game.js";
+import {
+  analyzeLevel,
+  chooseBombPriorityMove,
+  getAvailableMoves,
+  getMoveIds,
+} from "./solver.js";
+
+// Initial assumptions in seconds, pending calibration with real players.
+const FINAL_ANIMATION_SECONDS = 1;
+export const PLAYER_PROFILES = {
+  beginner: { secondsPerMove: 3, mistakeRate: 0.15 },
+  intermediate: { secondsPerMove: 1.8, mistakeRate: 0.08 },
+  expert: { secondsPerMove: 0.8, mistakeRate: 0.02 },
+};
+
+export function estimateTimePressure(
+  level,
+  secondsPerMove = 2,
+  finalAnimationSeconds = FINAL_ANIMATION_SECONDS,
+) {
+  const { minimumMoves } = analyzeLevel(level);
+  if (minimumMoves === null) return null;
+  const estimatedTime = minimumMoves * secondsPerMove + finalAnimationSeconds;
+  return {
+    estimatedTime,
+    timeLimit: level.timeLimit,
+    remainingTime: level.timeLimit - estimatedTime,
+    pressure: estimatedTime / level.timeLimit,
+  };
+}
+
+export function simulatePlayer(level, profile, random = Math.random) {
+  let state = createGameState(level);
+  let moves = 0;
+  let mistakes = 0;
+
+  while (state.status === "Playing" && state.arrows.length) {
+    const available = getAvailableMoves(state);
+    if (!available.length) break;
+
+    // Time changes bomb priorities and hearts, but not the occupied cells.
+    const delay = profile.secondsPerMove * (0.75 + random() * 0.5);
+    state = advanceTime(state, delay);
+    if (state.status !== "Playing") break;
+
+    const blocked = getMoveIds(state).filter((id) => !available.includes(id));
+    let selected;
+    if (blocked.length && random() < profile.mistakeRate) {
+      selected = blocked[Math.floor(random() * blocked.length)];
+      mistakes++;
+    } else {
+      selected = chooseBombPriorityMove(state, available);
+    }
+    state = moveArrow(state, selected);
+    moves++;
+  }
+
+  if (state.status === "Playing" && !state.arrows.length) {
+    state = advanceTime(state, FINAL_ANIMATION_SECONDS);
+    state = finishLevel(state, false);
+  }
+
+  return {
+    won: state.status === "GameCompleted",
+    reason: state.status === "Playing" ? "Deadlock" : state.status,
+    moves,
+    mistakes,
+    hearts: state.hearts,
+    elapsedTime: level.timeLimit - state.timeRemaining,
+  };
+}
+
+export function runSimulations(level, profile, rounds = 100, random = Math.random) {
+  if (!Number.isInteger(rounds) || rounds < 1) {
+    throw new RangeError("Rounds must be a positive integer");
+  }
+  let wins = 0;
+  let totalTime = 0;
+  let totalMistakes = 0;
+  for (let i = 0; i < rounds; i++) {
+    const result = simulatePlayer(level, profile, random);
+    if (result.won) wins++;
+    totalTime += result.elapsedTime;
+    totalMistakes += result.mistakes;
+  }
+  return {
+    rounds,
+    wins,
+    winRate: wins / rounds,
+    averageTime: totalTime / rounds,
+    averageMistakes: totalMistakes / rounds,
+  };
+}

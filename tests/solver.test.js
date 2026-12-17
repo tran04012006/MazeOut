@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { canExit, createGameState, moveArrow } from "../src/game.js";
-import { solveLevel } from "../src/solver.js";
+import {
+  analyzeLevel,
+  chooseBombPriorityMove,
+  getAvailableMoves,
+  getMoveIds,
+  solveLevel,
+} from "../src/solver.js";
 
 test("removes a blocker before the arrow it unlocks", () => {
   const level = {
@@ -27,6 +33,68 @@ test("returns null for a deadlock even after an independent arrow exits", () => 
     ],
   };
   assert.equal(solveLevel(level), null);
+  assert.deepEqual(analyzeLevel(level), {
+    solvable: false,
+    initialMoves: 1,
+    minimumMoves: null,
+    dependencyDepth: null,
+    waves: [["free"]],
+  });
+});
+
+test("waves only include moves available at the beginning of each wave", () => {
+  const level = {
+    id: "waves", width: 3, height: 3, timeLimit: 30,
+    arrows: [
+      { id: "A", direction: "right", cells: [[2, 1]] },
+      { id: "B", direction: "left", cells: [[0, 0]] },
+      { id: "C", direction: "right", cells: [[1, 1]] },
+      { id: "D", direction: "down", cells: [[1, 0]] },
+      { id: "E", direction: "right", cells: [[0, 1]] },
+    ],
+  };
+  assert.deepEqual(analyzeLevel(level), {
+    solvable: true,
+    initialMoves: 2,
+    minimumMoves: 5,
+    dependencyDepth: 2,
+    waves: [["A", "B"], ["C"], ["D", "E"]],
+  });
+});
+
+test("prioritizes the earliest bomb through both halves of a Soulmate blocker", () => {
+  const level = {
+    id: "priority", width: 4, height: 3, timeLimit: 30,
+    arrows: [
+      { id: "later", direction: "down", cells: [[3, 2]], bombCountdown: 10 },
+      { id: "urgent", direction: "right", cells: [[0, 0]], bombCountdown: 4 },
+      { id: "z", partnerId: "a", direction: "up", cells: [[1, 0]] },
+      { id: "a", partnerId: "z", direction: "right", cells: [[1, 1]] },
+      { id: "key", direction: "up", cells: [[2, 1]] },
+    ],
+  };
+  let state = createGameState(level);
+  assert.deepEqual(getMoveIds(state), ["later", "urgent", "a", "key"]);
+  assert.deepEqual(getAvailableMoves(state), ["later", "key"]);
+  assert.equal(analyzeLevel(level).minimumMoves, 4);
+  for (const id of ["key", "a", "urgent", "later"]) {
+    assert.equal(chooseBombPriorityMove(state), id);
+    state = moveArrow(state, id);
+  }
+  assert.equal(chooseBombPriorityMove(state), null);
+});
+
+test("skips cyclic bomb dependencies and falls back to a legal move", () => {
+  const state = createGameState({
+    id: "cycle", width: 3, height: 2, timeLimit: 10,
+    arrows: [
+      { id: "bomb", direction: "right", cells: [[0, 0]], bombCountdown: 1 },
+      { id: "other", direction: "left", cells: [[2, 0]] },
+      { id: "free", direction: "down", cells: [[1, 1]] },
+    ],
+  });
+  assert.equal(chooseBombPriorityMove(state), "free");
+  assert.equal(chooseBombPriorityMove(moveArrow(state, "free")), null);
 });
 
 test("every shipped level has a solution that replays using the gameplay rules", async () => {
