@@ -171,7 +171,20 @@
   filter: drop-shadow(0 4px 4px #350d0d66);
 }
 
-#fortune-room[data-state="THINKING"] #teller { background-position: right top; }
+/* Load the reading pose with the room, before the first card arrives. */
+#teller::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/tet/teller-thinking.png") center / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+#fortune-room[data-state="THINKING"] #teller { background-image: none; }
+#fortune-room[data-state="THINKING"] #teller::before { opacity: 1; }
+#fortune-room[data-state="THINKING"] .fortune-card.revealed:not(.completed) {
+  visibility: hidden;
+}
 #fortune-room[data-state="BLESSING"] #teller { background-position: left bottom; }
 #fortune-room[data-state="ENCOURAGING"] #teller { background-position: right bottom; }
 
@@ -380,4 +393,64 @@
 @keyframes teller-nod {
   35% { rotate: 1.5deg; scale: 1.015 0.985; }
   70% { rotate: -0.8deg; }
+}
+
+/* Lá bài bay vào tay và thầy bói xem quẻ */
+#teller { position: relative; }
+
+.held-card {
+  position: fixed;
+  z-index: 4;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  aspect-ratio: 2 / 3;
+  container-type: inline-size;
+  border: 2px solid var(--accent);
+  border-radius: 8%;
+  background: #a6190a url("./assets/tet/card.png") center / 100% 100%;
+  box-shadow: 0 6px 12px #3e0e0977;
+  text-align: center;
+  pointer-events: none;
+}
+
+.held-card span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  background: #ffedc2 url("./assets/tet/mat.png") center / 100% 100%;
+  padding: 0 6cqw;
+  color: #8c1a12;
+  font: bold 17cqw/1.15 Georgia, serif;
+}
+
+.teller-thought {
+  position: absolute;
+  z-index: 3;
+  top: 6%;
+  right: 0;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 1rem;
+  background: #ffebc6;
+  box-shadow: 0 0 0 2px #bc6c2e;
+}
+
+.teller-thought i {
+  width: 0.45rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #581f14;
+  animation: thought-dot 900ms ease-in-out infinite;
+}
+
+.teller-thought i:nth-child(2) { animation-delay: 150ms; }
+.teller-thought i:nth-child(3) { animation-delay: 300ms; }
+
+@keyframes thought-dot {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; translate: 0 -0.2rem; }
 }

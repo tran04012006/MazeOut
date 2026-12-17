@@ -9,14 +9,19 @@ import {
   pauseGame,
 } from "./game.js";
 import { showTetIntro } from "../tet-intro.js";
-
+import { readCard } from "./cardReading.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { createFortuneDeck } from "./fortunes.js";
 import { celebrate, createTeller } from "./teller.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
-import { loadChapters, loadLevels, nextArrowIntroduction, splitChapterLevels } from "./levels.js";
+import {
+  loadChapters,
+  loadLevels,
+  nextArrowIntroduction,
+  splitChapterLevels,
+} from "./levels.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -49,9 +54,18 @@ const newGame = document.querySelector("#new-game");
 const introduction = document.querySelector("#arrow-introduction");
 
 const arrowLessons = {
-  normal: ["Normal Arrow", "Tap an arrow to send it out in the direction it points. Clear its path first to keep your hearts."],
-  bomb: ["Bomb Arrow", "Clear this arrow before its countdown reaches zero. Each explosion costs one heart and restarts the countdown."],
-  soulmate: ["Soulmate Arrows", "The red thread links two arrows. Tap either one when both paths are clear to release them together. A blocked pair costs one heart."],
+  normal: [
+    "Normal Arrow",
+    "Tap an arrow to send it out in the direction it points. Clear its path first to keep your hearts.",
+  ],
+  bomb: [
+    "Bomb Arrow",
+    "Clear this arrow before its countdown reaches zero. Each explosion costs one heart and restarts the countdown.",
+  ],
+  soulmate: [
+    "Soulmate Arrows",
+    "The red thread links two arrows. Tap either one when both paths are clear to release them together. A blocked pair costs one heart.",
+  ],
 };
 
 const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
@@ -140,7 +154,10 @@ function applyTheme(element, theme) {
 async function start() {
   const chapters = await loadChapters();
   const [chapter, tet] = chapters;
-  const { classic: levels, fortunes } = splitChapterLevels(await loadLevels(chapter.levelFile), tet.cards);
+  const { classic: levels, fortunes } = splitChapterLevels(
+    await loadLevels(chapter.levelFile),
+    tet.cards,
+  );
   const chapterProgress = createChapterProgress(chapters);
   const cards = createFortuneDeck(fortunes);
   const teller = createTeller(fortuneRoom, tet.dialogue);
@@ -162,11 +179,19 @@ async function start() {
 
   // Keep each paused board's clock and concurrent exits together.
   function saveRound() {
-    return { state, exits, blockedUntil, explodedAt, playTime, recordSelection };
+    return {
+      state,
+      exits,
+      blockedUntil,
+      explodedAt,
+      playTime,
+      recordSelection,
+    };
   }
 
   function restoreRound(round) {
-    ({ state, exits, blockedUntil, explodedAt, playTime, recordSelection } = round);
+    ({ state, exits, blockedUntil, explodedAt, playTime, recordSelection } =
+      round);
     delete hearts.dataset.count;
   }
 
@@ -199,9 +224,12 @@ async function start() {
       button.disabled = completed || !!cards.selected;
       button.classList.toggle("revealed", revealed);
       button.classList.toggle("completed", completed);
-      button.setAttribute("aria-label", revealed
-        ? card.name + (completed ? " · Đã hoàn thành" : "")
-        : `Lá bài ${index + 1}`);
+      button.setAttribute(
+        "aria-label",
+        revealed
+          ? card.name + (completed ? " · Đã hoàn thành" : "")
+          : `Lá bài ${index + 1}`,
+      );
     }
     document.querySelector("#tet-title").textContent =
       `${tet.name} · ${cards.count}/${fortunes.length}`;
@@ -279,20 +307,26 @@ async function start() {
         finishFlip();
         return;
       }
-      const flip = button.animate([
-        { transform: "rotateY(0)" },
-        { transform: "translateY(-10%) rotateY(90deg)" },
-        { transform: "rotateY(180deg)" },
-      ], { duration: 680, easing: "ease-in-out" });
-      flip.onfinish = finishFlip;
-      flip.oncancel = finishFlip;
+      const flip = button.animate(
+        [
+          { transform: "rotateY(0)" },
+          { transform: "translateY(-10%) rotateY(90deg)" },
+          { transform: "rotateY(180deg)" },
+        ],
+        { duration: 680, easing: "ease-in-out" },
+      );
+      flip.finished
+        .then(() => readCard(button, fortuneRoom, teller))
+        .catch(console.error) // A failed animation must not block the level.
+        .finally(finishFlip);
     });
     deck.append(button);
   }
 
   function playVictoryAnimation() {
     const wonCard = classicRound && cards.finish(state);
-    const nextChapter = !classicRound && chapterProgress.complete(chapter, state.status);
+    const nextChapter =
+      !classicRound && chapterProgress.complete(chapter, state.status);
     const startedAt = performance.now();
     async function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
@@ -348,7 +382,9 @@ async function start() {
     }
     const previous = state;
     const wasEntering = playTime < ENTRANCE_DURATION;
-    const entranceLeft = classicRound ? Math.max(0, ENTRANCE_DURATION - playTime) : 0;
+    const entranceLeft = classicRound
+      ? Math.max(0, ENTRANCE_DURATION - playTime)
+      : 0;
     const gameplayElapsed = Math.max(0, elapsed - entranceLeft);
     state = advanceTime(state, gameplayElapsed / 1000);
     playTime +=
@@ -389,7 +425,10 @@ async function start() {
     if (exits.length)
       exits = exits.filter((exit) => playTime < exit.start + exit.duration);
     if (!exits.length)
-      state = finishLevel(state, !classicRound && levelIndex + 1 < levels.length);
+      state = finishLevel(
+        state,
+        !classicRound && levelIndex + 1 < levels.length,
+      );
     if (state.hearts < previous.hearts) {
       moveStatus.textContent = "Bomb exploded";
       shakeBoard();
@@ -436,18 +475,24 @@ async function start() {
     resetInput();
     clearFeedback();
     recordSelection = createFeedbackTracker();
-    state = createGameState(classicRound ? cards.selected.level : levels[levelIndex]);
+    state = createGameState(
+      classicRound ? cards.selected.level : levels[levelIndex],
+    );
     exits = [];
     ripples = [];
     blockedUntil.clear();
     explodedAt.clear();
     playTime = 0;
-    levelLabel.textContent = classicRound ? cards.selected.name : `Level ${levelIndex + 1}`;
+    levelLabel.textContent = classicRound
+      ? cards.selected.name
+      : `Level ${levelIndex + 1}`;
     resume();
   }
 
   function interactiveBoard() {
-    return !introduction.open && playTime >= ENTRANCE_DURATION && state.status === "Playing"
+    return !introduction.open &&
+      playTime >= ENTRANCE_DURATION &&
+      state.status === "Playing"
       ? state
       : null;
   }
@@ -482,14 +527,16 @@ async function start() {
       const effect = recordSelection(!blocked, playTime - ENTRANCE_DURATION);
       if (effect) showFeedback(effect);
       if (blocked) {
-        for (const arrow of group) blockedUntil.set(arrow.id, playTime + BLOCKED_DURATION);
+        for (const arrow of group)
+          blockedUntil.set(arrow.id, playTime + BLOCKED_DURATION);
         draw();
         updateHud(state);
         moveStatus.textContent = "Blocked · −1 heart";
         if (state.status !== "Playing") pause();
       } else {
         moveStatus.textContent = "";
-        for (const arrow of group) exits.push(createExit(arrow, previous, playTime));
+        for (const arrow of group)
+          exits.push(createExit(arrow, previous, playTime));
         draw();
       }
     },
