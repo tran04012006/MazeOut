@@ -8,16 +8,10 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
-import { growClover } from "./luckyClover.js";
 import { showTetIntro } from "../tet-intro.js";
-import { tieHearts } from "./loveHearts.js";
-import { showTrophy } from "./trophy.js";
-import { readCard } from "./cardReading.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
-import { createFortuneDeck } from "./fortunes.js";
-import { fillMoneyBag } from "./moneyBag.js";
-import { celebrate, createTeller } from "./teller.js";
+import { createTetProgress } from "./tetProgress.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadChapters, loadLevels, splitChapterLevels } from "./levels.js";
@@ -45,8 +39,6 @@ const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
 const menuChapter = document.querySelector("#menu-chapter");
-const fortuneRoom = document.querySelector("#fortune-room");
-const deck = document.querySelector("#fortune-cards");
 const roomMenu = document.querySelector("#chapter-menu");
 const chapterBlessing = document.querySelector("#chapter-blessing");
 const newGame = document.querySelector("#new-game");
@@ -94,7 +86,7 @@ function updateHud(state) {
   }
 }
 
-function showOutcome(status) {
+function showOutcome(status, blessing) {
   const outcomes = {
     OutOfHearts: ["Out of hearts", "Continue with one heart.", "Continue"],
     TimeOut: ["Time’s up", "Continue with 30 more seconds.", "Continue"],
@@ -108,7 +100,7 @@ function showOutcome(status) {
   const [title, message, action] = outcomes[status];
   document.querySelector("#outcome-level").textContent = levelLabel.textContent;
   document.querySelector("#outcome-title").textContent = title;
-  document.querySelector("#outcome-message").textContent = message;
+  document.querySelector("#outcome-message").textContent = blessing ?? message;
   proceed.textContent = action;
   proceed.hidden = !action;
   if (!dialog.open) dialog.showModal();
@@ -137,15 +129,15 @@ function applyTheme(element, theme) {
 async function start() {
   const chapters = await loadChapters();
   const [chapter, tet] = chapters;
-  const { classic: levels, fortunes } = splitChapterLevels(
+  const { classic: levels, tet: tetLevels } = splitChapterLevels(
     await loadLevels(chapter.levelFile),
-    tet.cards,
+    tet.levels,
   );
   const chapterProgress = createChapterProgress(chapters);
-  const cards = createFortuneDeck(fortunes);
-  const teller = createTeller(fortuneRoom, tet.dialogue);
+  const tetProgress = createTetProgress(tetLevels);
   applyTheme(document.documentElement, chapter.theme);
-  let levelIndex = 0;
+  const position = chapterProgress.restorePosition(levels);
+  let levelIndex = position.levelIndex;
   let state;
   let exits = [];
   let ripples = [];
@@ -157,7 +149,7 @@ async function start() {
   let highlightedArrowId = null;
   let recordSelection;
   let classicRound = null;
-  let pausedFortune = null;
+  let pausedTet = null;
 
   // Keep each paused board's clock and concurrent exits together.
   function saveRound() {
@@ -178,11 +170,7 @@ async function start() {
   }
 
   function draw() {
-    if (game.hidden) return;
-    if (!fortuneRoom.hidden && !classicRound) {
-      renderBoard(canvas, fortunes[0].level);
-      return;
-    }
+    if (game.hidden || !chapterBlessing.hidden) return;
     const entranceProgress = Math.min(1, playTime / ENTRANCE_DURATION);
     renderBoard(
       canvas,
@@ -198,117 +186,58 @@ async function start() {
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
-  function updateCards() {
-    for (const [index, card] of fortunes.entries()) {
-      const button = deck.children[index];
-      const completed = cards.isCompleted(card.levelId);
-      const revealed = completed || cards.selected === card;
-      button.disabled = completed || !!cards.selected;
-      button.classList.toggle("revealed", revealed);
-      button.classList.toggle("completed", completed);
-      button.setAttribute(
-        "aria-label",
-        revealed
-          ? card.name + (completed ? " · Đã hoàn thành" : "")
-          : `Lá bài ${index + 1}`,
-      );
-    }
+  function showTetCompletion(lastWish) {
+    clearFeedback();
+    document.body.classList.add("tet-complete");
     document.querySelector("#tet-title").textContent =
-      `${tet.name} · ${cards.count}/${fortunes.length}`;
+      `${tet.name} · ${tetProgress.count}/${tetLevels.length}`;
+    chapterBlessing.textContent = tet.greeting;
+    if (lastWish) {
+      const wish = document.createElement("small");
+      wish.textContent = lastWish;
+      chapterBlessing.append(wish);
+    }
+    chapterBlessing.hidden = false;
+    roomMenu.focus();
   }
 
-  function startFortune() {
+  function enterTet() {
+    chapterProgress.savePosition(tet, levels[levelIndex]);
+    mainMenu.hidden = true;
+    game.hidden = false;
+    document.body.classList.add("in-tet");
+    if (tetProgress.finished) {
+      showTetCompletion();
+      return;
+    }
     classicRound = saveRound();
-    document.body.classList.remove("choosing-card");
-    levelLabel.textContent = cards.selected.name;
     document.querySelector("#pause").focus();
-    if (pausedFortune) {
-      restoreRound(pausedFortune);
-      pausedFortune = null;
+    if (pausedTet) {
+      levelLabel.textContent = tetProgress.current.name;
+      restoreRound(pausedTet);
+      pausedTet = null;
       resumePausedGame();
     } else {
       blockedUntil = new Map();
       explodedAt = new Map();
+      tetProgress.startNext();
       restart();
     }
   }
 
-  function leaveFortune() {
+  function leaveTet() {
     restoreRound(classicRound);
     classicRound = null;
     levelLabel.textContent = `Level ${levelIndex + 1}`;
   }
 
-  function openRoom(wonCard = null) {
-    clearFeedback();
-    mainMenu.hidden = true;
-    game.hidden = false;
-    document.body.classList.add("in-tet", "choosing-card");
-    fortuneRoom.hidden = false;
-    applyTheme(fortuneRoom, tet.theme);
-    updateCards();
-    if (cards.selected) {
-      startFortune();
-      return;
-    }
-    chapterBlessing.hidden = !cards.finished;
-    if (cards.finished) {
-      chapterBlessing.textContent = tet.greeting;
-      if (wonCard) {
-        const wish = document.createElement("small");
-        wish.textContent = wonCard.blessing;
-        chapterBlessing.append(wish);
-      }
-      teller.speak("finale");
-      if (wonCard) celebrate(fortuneRoom);
-    } else if (wonCard) {
-      teller.speak("win", wonCard.blessing);
-    } else {
-      teller.speak("wait");
-    }
-    (deck.querySelector("button:enabled") ?? roomMenu).focus();
-    draw();
-  }
-
-  for (const card of fortunes) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "fortune-card";
-    const face = document.createElement("span");
-    face.textContent = card.name;
-    button.append(face);
-    button.addEventListener("click", () => {
-      if (fortuneRoom.hidden || !cards.select(card.levelId)) return;
-      roomMenu.disabled = true;
-      updateCards();
-      function finishFlip() {
-        roomMenu.disabled = false;
-        startFortune();
-      }
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        finishFlip();
-        return;
-      }
-      const flip = button.animate(
-        [
-          { transform: "rotateY(0)" },
-          { transform: "translateY(-10%) rotateY(90deg)" },
-          { transform: "rotateY(180deg)" },
-        ],
-        { duration: 680, easing: "ease-in-out" },
-      );
-      flip.finished
-        .then(() => readCard(button, fortuneRoom, teller))
-        .catch(console.error) // A failed animation must not block the level.
-        .finally(finishFlip);
-    });
-    deck.append(button);
-  }
-
   function playVictoryAnimation() {
-    const wonCard = classicRound && cards.finish(state);
-    const nextChapter =
-      !classicRound && chapterProgress.complete(chapter, state.status);
+    const nextChapter = chapterProgress.complete(chapter, state.status);
+    // Save the next destination before the victory animation or dialog can be interrupted.
+    if (nextChapter) chapterProgress.savePosition(nextChapter, levels[levelIndex]);
+    else if (state.status === "LevelCompleted") {
+      chapterProgress.savePosition(chapter, levels[levelIndex + 1]);
+    }
     const startedAt = performance.now();
     async function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
@@ -320,16 +249,7 @@ async function start() {
       }
       if (nextChapter) {
         await showTetIntro();
-        openRoom();
-        return;
-      }
-      if (wonCard) {
-        if (wonCard.levelId === "tai-loc") await fillMoneyBag();
-        if (wonCard?.levelId === "may-man") growClover();
-        if (wonCard?.levelId === "nhan-duyen") tieHearts();
-        if (wonCard.levelId === "thanh-cong") showTrophy();
-        leaveFortune();
-        openRoom(wonCard);
+        enterTet();
         return;
       }
       showOutcome(state.status);
@@ -350,10 +270,20 @@ async function start() {
       return;
     }
     if (state.status === "LevelCompleted" || state.status === "GameCompleted") {
-      playVictoryAnimation();
+      if (!classicRound) {
+        playVictoryAnimation();
+        return;
+      }
+      tetProgress.finish(state);
+      const wish = tetProgress.current.blessing;
+      if (tetProgress.finished) {
+        leaveTet();
+        showTetCompletion(wish);
+      } else {
+        showOutcome(state.status, wish);
+      }
       return;
     }
-    if (classicRound) teller.speak("lose");
     showOutcome(state.status);
   }
 
@@ -413,7 +343,7 @@ async function start() {
     if (!exits.length)
       state = finishLevel(
         state,
-        !classicRound && levelIndex + 1 < levels.length,
+        classicRound ? tetProgress.hasNext : levelIndex + 1 < levels.length,
       );
     if (state.hearts < previous.hearts) {
       moveStatus.textContent = "Bomb exploded";
@@ -440,18 +370,18 @@ async function start() {
     moveStatus.textContent = "";
     updateHud(state);
     draw();
-    if (classicRound) teller.speak("play");
+    if (!classicRound) chapterProgress.savePosition(chapter, levels[levelIndex]);
     lastTick = performance.now();
     frameId = requestAnimationFrame(animate);
   }
 
-  function restart() {
+  function resetRound() {
     cancelAnimationFrame(frameId);
     resetInput();
     clearFeedback();
     recordSelection = createFeedbackTracker();
     state = createGameState(
-      classicRound ? cards.selected.level : levels[levelIndex],
+      classicRound ? tetProgress.current.level : levels[levelIndex],
     );
     exits = [];
     ripples = [];
@@ -459,8 +389,12 @@ async function start() {
     explodedAt.clear();
     playTime = 0;
     levelLabel.textContent = classicRound
-      ? cards.selected.name
+      ? tetProgress.current.name
       : `Level ${levelIndex + 1}`;
+  }
+
+  function restart() {
+    resetRound();
     resume();
   }
 
@@ -550,22 +484,20 @@ async function start() {
   });
   function showMainMenu() {
     pauseMenu.close();
-    teller.reset();
     chapterBlessing.hidden = true;
     if (classicRound) {
-      pausedFortune = saveRound();
-      leaveFortune();
+      pausedTet = saveRound();
+      leaveTet();
     }
-    document.body.classList.remove("in-tet", "choosing-card");
-    fortuneRoom.hidden = true;
+    document.body.classList.remove("in-tet", "tet-complete");
     clearFeedback();
     game.hidden = true;
     mainMenu.hidden = false;
     const completed = state.status === "GameCompleted";
     menuResume.textContent = `${completed ? "Replay" : "Resume"} · ${levelLabel.textContent}`;
     menuChapter.hidden = chapterProgress.unlocked === chapter;
-    menuChapter.textContent = cards.selected
-      ? `Resume · ${cards.selected.name}`
+    menuChapter.textContent = !tetProgress.finished && tetProgress.current
+      ? `Resume · ${tetProgress.current.name}`
       : `${chapterProgress.unlocked.name} chapter`;
     newGame.textContent = `New game · ${chapter.name}`;
     menuResume.focus();
@@ -574,7 +506,7 @@ async function start() {
   document.querySelector("#to-menu").addEventListener("click", showMainMenu);
   roomMenu.addEventListener("click", showMainMenu);
   menuChapter.addEventListener("click", () => {
-    if (chapterProgress.unlocked !== chapter) openRoom();
+    if (chapterProgress.unlocked !== chapter) enterTet();
   });
   menuResume.addEventListener("click", () => {
     if (state.status === "GameCompleted") restart();
@@ -589,7 +521,8 @@ async function start() {
   dialog.addEventListener("cancel", (event) => event.preventDefault());
   proceed.addEventListener("click", () => {
     if (state.status === "LevelCompleted") {
-      levelIndex++;
+      if (classicRound) tetProgress.startNext();
+      else levelIndex++;
       restart();
     } else if (state.status === "OutOfHearts" || state.status === "TimeOut") {
       state = continueGame(state);
@@ -601,7 +534,14 @@ async function start() {
     }
   });
 
-  restart();
+  if (position.chapter === tet) {
+    // Keep a Classic round available for the menu without starting its clock.
+    resetRound();
+    state = pauseGame(state);
+    enterTet();
+  } else {
+    restart();
+  }
   new ResizeObserver(draw).observe(canvas);
 
   // Moving between displays can change pixel density without resizing the canvas.

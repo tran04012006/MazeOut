@@ -1,4 +1,4 @@
-/* Materials shared by the room, board and cards. */
+/* Materials shared by the room and board. */
 .in-tet {
   --wood:
     radial-gradient(ellipse at 54% 8%, #ffb44f70, transparent 72%),
@@ -127,46 +127,3 @@
 .mai-branch i:nth-child(3) { left: 43%; top: -6%; }
 .mai-branch i:nth-child(4) { left: 63%; top: -16%; }
 .mai-branch i:nth-child(5) { left: 86%; top: -10%; scale: 0.72; }
-
-/* The same silk back stays visible as the card moves from table to hand. */
-.fortune-card::before, .held-card, .reading-card {
-  background:
-    radial-gradient(ellipse 4% 2.7%, #ad270d 90%, transparent 100%),
-    radial-gradient(ellipse 9% 6% at 50% 41%, #ffdf7c 94%, transparent 100%),
-    radial-gradient(ellipse 9% 6% at 63% 47%, #ffc049 94%, transparent 100%),
-    radial-gradient(ellipse 9% 6% at 58% 57%, #ffe380 94%, transparent 100%),
-    radial-gradient(ellipse 9% 6% at 42% 57%, #ffc049 94%, transparent 100%),
-    radial-gradient(ellipse 9% 6% at 37% 47%, #ffdf7c 94%, transparent 100%),
-    radial-gradient(ellipse 33% 22%, #ac190c 91%, #ffcd5f 93% 98%, transparent 100%),
-    radial-gradient(ellipse 8% 5% at 50% 17%, #ffe085 40%, transparent 46% 78%, #f4af39 82% 94%, transparent 100%),
-    radial-gradient(ellipse 8% 5% at 50% 83%, #ffe085 40%, transparent 46% 78%, #f4af39 82% 94%, transparent 100%),
-    repeating-linear-gradient(45deg, #ffb24812 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(-45deg, #ffb24812 0 1px, transparent 1px 8px),
-    linear-gradient(120deg, #920d12, #db2011 42%, #80070f);
-  outline: 1px solid #ffd56c;
-  outline-offset: -0.7vmin;
-}
-
-.fortune-card span, .held-card span {
-  background: var(--parchment);
-  box-shadow: inset 0 0 0 2px #95250e, inset 0 0 0 4px #f9b745;
-}
-
-/* Keep the destination measurable before the card arrives at the left hand. */
-.reading-card {
-  position: absolute;
-  visibility: hidden;
-  left: 18%;
-  top: 69%;
-  translate: -50% -50%;
-  rotate: -8deg;
-  width: 14%;
-  aspect-ratio: 2 / 3;
-  box-sizing: border-box;
-  border: 0.6cqw solid var(--accent);
-  border-radius: 8%;
-  outline-offset: -1.4cqw;
-  box-shadow: 0 1cqw 1cqw #35090977;
-}
-
-[data-state="THINKING"] .reading-card { visibility: visible; }

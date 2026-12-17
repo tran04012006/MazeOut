@@ -1,4 +1,5 @@
 const unlockKey = "mazeout.unlockedChapter";
+const positionKey = "mazeout.position";
 
 export function createChapterProgress(chapters, storage) {
   let unlocked = chapters[0];
@@ -13,6 +14,32 @@ export function createChapterProgress(chapters, storage) {
   return {
     get unlocked() {
       return unlocked;
+    },
+
+    restorePosition(levels) {
+      let saved;
+      try {
+        saved = JSON.parse(storage?.getItem(positionKey) ?? "null");
+      } catch {
+        // A damaged position should not discard a valid chapter unlock.
+      }
+      const classic = chapters[0];
+      // Older saves only tracked the unlocked chapter and Tết cards.
+      const chapter = !saved || saved.chapterId === unlocked.id ? unlocked : classic;
+      const index = levels.findIndex((level) => level.id === saved?.classicLevelId);
+      const fallback = chapter === classic ? 0 : levels.length - 1;
+      return { chapter, levelIndex: index < 0 ? fallback : index };
+    },
+
+    savePosition(chapter, classicLevel) {
+      try {
+        storage?.setItem(positionKey, JSON.stringify({
+          chapterId: chapter.id,
+          classicLevelId: classicLevel.id,
+        }));
+      } catch {
+        // Gameplay still works when local storage is blocked or full.
+      }
     },
 
     complete(chapter, status) {

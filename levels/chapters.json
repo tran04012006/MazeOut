@@ -18,13 +18,7 @@
       "accent": "#ffcf65"
     },
     "greeting": "Chúc mừng năm mới!",
-    "dialogue": {
-      "IDLE": "Chọn một lá bài, để thầy xem vận đầu năm nào!",
-      "THINKING": "Hừm… để thầy xem nào…",
-      "ENCOURAGING": "Sắp được rồi! Bình tĩnh gỡ từng mũi tên nhé.",
-      "final": "Đủ bốn lá rồi! Chúc con một năm bình an, vạn sự như ý!"
-    },
-    "cards": [
+    "levels": [
       {
         "levelId": "tai-loc", "name": "Tài Lộc",
         "blessing": "Lộc xuân đầy túi, cả năm sung túc nhé!"

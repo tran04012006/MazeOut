@@ -2,10 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createChapterProgress } from "../src/chapters.js";
+import { createTetProgress } from "../src/tetProgress.js";
 import { advanceTime, createGameState, finishLevel, moveArrow, moveGroup } from "../src/game.js";
 import { loadChapters, loadLevels, splitChapterLevels } from "../src/levels.js";
 import { createExit, ENTRANCE_DURATION } from "../src/renderer.js";
 import { solveLevel } from "../src/solver.js";
+
+function testStorage() {
+  const saved = new Map();
+  return { getItem: saved.get.bind(saved), setItem: saved.set.bind(saved) };
+}
 
 function playThrough(level, secondsPerMove, entranceMs = ENTRANCE_DURATION) {
   let state = advanceTime(createGameState(level), entranceMs / 1000);
@@ -27,23 +33,27 @@ test("Classic unlocks Tết only on the final victory and remembers it on reload
   const chapters = await loadChapters();
   const [classic, tet] = chapters;
   const all = await loadLevels(classic.levelFile);
-  const { classic: levels, fortunes } = splitChapterLevels(all, tet.cards);
+  const { classic: levels, tet: tetLevels } = splitChapterLevels(all, tet.levels);
   assert.equal(classic.id, "classic");
   assert.deepEqual(levels.map((level) => level.id), [
     "open-lanes", "first-turn", "crossing-lanes", "soulmate-connection", "center-release",
   ]);
-  assert.deepEqual(fortunes.map((card) => card.level.id), [
+  assert.deepEqual(tetLevels.map((entry) => entry.level.id), [
     "tai-loc", "may-man", "nhan-duyen", "thanh-cong",
   ]);
-  assert.throws(() => splitChapterLevels(all, [...tet.cards, tet.cards[0]]), /unique/);
-  for (const { level } of fortunes) {
+  assert.throws(() => splitChapterLevels(all, [...tet.levels, tet.levels[0]]), /unique/);
+  const tetProgress = createTetProgress(tetLevels, testStorage());
+  for (const [index, { level }] of tetLevels.entries()) {
+    assert.equal(tetProgress.startNext().level, level);
     // Tết countdowns start after the entrance animation.
     const solved = playThrough(level, 0.4, 0);
     assert.equal(solved.hearts, 3, level.id);
-    assert.equal(finishLevel(solved, false).status, "GameCompleted");
+    const won = finishLevel(solved, tetProgress.hasNext);
+    assert.equal(won.status, index + 1 < tetLevels.length ? "LevelCompleted" : "GameCompleted");
+    tetProgress.finish(won);
   }
-  const saved = new Map();
-  const storage = { getItem: saved.get.bind(saved), setItem: saved.set.bind(saved) };
+  assert.equal(tetProgress.finished, true);
+  const storage = testStorage();
   const progress = createChapterProgress(chapters, storage);
   for (const [index, level] of levels.entries()) {
     assert.equal(progress.unlocked, classic);
@@ -64,6 +74,49 @@ test("Classic unlocks Tết only on the final victory and remembers it on reload
   assert.equal(progress.complete(tet, "GameCompleted"), null);
 });
 
+test("reload follows the Classic level ID even after reordering or removing levels", () => {
+  const classic = { id: "classic" };
+  const chapters = [classic, { id: "tet" }];
+  const levels = [{ id: "first" }, { id: "second" }, { id: "third" }];
+  const storage = testStorage();
+  const reload = (list) => createChapterProgress(chapters, storage).restorePosition(list);
+  assert.deepEqual(reload(levels), { chapter: classic, levelIndex: 0 });
+  createChapterProgress(chapters, storage).savePosition(classic, levels[1]);
+  assert.equal(reload(levels).levelIndex, 1);
+  assert.equal(reload([levels[0], levels[2], levels[1]]).levelIndex, 2);
+  assert.equal(reload([levels[0], levels[2]]).levelIndex, 0);
+});
+
+test("active chapter survives reload independently of the unlock and saved Tết level", () => {
+  const chapters = [{ id: "classic" }, { id: "tet" }];
+  const [classic, tet] = chapters;
+  const levels = [{ id: "first" }, { id: "last" }];
+  const storage = testStorage();
+  const progress = createChapterProgress(chapters, storage);
+  const reload = () => createChapterProgress(chapters, storage).restorePosition(levels);
+  progress.complete(classic, "GameCompleted");
+  assert.deepEqual(reload(), { chapter: tet, levelIndex: 1 });
+  const tetLevels = [{ levelId: "tai-loc" }];
+  createTetProgress(tetLevels, storage).startNext();
+  progress.savePosition(classic, levels[0]);
+  assert.deepEqual(reload(), { chapter: classic, levelIndex: 0 });
+  assert.equal(createChapterProgress(chapters, storage).unlocked, tet);
+  progress.savePosition(tet, levels[0]);
+  assert.deepEqual(reload(), { chapter: tet, levelIndex: 0 });
+  assert.equal(createTetProgress(tetLevels, storage).current, tetLevels[0]);
+});
+
+test("damaged saves and locked chapters cannot bypass Classic", () => {
+  const chapters = [{ id: "classic" }, { id: "tet" }];
+  const levels = [{ id: "first" }];
+  const storage = testStorage();
+  const progress = createChapterProgress(chapters, storage);
+  progress.savePosition(chapters[1], levels[0]);
+  assert.equal(progress.restorePosition(levels).chapter, chapters[0]);
+  storage.setItem("mazeout.position", "{");
+  assert.deepEqual(progress.restorePosition(levels), { chapter: chapters[0], levelIndex: 0 });
+});
+
 test("losses and pauses keep the chapter locked, and blocked storage allows session access", () => {
   const classic = { id: "classic" };
   const tet = { id: "tet" };
@@ -72,6 +125,9 @@ test("losses and pauses keep the chapter locked, and blocked storage allows sess
     setItem() { throw new Error("Storage unavailable"); },
   };
   const progress = createChapterProgress([classic, tet], storage);
+  const first = { id: "first" };
+  progress.savePosition(classic, first);
+  assert.deepEqual(progress.restorePosition([first]), { chapter: classic, levelIndex: 0 });
   for (const status of ["Paused", "TimeOut", "OutOfHearts"]) {
     assert.equal(progress.complete(classic, status), null);
     assert.equal(progress.unlocked, classic);

@@ -27,27 +27,23 @@ export async function loadChapters() {
       throw new Error(`Chapter "${chapter.id}" requires a name and theme`);
     }
   }
-  const tet = chapters[1];
-  const dialogueKeys = ["IDLE", "THINKING", "ENCOURAGING", "final"];
-  if (!tet?.greeting || dialogueKeys.some((key) => !tet.dialogue?.[key])) {
-    throw new Error("Missing Tết greeting or fortune teller dialogue");
-  }
+  if (!chapters[1]?.greeting) throw new Error("Missing Tết greeting");
   return chapters;
 }
 
-export function splitChapterLevels(levels, cards) {
+export function splitChapterLevels(levels, tetLevels) {
   const byId = new Map(levels.map((level) => [level.id, level]));
-  if (!Array.isArray(cards) || !cards.length) throw new Error("Missing fortune cards");
-  const fortunes = cards.map((card) => {
-    const level = byId.get(card?.levelId);
-    if (!level || !card.name || !card.blessing) {
-      throw new Error("Each card needs a unique level, a name and a blessing");
+  if (!Array.isArray(tetLevels) || !tetLevels.length) throw new Error("Missing Tết levels");
+  const tet = tetLevels.map((entry) => {
+    const level = byId.get(entry?.levelId);
+    if (!level || !entry.name || !entry.blessing) {
+      throw new Error("Each Tết entry needs a unique level, a name and a blessing");
     }
-    byId.delete(card.levelId);
-    return { ...card, level };
+    byId.delete(entry.levelId);
+    return { ...entry, level };
   });
   if (!byId.size) throw new Error("Missing Classic levels");
-  return { classic: [...byId.values()], fortunes };
+  return { classic: [...byId.values()], tet };
 }
 
 function validateId(id, seen, label) {
