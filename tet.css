@@ -471,3 +471,19 @@
   content: ""; position: absolute; left: 49%; bottom: 0; width: 2%; height: 68%;
   border-radius: 1em; background: #146b2a;
 }
+
+.love-heart { position: absolute; z-index: 1; }
+
+.love-heart::before {
+  content: ""; position: absolute; inset: 0;
+  clip-path: polygon(50% 98%, 24% 76%, 6% 54%, 2% 34%, 10% 16%, 26% 7%, 40% 11%, 50% 24%,
+    60% 11%, 74% 7%, 90% 16%, 98% 34%, 94% 54%, 76% 76%);
+  background: radial-gradient(circle at 34% 30%, #ff8298, #e8233f 50%, #a80a26);
+}
+
+/* Sợi chỉ đỏ: nửa dưới của một hình elip */
+.love-thread {
+  position: absolute; box-sizing: border-box;
+  border: 4px solid #d3121c; border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}

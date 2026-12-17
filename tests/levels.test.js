@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { loadLevels, nextArrowIntroduction, validateLevels } from "../src/levels.js";
+import { loadLevels, validateLevels } from "../src/levels.js";
 
 function level(id = "test") {
   return {
@@ -27,20 +27,6 @@ test("loads any number of levels in file order with independent boards", async (
   const data = Array.from({ length: 7 }, (_, i) => level(`board-${i}`));
   t.mock.method(globalThis, "fetch", async () => Response.json(data));
   assert.deepEqual(await loadLevels(), data);
-});
-
-test("introduces unfamiliar types in board order and skips acknowledged lessons on restart", () => {
-  const arrows = [
-    { id: "a", partnerId: "b" }, { id: "b", partnerId: "a" },
-    { id: "c" }, { id: "d", bombCountdown: 10 },
-  ];
-  const seen = new Set(["normal"]);
-  assert.equal(nextArrowIntroduction(arrows, seen), "soulmate");
-  seen.add("soulmate");
-  assert.equal(nextArrowIntroduction(arrows, seen), "bomb");
-  seen.add("bomb");
-  assert.equal(nextArrowIntroduction(structuredClone(arrows), seen), null);
-  assert.equal(nextArrowIntroduction([{ id: "c" }], new Set()), "normal");
 });
 
 test("reports HTTP errors", async (t) => {

@@ -54,13 +54,14 @@
 - [x] Separate Classic from the four Tết card levels, unlock after Center Release and regression-test the boundary and solutions.
 - [x] Replace the drawing preview with a layered responsive room, flat playmat and victory transition.
 - [x] Wait for Enter Tết after the Classic victory burst and return directly to the room after card wins.
-- [x] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
+- [x] Connect the card flip, selection lock, pause, replay, defeat and saved progress to the existing game.
 - [x] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
 - [x] Flip the flying card into the teller's hand and keep it visible throughout the THINKING state.
 - [x] Draw the Tết room, wooden desk, playmat and cards in CSS.
 - [x] Place the SVG fortune teller behind the desk and sync all four moods with gameplay while keeping the existing speech bubble.
 - [x] Keep one SVG per teller, crossfade facial expressions and poses, pause hidden animations and respect reduced motion.
 - [x] Play the money bag animation after winning Tài Lộc, before showing the blessing.
+- [x] Show the trophy after winning Thành Công.
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
@@ -80,16 +81,7 @@
   - Trigger after the final arrow finishes exiting
   - Display the victory dialog after the animation ends
   - Support both LevelCompleted and GameCompleted
-- [x] Implement new arrow type introduction popup
-  - Detect newly introduced arrow types from level data
-  - Display a tutorial popup before gameplay starts
-  - Show an animated demonstration of the new arrow
-  - Include a short explanation of its mechanics
-  - Add a "Got it!" button to continue
-  - Pause level timer and bomb countdowns during introduction
-  - Prevent board interaction while the popup is visible
-  - Start level entrance animation after dismissal
-  - Avoid repeating introductions on restart
+- [x] Remove the Normal, Bomb and Soulmate tutorials and start the level entrance directly.
 
 ## Phase 8 — Level Solver
 - [x] Implement solvability checker

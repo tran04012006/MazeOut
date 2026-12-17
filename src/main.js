@@ -10,6 +10,8 @@ import {
 } from "./game.js";
 import { growClover } from "./luckyClover.js";
 import { showTetIntro } from "../tet-intro.js";
+import { tieHearts } from "./loveHearts.js";
+import { showTrophy } from "./trophy.js";
 import { readCard } from "./cardReading.js";
 import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
@@ -18,12 +20,7 @@ import { fillMoneyBag } from "./moneyBag.js";
 import { celebrate, createTeller } from "./teller.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
-import {
-  loadChapters,
-  loadLevels,
-  nextArrowIntroduction,
-  splitChapterLevels,
-} from "./levels.js";
+import { loadChapters, loadLevels, splitChapterLevels } from "./levels.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -53,22 +50,6 @@ const deck = document.querySelector("#fortune-cards");
 const roomMenu = document.querySelector("#chapter-menu");
 const chapterBlessing = document.querySelector("#chapter-blessing");
 const newGame = document.querySelector("#new-game");
-const introduction = document.querySelector("#arrow-introduction");
-
-const arrowLessons = {
-  normal: [
-    "Normal Arrow",
-    "Tap an arrow to send it out in the direction it points. Clear its path first to keep your hearts.",
-  ],
-  bomb: [
-    "Bomb Arrow",
-    "Clear this arrow before its countdown reaches zero. Each explosion costs one heart and restarts the countdown.",
-  ],
-  soulmate: [
-    "Soulmate Arrows",
-    "The red thread links two arrows. Tap either one when both paths are clear to release them together. A blocked pair costs one heart.",
-  ],
-};
 
 const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
 const SHAKE_STRENGTH = 12; // biên độ rung lúc mạnh nhất (px)
@@ -170,7 +151,6 @@ async function start() {
   let ripples = [];
   let blockedUntil = new Map();
   let explodedAt = new Map(); // id bom -> playTime lúc nổ
-  const introducedTypes = new Set();
   let playTime = 0;
   let lastTick;
   let frameId;
@@ -346,6 +326,8 @@ async function start() {
       if (wonCard) {
         if (wonCard.levelId === "tai-loc") await fillMoneyBag();
         if (wonCard?.levelId === "may-man") growClover();
+        if (wonCard?.levelId === "nhan-duyen") tieHearts();
+        if (wonCard.levelId === "thanh-cong") showTrophy();
         leaveFortune();
         openRoom(wonCard);
         return;
@@ -458,17 +440,6 @@ async function start() {
     moveStatus.textContent = "";
     updateHud(state);
     draw();
-    if (playTime === 0) {
-      const nextType = nextArrowIntroduction(state.arrows, introducedTypes);
-      if (nextType) {
-        const [title, message] = arrowLessons[nextType];
-        introduction.dataset.type = nextType;
-        document.querySelector("#intro-title").textContent = title;
-        document.querySelector("#intro-message").textContent = message;
-        introduction.showModal();
-        return;
-      }
-    }
     if (classicRound) teller.speak("play");
     lastTick = performance.now();
     frameId = requestAnimationFrame(animate);
@@ -494,9 +465,7 @@ async function start() {
   }
 
   function interactiveBoard() {
-    return !introduction.open &&
-      playTime >= ENTRANCE_DURATION &&
-      state.status === "Playing"
+    return playTime >= ENTRANCE_DURATION && state.status === "Playing"
       ? state
       : null;
   }
@@ -560,13 +529,6 @@ async function start() {
     updateHighlight,
     arrowAt,
   );
-
-  document.querySelector("#intro-continue").addEventListener("click", () => {
-    introducedTypes.add(introduction.dataset.type);
-    introduction.close();
-    resume();
-  });
-  introduction.addEventListener("cancel", (event) => event.preventDefault());
 
   function resumePausedGame() {
     if (state.status !== "Paused") return;
