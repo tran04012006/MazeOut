@@ -36,6 +36,8 @@ test("returns null for a deadlock even after an independent arrow exits", () => 
   assert.deepEqual(analyzeLevel(level), {
     solvable: false,
     initialMoves: 1,
+    totalMoves: 3,
+    initialMovesRatio: 1 / 3,
     minimumMoves: null,
     dependencyDepth: null,
     waves: [["free"]],
@@ -56,10 +58,18 @@ test("waves only include moves available at the beginning of each wave", () => {
   assert.deepEqual(analyzeLevel(level), {
     solvable: true,
     initialMoves: 2,
+    totalMoves: 5,
+    initialMovesRatio: 2 / 5,
     minimumMoves: 5,
     dependencyDepth: 2,
     waves: [["A", "B"], ["C"], ["D", "E"]],
   });
+});
+
+test("an empty board has a zero initial move ratio", () => {
+  const analysis = analyzeLevel({ width: 1, height: 1, timeLimit: 10, arrows: [] });
+  assert.equal(analysis.totalMoves, 0);
+  assert.equal(analysis.initialMovesRatio, 0);
 });
 
 test("prioritizes the earliest bomb through both halves of a Soulmate blocker", () => {
@@ -76,7 +86,10 @@ test("prioritizes the earliest bomb through both halves of a Soulmate blocker", 
   let state = createGameState(level);
   assert.deepEqual(getMoveIds(state), ["later", "urgent", "a", "key"]);
   assert.deepEqual(getAvailableMoves(state), ["later", "key"]);
-  assert.equal(analyzeLevel(level).minimumMoves, 4);
+  const analysis = analyzeLevel(level);
+  assert.equal(analysis.minimumMoves, 4);
+  assert.equal(analysis.totalMoves, 4);
+  assert.equal(analysis.initialMovesRatio, 2 / 4);
   for (const id of ["key", "a", "urgent", "later"]) {
     assert.equal(chooseBombPriorityMove(state), id);
     state = moveArrow(state, id);

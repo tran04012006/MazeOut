@@ -21,6 +21,7 @@ const report = levels.map((level) => {
     depth: analysis.dependencyDepth,
     moves: analysis.minimumMoves,
     initialMoves: analysis.initialMoves,
+    initialRatio: `${(analysis.initialMovesRatio * 100).toFixed(1)}%`,
     pressure: timing ? `${(timing.pressure * 100).toFixed(1)}%` : "N/A",
   };
   for (const [name, profile] of Object.entries(PLAYER_PROFILES)) {

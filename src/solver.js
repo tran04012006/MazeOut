@@ -27,18 +27,22 @@ export function getAvailableMoves(state) {
 
 export function analyzeLevel(level) {
   let state = createGameState(level);
+  const totalMoves = getMoveIds(state).length;
+  let available = getAvailableMoves(state);
+  const initialMoves = available.length;
+  const initialMovesRatio = totalMoves > 0 ? initialMoves / totalMoves : 0;
 
   const waves = [];
   let minimumMoves = 0;
 
   while (state.arrows.length > 0) {
-    const available = getAvailableMoves(state);
-
     // Không còn nước đi nhưng vẫn còn arrow.
     if (available.length === 0) {
       return {
         solvable: false,
-        initialMoves: waves[0]?.length ?? 0,
+        initialMoves,
+        totalMoves,
+        initialMovesRatio,
         minimumMoves: null,
         dependencyDepth: null,
         waves,
@@ -52,11 +56,14 @@ export function analyzeLevel(level) {
       state = moveArrow(state, id);
       minimumMoves++;
     }
+    available = getAvailableMoves(state);
   }
 
   return {
     solvable: true,
-    initialMoves: waves[0]?.length ?? 0,
+    initialMoves,
+    totalMoves,
+    initialMovesRatio,
     minimumMoves,
     dependencyDepth: Math.max(0, waves.length - 1),
     waves,
