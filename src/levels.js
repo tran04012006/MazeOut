@@ -2,6 +2,16 @@ import { canExit, createGameState } from "./game.js";
 
 const directions = ["up", "right", "down", "left"];
 
+export function nextArrowIntroduction(arrows, introducedTypes) {
+  for (const arrow of arrows) {
+    let type = "normal";
+    if (arrow.bombCountdown !== undefined) type = "bomb";
+    else if (arrow.partnerId !== undefined) type = "soulmate";
+    if (!introducedTypes.has(type)) return type;
+  }
+  return null;
+}
+
 export async function loadLevels() {
   const response = await fetch(new URL("../levels/levels.json", import.meta.url));
   if (!response.ok) {

@@ -10,7 +10,7 @@ import {
 } from "./game.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
-import { loadLevels } from "./levels.js";
+import { loadLevels, nextArrowIntroduction } from "./levels.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -33,6 +33,13 @@ const game = document.querySelector("main");
 const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
+const introduction = document.querySelector("#arrow-introduction");
+
+const arrowLessons = {
+  normal: ["Normal Arrow", "Tap an arrow to send it out in the direction it points. Clear its path first to keep your hearts."],
+  bomb: ["Bomb Arrow", "Clear this arrow before its countdown reaches zero. Each explosion costs one heart and restarts the countdown."],
+  soulmate: ["Soulmate Arrows", "The red thread links two arrows. Tap either one when both paths are clear to release them together. A blocked pair costs one heart."],
+};
 
 const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
 const SHAKE_STRENGTH = 12; // biên độ rung lúc mạnh nhất (px)
@@ -104,6 +111,8 @@ async function start() {
   let exits = [];
   let ripples = [];
   const blockedUntil = new Map();
+  const explodedAt = new Map(); // id bom -> playTime lúc nổ
+  const introducedTypes = new Set();
   let playTime = 0;
   let lastTick;
   let frameId;
@@ -120,6 +129,7 @@ async function start() {
       blockedUntil,
       entranceProgress,
       highlightedArrowId,
+      explodedAt,
     );
     if (ripples.length)
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
@@ -176,6 +186,14 @@ async function start() {
         ? elapsed
         : (previous.timeRemaining - state.timeRemaining) * 1000;
 
+    if (previous.arrows !== state.arrows) {
+      // An explosion restarts the countdown, so it is the only time it goes up.
+      state.arrows.forEach((arrow, i) => {
+        if (arrow.bombCountdown > previous.arrows[i].bombCountdown)
+          explodedAt.set(arrow.id, playTime);
+      });
+    }
+
     const badgeChanged =
       previous.arrows !== state.arrows &&
       state.arrows.some(
@@ -227,6 +245,17 @@ async function start() {
     moveStatus.textContent = "";
     updateHud(state);
     draw();
+    if (playTime === 0) {
+      const nextType = nextArrowIntroduction(state.arrows, introducedTypes);
+      if (nextType) {
+        const [title, message] = arrowLessons[nextType];
+        introduction.dataset.type = nextType;
+        document.querySelector("#intro-title").textContent = title;
+        document.querySelector("#intro-message").textContent = message;
+        introduction.showModal();
+        return;
+      }
+    }
     lastTick = performance.now();
     frameId = requestAnimationFrame(animate);
   }
@@ -238,13 +267,14 @@ async function start() {
     exits = [];
     ripples = [];
     blockedUntil.clear();
+    explodedAt.clear();
     playTime = 0;
     levelLabel.textContent = `Level ${levelIndex + 1}`;
     resume();
   }
 
   function interactiveBoard() {
-    return playTime >= ENTRANCE_DURATION && state.status === "Playing"
+    return !introduction.open && playTime >= ENTRANCE_DURATION && state.status === "Playing"
       ? state
       : null;
   }
@@ -303,6 +333,13 @@ async function start() {
     updateHighlight,
     arrowAt,
   );
+
+  document.querySelector("#intro-continue").addEventListener("click", () => {
+    introducedTypes.add(introduction.dataset.type);
+    introduction.close();
+    resume();
+  });
+  introduction.addEventListener("cancel", (event) => event.preventDefault());
 
   function resumePausedGame() {
     if (state.status !== "Paused") return;

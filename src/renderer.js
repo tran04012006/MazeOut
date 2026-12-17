@@ -226,6 +226,7 @@ function drawArrow(
   distance = 0,
   color = IDLE_COLOR,
   reveal = 1,
+  bombLook = { scale: 1, alpha: 1 },
 ) {
   const colorAt = typeof color === "function" ? color : null;
   if (colorAt) color = colorAt(0);
@@ -311,21 +312,93 @@ function drawArrow(
     ctx.restore();
   }
 
-  if (arrow.bombCountdown !== undefined) {
-    const size = Math.min(0.27, badgeRadius * 1.25);
-    // Keep the bomb behind the tip and inside the head cell, with room for the flame.
-    const onRight = arrow.direction !== "right";
-    const bombX = x + (onRight ? 1 - size : size);
-    const bombY =
-      y + (arrow.direction === "up" ? 1 - size * 1.05 : size * 1.45);
+  if (arrow.bombCountdown !== undefined && bombLook.alpha > 0) {
+    const bomb = bombPlacement(arrow, badgeRadius);
     ctx.save();
     if (reveal < 1)
       ctx.globalAlpha *= clamp01((revealedLength - shaftLength) / tipLength);
-    ctx.translate(bombX, bombY);
-    ctx.scale(size, size);
-    drawBomb(ctx, arrow.bombCountdown, onRight ? -1 : 1);
+    ctx.globalAlpha *= bombLook.alpha;
+    ctx.translate(bomb.x, bomb.y);
+    ctx.scale(bomb.size * bombLook.scale, bomb.size * bombLook.scale);
+    drawBomb(ctx, arrow.bombCountdown, bomb.side);
     ctx.restore();
   }
+}
+
+function bombPlacement(arrow, badgeRadius) {
+  const [x, y] = arrow.cells[0];
+  const size = Math.min(0.27, badgeRadius * 1.25);
+  // Keep the bomb behind the tip and inside the head cell, with room for the flame.
+  const onRight = arrow.direction !== "right";
+  return {
+    x: x + (onRight ? 1 - size : size),
+    y: y + (arrow.direction === "up" ? 1 - size * 1.05 : size * 1.45),
+    size,
+    side: onRight ? -1 : 1,
+  };
+}
+
+export const BLAST_DURATION = 1100;
+const BOMB_SWELL_TIME = 0.48; // giây cuối trước khi nổ, bom phồng lên
+
+// Nội suy tuyến tính theo các mốc [t, value], t tăng dần trong [0, 1].
+function keyframes(t, frames) {
+  for (let i = 1; i < frames.length; i++) {
+    const [t1, v1] = frames[i];
+    if (t <= t1) {
+      const [t0, v0] = frames[i - 1];
+      return v0 + (v1 - v0) * clamp01((t - t0) / (t1 - t0));
+    }
+  }
+  return frames[frames.length - 1][1];
+}
+
+// Bom phồng lên trước khi nổ, biến mất khi nổ rồi mọc lại; giống demo giới thiệu.
+function bombLookAt(arrow, blast) {
+  if (blast !== null)
+    return {
+      scale: keyframes(blast, [[0, 1.35], [0.08, 0.4], [0.8, 0.4], [1, 1]]),
+      alpha: keyframes(blast, [[0, 1], [0.08, 0], [0.8, 0], [1, 1]]),
+    };
+  const swell = 1 - (arrow.bombCountdown ?? Infinity) / BOMB_SWELL_TIME;
+  if (swell <= 0) return { scale: 1, alpha: 1 };
+  return {
+    scale: keyframes(swell, [[0, 1], [0.41, 1.18], [0.71, 1.05], [1, 1.35]]),
+    alpha: 1,
+  };
+}
+
+function burstPath(ctx, outer, inner) {
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? inner : outer;
+    const angle = (i * Math.PI) / 8 - Math.PI / 2;
+    ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
+  ctx.closePath();
+}
+
+// Vụ nổ hình ngôi sao ba lớp, phóng to rồi mờ dần tại vị trí quả bom.
+function drawBoom(ctx, arrow, badgeRadius, blast) {
+  const scale = keyframes(blast, [[0, 0.2], [0.15, 1.1], [0.35, 1.25], [0.64, 1.55]]);
+  const alpha = keyframes(blast, [[0, 0], [0.15, 1], [0.35, 0.85], [0.64, 0]]);
+  if (alpha <= 0) return;
+  const bomb = bombPlacement(arrow, badgeRadius);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(bomb.x, bomb.y);
+  ctx.scale(bomb.size * 2.8 * scale, bomb.size * 2.8 * scale);
+  burstPath(ctx, 1, 0.5);
+  ctx.fillStyle = "#f0442e";
+  ctx.fill();
+  burstPath(ctx, 0.68, 0.36);
+  ctx.fillStyle = "#ff9f1c";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.29, 0, 2 * Math.PI);
+  ctx.fillStyle = "#fff3a3";
+  ctx.fill();
+  ctx.restore();
 }
 
 // Quả bom hoạt hình, thân là hình tròn bán kính 1. side: ngòi nghiêng phải (1) hoặc trái (-1).
@@ -742,6 +815,7 @@ export function renderBoard(
   blockedUntil,
   entranceProgress = 1,
   highlightedArrowId = null,
+  explodedAt,
 ) {
   const boardRatio = String(state.width / state.height);
   if (canvas.style.getPropertyValue("--board-ratio") !== boardRatio) {
@@ -793,12 +867,30 @@ export function renderBoard(
     if (id !== null && id !== arrow.id)
       blinking.set(id, Math.max(end, blinking.get(id) ?? 0));
   }
+  const blasts = new Map();
   for (const arrow of state.arrows) {
+    const start = explodedAt?.get(arrow.id);
+    if (!reduceMotion && start !== undefined && now - start < BLAST_DURATION)
+      blasts.set(arrow.id, (now - start) / BLAST_DURATION);
+  }
+  for (const arrow of state.arrows) {
+    const blast = blasts.get(arrow.id) ?? null;
+    const look = reduceMotion ? undefined : bombLookAt(arrow, blast);
+    ctx.save();
+    if (blast !== null) {
+      // Rung mạnh lúc nổ rồi tắt dần, như demo giới thiệu.
+      const shake = clamp01(blast / 0.4);
+      const power = 0.12 * (1 - shake);
+      ctx.translate(
+        power * Math.sin(shake * 6 * Math.PI),
+        0.4 * power * Math.sin(shake * 5 * Math.PI),
+      );
+    }
     const end = blockedUntil?.get(arrow.id);
     if (end === undefined || now >= end) {
       const highlighted = arrow.id === highlightedArrowId || arrow.partnerId === highlightedArrowId;
       const color = highlighted ? HOVER_COLOR : IDLE_COLOR;
-      drawArrow(ctx, arrow, badgeRadius, 0, color);
+      drawArrow(ctx, arrow, badgeRadius, 0, color, 1, look);
       const blinkEnd = blinking.get(arrow.id);
       if (blinkEnd !== undefined) {
         const t = clamp01(1 - (blinkEnd - now) / BLOCKED_DURATION);
@@ -806,20 +898,30 @@ export function renderBoard(
         ctx.globalAlpha = reduceMotion
           ? 1
           : Math.sin(t * BLINK_COUNT * Math.PI) ** 2;
-        drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR);
+        drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR, 1, look);
         ctx.restore();
       }
-      continue;
+    } else {
+      const progress = 1 - (end - now) / BLOCKED_DURATION;
+      ctx.save();
+      if (!reduceMotion) {
+        const shake = clamp01((progress * BLOCKED_DURATION) / SHAKE_DURATION);
+        ctx.translate(0.12 * (1 - shake) * Math.sin(shake * 4 * Math.PI), 0);
+      }
+      const color = arrow.partnerId && !blockedPaths.has(arrow.id) ? HOVER_COLOR : BLOCKED_COLOR;
+      drawArrow(ctx, arrow, badgeRadius, 0, color, 1, look);
+      ctx.restore();
     }
-    const progress = 1 - (end - now) / BLOCKED_DURATION;
-    ctx.save();
-    if (!reduceMotion) {
-      const shake = clamp01((progress * BLOCKED_DURATION) / SHAKE_DURATION);
-      ctx.translate(0.12 * (1 - shake) * Math.sin(shake * 4 * Math.PI), 0);
+    if (blast !== null) {
+      // Arrow đỏ lên khi nổ rồi trở lại màu cũ.
+      ctx.globalAlpha = keyframes(blast, [[0, 0], [0.08, 1], [0.59, 1], [0.89, 0]]);
+      drawArrow(ctx, arrow, badgeRadius, 0, BLOCKED_COLOR, 1, look);
     }
-    const color = arrow.partnerId && !blockedPaths.has(arrow.id) ? HOVER_COLOR : BLOCKED_COLOR;
-    drawArrow(ctx, arrow, badgeRadius, 0, color);
     ctx.restore();
+  }
+  for (const arrow of state.arrows) {
+    const blast = blasts.get(arrow.id);
+    if (blast !== undefined) drawBoom(ctx, arrow, badgeRadius, blast);
   }
   for (const exit of exits) {
     const progress = clamp01((now - exit.start) / exit.duration);

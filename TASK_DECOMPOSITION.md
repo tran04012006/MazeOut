@@ -66,6 +66,16 @@
   - Trigger after the final arrow finishes exiting
   - Display the victory dialog after the animation ends
   - Support both LevelCompleted and GameCompleted
+- [x] Implement new arrow type introduction popup
+  - Detect newly introduced arrow types from level data
+  - Display a tutorial popup before gameplay starts
+  - Show an animated demonstration of the new arrow
+  - Include a short explanation of its mechanics
+  - Add a "Got it!" button to continue
+  - Pause level timer and bomb countdowns during introduction
+  - Prevent board interaction while the popup is visible
+  - Start level entrance animation after dismissal
+  - Avoid repeating introductions on restart
 
 ## Phase 8 — Level Solver
 - [x] Implement solvability checker
