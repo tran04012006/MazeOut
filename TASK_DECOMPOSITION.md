@@ -56,6 +56,7 @@
 - [x] Implement out-of-hearts and timeout dialogs with Continue
 - [x] Implement restart
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
+- [x] Replace New game with the current Classic level button and restart that level without resetting progress.
 - [x] Implement next level
 - [x] Implement final completion state
 - [x] Configure Classic and Tết chapters and themes

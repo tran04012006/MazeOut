@@ -42,7 +42,7 @@ const menuResume = document.querySelector("#menu-resume");
 const menuChapter = document.querySelector("#menu-chapter");
 const roomMenu = document.querySelector("#chapter-menu");
 const chapterBlessing = document.querySelector("#chapter-blessing");
-const newGame = document.querySelector("#new-game");
+const menuLevel = document.querySelector("#menu-level");
 
 const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
 const SHAKE_STRENGTH = 12; // biên độ rung lúc mạnh nhất (px)
@@ -551,7 +551,7 @@ async function start() {
     menuChapter.textContent = !tetProgress.finished && tetProgress.current
       ? `Resume · ${tetProgress.current.name}`
       : `${chapterProgress.unlocked.name} chapter`;
-    newGame.textContent = `New game · ${chapter.name}`;
+    menuLevel.textContent = levelLabel.textContent;
     menuResume.focus();
   }
 
@@ -564,10 +564,7 @@ async function start() {
     if (state.status === "GameCompleted") restart();
     else resumePausedGame();
   });
-  newGame.addEventListener("click", () => {
-    levelIndex = 0;
-    restart();
-  });
+  menuLevel.addEventListener("click", restart);
   document.querySelector("#restart").addEventListener("click", restart);
   document.querySelector("#restart-dialog").addEventListener("click", restart);
   dialog.addEventListener("cancel", (event) => event.preventDefault());
