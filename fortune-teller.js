@@ -78,18 +78,19 @@ function fan(x, y, open) {
   `;
 }
 
-export function renderFortuneTeller(mood = "idle", id = "ft") {
+function validateMood(mood) {
   if (!Object.hasOwn(MOODS, mood)) {
     throw new RangeError("Invalid fortune teller mood: " + mood);
   }
+}
 
+function renderMoodParts(mood, id) {
   const blessing = mood === "blessing";
   const thinking = mood === "thinking";
   const encouraging = mood === "encouraging";
 
   const robe = `url(#${id}-robe)`;
   const skin = `url(#${id}-skin)`;
-  const hat = `url(#${id}-hat)`;
 
   // Facial expressions
   const face = blessing
@@ -247,10 +248,31 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
     `;
   }
 
-  // Render character
+  return { face, pose };
+}
+
+export function renderFortuneTeller(mood = "idle", id = "ft") {
+  validateMood(mood);
+  const robe = `url(#${id}-robe)`;
+  const skin = `url(#${id}-skin)`;
+  const hat = `url(#${id}-hat)`;
+  const parts = Object.keys(MOODS).map((name) => ({
+    name,
+    ...renderMoodParts(name, id),
+  }));
+
+  function layers(part) {
+    return parts.map((item) => `
+      <g class="ft-mood-layer ft-mood-${item.name} ft-${part}">
+        ${item[part]}
+      </g>
+    `).join("");
+  }
+
   return `
     <svg
       class="fortune-character"
+      data-mood="${mood}"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="200 45 365 320"
       role="img"
@@ -401,7 +423,7 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
           stroke="none"
         />
 
-        ${face}
+        ${layers("face")}
 
         <!-- Traditional hat -->
 
@@ -420,7 +442,7 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
 
         <!-- State-specific animation pose -->
 
-        ${pose}
+        ${layers("pose")}
 
         <!-- Left hand -->
 
@@ -433,9 +455,7 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
 
       <!-- Victory sparkles -->
 
-      ${
-        blessing
-          ? `
+      <g class="ft-mood-layer ft-mood-blessing">
         <g class="ft-twinkle">
           ${[
             [233, 135],
@@ -448,9 +468,7 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
             .map(([x, y], i) => spark(x, y, i % 2 ? 9 : 14))
             .join("")}
         </g>
-      `
-          : ""
-      }
+      </g>
 
     </svg>
   `;
@@ -460,22 +478,17 @@ export function renderFortuneTeller(mood = "idle", id = "ft") {
 
 export function createFortuneTeller(container, dialogue = null) {
   const id = "maze-ft-" + ++instanceCount;
-
+  container.innerHTML = renderFortuneTeller("idle", id);
+  const portrait = container.querySelector(".fortune-character");
   let currentMood = null;
 
   function setMood(mood) {
-    if (!Object.hasOwn(MOODS, mood)) {
-      throw new RangeError("Invalid fortune teller mood: " + mood);
-    }
-
-    // Avoid restarting the same animation.
-    if (mood === currentMood) {
-      return;
-    }
+    validateMood(mood);
+    if (mood === currentMood) return;
 
     currentMood = mood;
-
-    container.innerHTML = renderFortuneTeller(mood, id);
+    portrait.dataset.mood = mood;
+    portrait.setAttribute("aria-label", MOODS[mood].pose);
 
     if (dialogue) {
       dialogue.textContent = MOODS[mood].quote;

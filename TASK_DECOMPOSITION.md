@@ -59,6 +59,7 @@
 - [x] Flip the flying card into the teller's hand and keep it visible throughout the THINKING state.
 - [x] Draw the Tết room, wooden desk, playmat and cards in CSS.
 - [x] Place the SVG fortune teller behind the desk and sync all four moods with gameplay while keeping the existing speech bubble.
+- [x] Keep one SVG per teller, crossfade facial expressions and poses, pause hidden animations and respect reduced motion.
 - [x] Play the money bag animation after winning Tài Lộc, before showing the blessing.
 
 ## Phase 7 — Animation and Feedback
