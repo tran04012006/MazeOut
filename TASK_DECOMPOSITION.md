@@ -52,6 +52,7 @@
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
 - [x] Implement invalid move feedback
+- [x] Center animated text over the board for quick streaks, comebacks and repeated mistakes with a shared cooldown and per-level tracking
 - [x] Prevent repeated input on animating arrows and disable board input during outcome dialogs
 - [x] Improve interaction smoothness
 - [x] Implement pointer click and tap effects

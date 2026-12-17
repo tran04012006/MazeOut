@@ -8,6 +8,7 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
+import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadLevels, nextArrowIntroduction } from "./levels.js";
@@ -24,6 +25,7 @@ import {
 
 const canvas = document.querySelector("#board");
 const moveStatus = document.querySelector("#move-status");
+const feedback = document.querySelector("#player-feedback");
 const levelLabel = document.querySelector("#level");
 const hearts = document.querySelector("#hearts");
 const timer = document.querySelector("#timer");
@@ -104,6 +106,20 @@ function showOutcome(status) {
   if (!dialog.open) dialog.showModal();
 }
 
+function clearFeedback() {
+  delete feedback.dataset.effect;
+  feedback.textContent = "";
+}
+
+function showFeedback(type) {
+  feedback.textContent = feedbackMessages[type];
+  feedback.dataset.effect = type;
+}
+
+feedback.addEventListener("animationend", (event) => {
+  if (event.animationName === "feedback-fade") clearFeedback();
+});
+
 async function start() {
   const levels = await loadLevels();
   let levelIndex = 0;
@@ -117,6 +133,7 @@ async function start() {
   let lastTick;
   let frameId;
   let highlightedArrowId = null;
+  let recordSelection;
 
   function draw() {
     if (game.hidden) return;
@@ -263,6 +280,8 @@ async function start() {
   function restart() {
     cancelAnimationFrame(frameId);
     resetInput();
+    clearFeedback();
+    recordSelection = createFeedbackTracker();
     state = createGameState(levels[levelIndex]);
     exits = [];
     ripples = [];
@@ -305,7 +324,10 @@ async function start() {
       const group = moveGroup(previous, arrowId);
       state = moveArrow(state, arrowId);
 
-      if (state.hearts < previous.hearts) {
+      const blocked = state.hearts < previous.hearts;
+      const effect = recordSelection(!blocked, playTime - ENTRANCE_DURATION);
+      if (effect) showFeedback(effect);
+      if (blocked) {
         for (const arrow of group) blockedUntil.set(arrow.id, playTime + BLOCKED_DURATION);
         draw();
         updateHud(state);
@@ -361,6 +383,7 @@ async function start() {
   });
   document.querySelector("#to-menu").addEventListener("click", () => {
     pauseMenu.close();
+    clearFeedback();
     game.hidden = true;
     mainMenu.hidden = false;
     menuResume.textContent = `Resume · ${levelLabel.textContent}`;

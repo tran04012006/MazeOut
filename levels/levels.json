@@ -257,7 +257,7 @@
           [3, 4],
           [4, 4]
         ],
-        "bombCountdown": 8
+        "bombCountdown": 5
       },
       {
         "id": "e",
@@ -705,7 +705,7 @@
           [8, 7],
           [7, 7]
         ],
-        "bombCountdown": 13
+        "bombCountdown": 7
       },
       {
         "id": "g",
@@ -758,7 +758,7 @@
           [7, 5],
           [7, 4]
         ],
-        "bombCountdown": 15
+        "bombCountdown": 6
       },
       {
         "id": "k",
