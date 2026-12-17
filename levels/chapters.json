@@ -1,0 +1,26 @@
+[
+  {
+    "id": "classic",
+    "name": "Classic",
+    "levelFile": "levels.json",
+    "theme": {
+      "paper": "#eff7f6",
+      "ink": "#183342",
+      "accent": "#07877a"
+    }
+  },
+  {
+    "id": "tet",
+    "name": "Tết",
+    "theme": {
+      "paper": "#941e2b",
+      "ink": "#fff4db",
+      "accent": "#ffcf65"
+    },
+    "greeting": "Chúc mừng năm mới!",
+    "nextScreen": {
+      "id": "fortune-drawing",
+      "name": "Fortune drawing"
+    }
+  }
+]

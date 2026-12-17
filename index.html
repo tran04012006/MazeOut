@@ -253,8 +253,21 @@
     <section id="main-menu" hidden aria-label="Main menu">
       <h1>Maze<span>Out</span></h1>
       <button type="button" id="menu-resume" class="primary">Resume</button>
+      <button type="button" id="menu-chapter" hidden></button>
       <button type="button" id="new-game">New game</button>
     </section>
+    <dialog id="chapter-intro" aria-labelledby="chapter-title" aria-describedby="chapter-greeting chapter-next">
+      <div class="chapter-content">
+        <p id="chapter-complete"></p>
+        <h2 id="chapter-title" lang="vi"></h2>
+        <p id="chapter-greeting" lang="vi"></p>
+        <p id="chapter-next"></p>
+        <div class="actions">
+          <button type="button" id="chapter-menu" autofocus>Main menu</button>
+          <button type="button" id="chapter-replay"></button>
+        </div>
+      </div>
+    </dialog>
     <dialog
       id="outcome"
       aria-labelledby="outcome-title"

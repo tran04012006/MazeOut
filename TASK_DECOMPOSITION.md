@@ -48,6 +48,11 @@
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
 - [x] Implement next level
 - [x] Implement final completion state
+- [x] Configure Classic and Tết chapters, themes and the future fortune screen destination
+- [x] Finish the victory burst before fading into the chapter introduction
+- [ ] Unlock Tết after Center Release (Level 5). Classic currently loads all nine entries in `levels.json`, delaying the unlock until Level 9.
+- [x] Preserve chapter access and paused Classic progress when returning from the introduction
+- [ ] Add a regression test for the Classic chapter boundary at Center Release with all four Tết boards present
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
@@ -85,10 +90,19 @@
 - [x] Test solvable and unsolvable configurations
 
 ## Phase 9 — Level Design
-- [x] Create five original levels in the Open Lanes style
-- [x] Increase difficulty progressively (5, 8, 16, 18 and 21 arrows with dependency depths of 1, 2, 5, 6 and 8)
+- [x] Create five original Classic levels in the Open Lanes style
+- [x] Increase Classic difficulty progressively (5, 8, 16, 18 and 21 arrows with dependency depths of 1, 2, 5, 6 and 9)
 - [x] Introduce bombs in Crossing Lanes, teach paired exits in Soulmate Connection and combine both mechanics in Center Release
-- [x] Verify adding a sixth level without code changes (loaded a sixth JSON entry in memory and confirmed game completion after its last exit)
+- [x] Verify that adding levels beyond the first five requires only JSON changes for loading and solving
+- [x] Add four Tết boards to `levels/levels.json` and validate their cells, head directions, bomb timers and Soulmate pairs
+- [x] Check starting moves, dependency depth and full solutions using the gameplay rules. Each Soulmate pair counts as one move.
+
+| Level | Board | Arrows | Starting moves | Depth | Solution moves | Time limit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 6 · Tài Lộc | 19 × 19 | 22 | 13 | 3 | 22 | 200 s |
+| 7 · May Mắn | 27 × 28 | 38 | 15 | 5 | 38 | 210 s |
+| 8 · Nhân Duyên | 21 × 18 | 24 | 10 | 4 | 21 | 220 s |
+| 9 · Thành Công | 21 × 20 | 27 | 11 | 6 | 27 | 240 s |
 
 ## Phase 10 — Testing
 - [x] Verify startup module imports and initialize Open Lanes with five arrows
@@ -96,7 +110,8 @@
 - [ ] Test restart consistency
 - [ ] Test desktop and mobile layouts
 - [ ] Test rapid input
-- [ ] Test all five levels
+- [x] Validate all nine levels and replay solver solutions with Node.js
+- [ ] Manually play all five Classic levels and four Tết levels on desktop and mobile
 
 ## Phase 11 — Deployment
 - [ ] Prepare GitHub Pages

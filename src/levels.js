@@ -12,8 +12,8 @@ export function nextArrowIntroduction(arrows, introducedTypes) {
   return null;
 }
 
-export async function loadLevels() {
-  const response = await fetch(new URL("../levels/levels.json", import.meta.url));
+export async function loadLevels(file = "levels.json") {
+  const response = await fetch(new URL(`../levels/${file}`, import.meta.url));
   if (!response.ok) {
     throw new Error(`Failed to load levels (HTTP ${response.status})`);
   }
@@ -21,6 +21,27 @@ export async function loadLevels() {
   const levels = await response.json();
   validateLevels(levels);
   return levels;
+}
+
+export async function loadChapters() {
+  const response = await fetch(new URL("../levels/chapters.json", import.meta.url));
+  if (!response.ok) throw new Error(`Failed to load chapters (HTTP ${response.status})`);
+  const chapters = await response.json();
+  if (!Array.isArray(chapters) || !chapters[0]?.levelFile) {
+    throw new Error("The first chapter requires a level file");
+  }
+  const ids = new Set();
+  for (const chapter of chapters) {
+    validateId(chapter?.id, ids, "Chapter");
+    if (!chapter.name || !chapter.theme?.paper || !chapter.theme.ink || !chapter.theme.accent) {
+      throw new Error(`Chapter "${chapter.id}" requires a name and theme`);
+    }
+    if (chapter !== chapters[0] &&
+        (!chapter.greeting || !chapter.nextScreen?.id || !chapter.nextScreen.name)) {
+      throw new Error(`Chapter "${chapter.id}" requires a greeting and a destination`);
+    }
+  }
+  return chapters;
 }
 
 function validateId(id, seen, label) {

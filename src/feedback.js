@@ -1,5 +1,5 @@
 const defaults = {
-  streakLength: 5,
+  streakLength: 8,
   streakWindowMs: 5000,
   comebackMs: 10000,
   mistakeLimit: 2,

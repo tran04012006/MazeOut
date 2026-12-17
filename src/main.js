@@ -8,10 +8,11 @@ import {
   moveGroup,
   pauseGame,
 } from "./game.js";
+import { createChapterProgress } from "./chapters.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
-import { loadLevels, nextArrowIntroduction } from "./levels.js";
+import { loadChapters, loadLevels, nextArrowIntroduction } from "./levels.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -35,6 +36,10 @@ const game = document.querySelector("main");
 const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
+const menuChapter = document.querySelector("#menu-chapter");
+const chapterIntro = document.querySelector("#chapter-intro");
+const chapterReplay = document.querySelector("#chapter-replay");
+const newGame = document.querySelector("#new-game");
 const introduction = document.querySelector("#arrow-introduction");
 
 const arrowLessons = {
@@ -120,8 +125,18 @@ feedback.addEventListener("animationend", (event) => {
   if (event.animationName === "feedback-fade") clearFeedback();
 });
 
+function applyTheme(element, theme) {
+  for (const [name, color] of Object.entries(theme)) {
+    element.style.setProperty(`--${name}`, color);
+  }
+}
+
 async function start() {
-  const levels = await loadLevels();
+  const chapters = await loadChapters();
+  const chapter = chapters[0];
+  const levels = await loadLevels(chapter.levelFile);
+  const chapterProgress = createChapterProgress(chapters);
+  applyTheme(document.documentElement, chapter.theme);
   let levelIndex = 0;
   let state;
   let exits = [];
@@ -152,7 +167,21 @@ async function start() {
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
+  function showChapterIntro(next) {
+    clearFeedback();
+    applyTheme(chapterIntro, next.theme);
+    document.querySelector("#chapter-complete").textContent = `${chapter.name} complete`;
+    document.querySelector("#chapter-title").textContent = next.name;
+    document.querySelector("#chapter-greeting").textContent = next.greeting;
+    chapterIntro.dataset.nextScreen = next.nextScreen.id;
+    document.querySelector("#chapter-next").textContent = `${next.nextScreen.name} is coming soon.`;
+    chapterReplay.hidden = state.status !== "GameCompleted";
+    chapterReplay.textContent = `Replay ${levelLabel.textContent}`;
+    chapterIntro.showModal();
+  }
+
   function playVictoryAnimation() {
+    const nextChapter = chapterProgress.complete(chapter, state.status);
     const startedAt = performance.now();
     function frame(now) {
       const progress = Math.min(1, (now - startedAt) / VICTORY_DURATION);
@@ -162,7 +191,8 @@ async function start() {
         frameId = requestAnimationFrame(frame);
         return;
       }
-      showOutcome(state.status);
+      if (nextChapter) showChapterIntro(nextChapter);
+      else showOutcome(state.status);
     }
     frameId = requestAnimationFrame(frame);
   }
@@ -381,16 +411,38 @@ async function start() {
     event.preventDefault();
     resumePausedGame();
   });
-  document.querySelector("#to-menu").addEventListener("click", () => {
+  function showMainMenu() {
     pauseMenu.close();
+    chapterIntro.close();
     clearFeedback();
     game.hidden = true;
     mainMenu.hidden = false;
-    menuResume.textContent = `Resume · ${levelLabel.textContent}`;
+    const completed = state.status === "GameCompleted";
+    menuResume.textContent = `${completed ? "Replay" : "Resume"} · ${levelLabel.textContent}`;
+    menuChapter.hidden = chapterProgress.unlocked === chapter;
+    menuChapter.textContent = `${chapterProgress.unlocked.name} chapter`;
+    newGame.textContent = `New game · ${chapter.name}`;
     menuResume.focus();
+  }
+
+  document.querySelector("#to-menu").addEventListener("click", showMainMenu);
+  document.querySelector("#chapter-menu").addEventListener("click", showMainMenu);
+  chapterIntro.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    showMainMenu();
   });
-  menuResume.addEventListener("click", resumePausedGame);
-  document.querySelector("#new-game").addEventListener("click", () => {
+  chapterReplay.addEventListener("click", () => {
+    chapterIntro.close();
+    restart();
+  });
+  menuChapter.addEventListener("click", () => {
+    if (chapterProgress.unlocked !== chapter) showChapterIntro(chapterProgress.unlocked);
+  });
+  menuResume.addEventListener("click", () => {
+    if (state.status === "GameCompleted") restart();
+    else resumePausedGame();
+  });
+  newGame.addEventListener("click", () => {
     levelIndex = 0;
     restart();
   });
