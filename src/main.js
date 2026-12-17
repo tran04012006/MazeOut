@@ -37,8 +37,8 @@ const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
 const menuChapter = document.querySelector("#menu-chapter");
-const chapterIntro = document.querySelector("#chapter-intro");
-const chapterReplay = document.querySelector("#chapter-replay");
+const fortuneRoom = document.querySelector("#fortune-room");
+const deck = document.querySelector("#fortune-cards");
 const newGame = document.querySelector("#new-game");
 const introduction = document.querySelector("#arrow-introduction");
 
@@ -134,7 +134,7 @@ function applyTheme(element, theme) {
 async function start() {
   const chapters = await loadChapters();
   const [chapter, tet] = chapters;
-  const { classic: levels } = splitChapterLevels(await loadLevels(chapter.levelFile), tet.cards);
+  const { classic: levels, fortunes } = splitChapterLevels(await loadLevels(chapter.levelFile), tet.cards);
   const chapterProgress = createChapterProgress(chapters);
   applyTheme(document.documentElement, chapter.theme);
   let levelIndex = 0;
@@ -152,6 +152,10 @@ async function start() {
 
   function draw() {
     if (game.hidden) return;
+    if (document.body.classList.contains("choosing-card")) {
+      renderBoard(canvas, fortunes[0].level);
+      return;
+    }
     const entranceProgress = Math.min(1, playTime / ENTRANCE_DURATION);
     renderBoard(
       canvas,
@@ -167,16 +171,27 @@ async function start() {
       drawRipples(canvas.getContext("2d"), ripples, performance.now());
   }
 
-  function showChapterIntro(next) {
+  function openRoom() {
     clearFeedback();
-    applyTheme(chapterIntro, next.theme);
-    document.querySelector("#chapter-complete").textContent = `${chapter.name} complete`;
-    document.querySelector("#chapter-title").textContent = next.name;
-    document.querySelector("#chapter-greeting").textContent = next.greeting;
-    document.querySelector("#chapter-next").textContent = next.cards.map((card) => card.name).join(" · ");
-    chapterReplay.hidden = state.status !== "GameCompleted";
-    chapterReplay.textContent = `Replay ${levelLabel.textContent}`;
-    chapterIntro.showModal();
+    mainMenu.hidden = true;
+    game.hidden = false;
+    document.body.classList.add("in-tet", "choosing-card");
+    fortuneRoom.hidden = false;
+    applyTheme(fortuneRoom, tet.theme);
+    document.querySelector("#tet-title").textContent = tet.name;
+    document.querySelector("#teller-speech").textContent = tet.greeting;
+    document.querySelector("#chapter-menu").focus();
+    draw();
+  }
+
+  for (const [index, card] of fortunes.entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "fortune-card";
+    button.disabled = true;
+    button.setAttribute("aria-label", `Lá bài ${index + 1}`);
+    button.dataset.level = card.levelId;
+    deck.append(button);
   }
 
   function playVictoryAnimation() {
@@ -190,7 +205,7 @@ async function start() {
         frameId = requestAnimationFrame(frame);
         return;
       }
-      if (nextChapter) showChapterIntro(nextChapter);
+      if (nextChapter) openRoom();
       else showOutcome(state.status);
     }
     frameId = requestAnimationFrame(frame);
@@ -412,7 +427,8 @@ async function start() {
   });
   function showMainMenu() {
     pauseMenu.close();
-    chapterIntro.close();
+    document.body.classList.remove("in-tet", "choosing-card");
+    fortuneRoom.hidden = true;
     clearFeedback();
     game.hidden = true;
     mainMenu.hidden = false;
@@ -426,16 +442,8 @@ async function start() {
 
   document.querySelector("#to-menu").addEventListener("click", showMainMenu);
   document.querySelector("#chapter-menu").addEventListener("click", showMainMenu);
-  chapterIntro.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    showMainMenu();
-  });
-  chapterReplay.addEventListener("click", () => {
-    chapterIntro.close();
-    restart();
-  });
   menuChapter.addEventListener("click", () => {
-    if (chapterProgress.unlocked !== chapter) showChapterIntro(chapterProgress.unlocked);
+    if (chapterProgress.unlocked !== chapter) openRoom();
   });
   menuResume.addEventListener("click", () => {
     if (state.status === "GameCompleted") restart();

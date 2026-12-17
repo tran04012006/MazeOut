@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MazeOut</title>
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./tet.css" />
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
     <main>
       <header>
         <h1>Maze<span>Out</span></h1>
+        <div id="tet-nav">
+          <span id="tet-title"></span>
+          <button type="button" id="chapter-menu">Main menu</button>
+        </div>
         <div class="hud">
           <span id="level"></span>
           <span class="clock">
@@ -256,18 +261,11 @@
       <button type="button" id="menu-chapter" hidden></button>
       <button type="button" id="new-game">New game</button>
     </section>
-    <dialog id="chapter-intro" aria-labelledby="chapter-title" aria-describedby="chapter-greeting chapter-next">
-      <div class="chapter-content">
-        <p id="chapter-complete"></p>
-        <h2 id="chapter-title" lang="vi"></h2>
-        <p id="chapter-greeting" lang="vi"></p>
-        <p id="chapter-next"></p>
-        <div class="actions">
-          <button type="button" id="chapter-menu" autofocus>Main menu</button>
-          <button type="button" id="chapter-replay"></button>
-        </div>
-      </div>
-    </dialog>
+    <aside id="fortune-room" lang="vi" aria-label="Thầy bói ngày Tết" hidden>
+      <p id="teller-speech" role="status"></p>
+      <div id="teller" aria-hidden="true"></div>
+      <div id="fortune-cards" role="group" aria-label="Chọn lá bài"></div>
+    </aside>
     <dialog
       id="outcome"
       aria-labelledby="outcome-title"

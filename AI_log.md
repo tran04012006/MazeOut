@@ -35,3 +35,4 @@
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 | --- | --- | --- | --- |
 | Phân chương | Codex | Tách bốn màn theo ID lá bài, kiểm tra mốc mở Tết sau Center Release và chạy lại lời giải cả chín màn. | — |
+| Căn phòng Tết | Codex, imagegen tích hợp | Tạo năm lớp ảnh trong `assets/tet/` theo ảnh mẫu. Mô tả tạo ảnh gồm phòng gỗ có đèn lồng và mai vàng, mặt bàn gỗ ngang, thảm giấy viền đỏ, lưng bài hoa mai và bốn tư thế bé áo dài xanh cầm quạt trên nền trong suốt. Ghép các lớp quanh Canvas sau hiệu ứng chiến thắng. | — |

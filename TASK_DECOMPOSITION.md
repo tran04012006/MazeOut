@@ -52,7 +52,7 @@
 
 ### Tết fortune teller
 - [x] Separate Classic from the four Tết card levels, unlock after Center Release and regression-test the boundary and solutions.
-- [ ] Replace the drawing preview with a layered responsive room, flat playmat and victory transition.
+- [x] Replace the drawing preview with a layered responsive room, flat playmat and victory transition.
 - [ ] Connect the card flip, selection lock, tutorials, pause, replay, defeat and saved progress to the existing game.
 - [ ] Animate the teller's four states with configurable typewritten dialogue, blessings and a saved festive finale.
 
