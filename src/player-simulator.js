@@ -49,6 +49,50 @@ export function analyzeProfileTimePressure(level) {
   return results;
 }
 
+export function analyzeBombPressure(level, secondsPerMove = 2, targetPressure = 0.75) {
+  if (!Number.isFinite(targetPressure) || targetPressure <= 0 || targetPressure >= 1) {
+    throw new RangeError("Target bomb pressure must be greater than 0 and less than 1");
+  }
+
+  let state = createGameState(level);
+  const bombCount = state.arrows.filter((arrow) => arrow.bombCountdown !== undefined).length;
+  const bombs = [];
+  let moves = 0;
+
+  // Keep original deadlines fixed even when the estimated schedule runs late.
+  while (state.arrows.length) {
+    const selected = chooseBombPriorityMove(state);
+    if (selected === null) break;
+
+    const arrow = state.arrows.find((item) => item.id === selected);
+    moves++;
+    if (arrow.bombCountdown !== undefined) {
+      const deadline = arrow.bombCountdown;
+      const disarmTime = moves * secondsPerMove;
+      bombs.push({
+        id: arrow.id,
+        deadline,
+        disarmTime,
+        recommendedCountdown: Math.ceil(disarmTime / targetPressure),
+        pressure: disarmTime / deadline,
+        slack: deadline - disarmTime,
+        missedDeadline: disarmTime >= deadline,
+      });
+    }
+    state = moveArrow(state, selected);
+  }
+
+  return {
+    bombCount,
+    solvable: state.arrows.length === 0,
+    bombs,
+    unresolvedBombs: bombCount - bombs.length,
+    missedBombs: bombs.filter((bomb) => bomb.missedDeadline).length,
+    maxBombPressure: bombs.length ? Math.max(...bombs.map((bomb) => bomb.pressure)) : null,
+    minimumSlack: bombs.length ? Math.min(...bombs.map((bomb) => bomb.slack)) : null,
+  };
+}
+
 export function simulatePlayer(level, profile, random = Math.random) {
   let state = createGameState(level);
   let moves = 0;

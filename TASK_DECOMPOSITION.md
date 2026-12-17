@@ -77,6 +77,70 @@
   - Support both LevelCompleted and GameCompleted
 - [x] Remove the Normal, Bomb and Soulmate tutorials and start the level entrance directly.
 
+### Sound Manager
+
+#### 1. Prepare Audio Assets
+
+- [ ] Create `assets/audio/music/`.
+- [ ] Create `assets/audio/sfx/`.
+
+**Background Music — assets/audio/music/**
+- [x] `classic.mp3`
+
+**Gameplay Sound Effects — assets/audio/sfx/**
+- [ ] `button-click.wav`
+- [ ] `arrow-exit.wav`
+- [ ] `arrow-blocked.wav`
+- [ ] `soulmate-exit.wav`
+- [ ] `bomb-tick.wav`
+- [ ] `bomb-explosion.wav`
+- [ ] `heart-lost.wav`
+- [ ] `time-warning.wav`
+- [x] `level-win.wav`
+- [ ] `level-lose.wav`
+- [ ] `level-start.wav`
+
+#### 2. Sound Manager Implementation
+
+- [ ] Create `src/sound-manager.js`.
+- [ ] Preload audio assets.
+- [ ] Unlock audio after first user interaction.
+- [ ] Implement BGM playback and looping.
+- [ ] Implement SFX playback.
+- [ ] Implement music transitions.
+- [ ] Prevent excessive overlapping sound effects.
+
+#### 3. Audio Integration
+
+- [ ] Integrate UI sound effects.
+- [ ] Integrate normal arrow sound effects.
+- [ ] Integrate Soulmate arrow sound effects.
+- [ ] Integrate bomb countdown and explosion sounds.
+- [ ] Integrate heart loss and time warning sounds.
+- [ ] Integrate level start, win and lose sounds.
+- [ ] Integrate Classic background music.
+- [ ] Integrate Tết background music.
+- [ ] Integrate card flip and flight sounds.
+- [ ] Integrate fortune teller sounds.
+- [ ] Integrate Tài Lộc coin sound effects.
+
+#### 4. Audio Settings
+
+- [ ] Implement BGM volume control.
+- [ ] Implement SFX volume control.
+- [ ] Implement mute and unmute.
+- [ ] Save audio preferences using localStorage.
+- [ ] Restore audio preferences on page reload.
+
+#### 5. Testing
+
+- [ ] Verify all audio asset paths.
+- [ ] Verify music transitions between chapters.
+- [ ] Verify restart and pause audio behavior.
+- [ ] Verify concurrent arrow sound effects.
+- [ ] Verify audio settings persistence.
+- [ ] Verify desktop and mobile audio behavior.
+
 ## Phase 8 — Level Solver
 - [x] Implement solvability checker
 - [x] Reuse existing game rules
@@ -112,6 +176,17 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 - [x] Support Soulmate arrow pairs.
 - [x] Detect unsolvable levels.
 - [x] Write unit tests for difficulty analysis.
+
+### Bomb Pressure Analyzer
+- [x] Analyze bomb disarm order.
+- [x] Estimate bomb disarm time.
+- [x] Calculate bomb pressure and slack.
+- [x] Detect missed bomb deadlines.
+- [x] Recommend whole-second countdowns using a configurable target pressure (75% by default).
+- [x] Report current and suggested countdowns per bomb without modifying level data.
+- [x] Apply the approved countdowns to all 11 bombs in Crossing Lanes, Center Release and Thành Công.
+- [x] Integrate metrics into the level report.
+- [x] Add unit tests.
 
 ## Phase 9 — Level Design
 - [x] Create five original Classic levels in the Open Lanes style

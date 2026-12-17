@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  analyzeBombPressure,
   analyzeProfileTimePressure,
   estimateTimePressure,
   recommendTimeLimit,
@@ -17,6 +18,67 @@ const level = {
 };
 const steady = { secondsPerMove: 2, mistakeRate: 0 };
 const midpoint = () => 0.5;
+
+test("bomb-free levels have no pressure or slack", () => {
+  assert.deepEqual(analyzeBombPressure(level), {
+    bombCount: 0, solvable: true, bombs: [], unresolvedBombs: 0,
+    missedBombs: 0, maxBombPressure: null, minimumSlack: null,
+  });
+});
+
+test("bomb timing includes blockers and counts an exact deadline as missed", () => {
+  const timed = structuredClone(level);
+  timed.height = 2;
+  timed.arrows[0].bombCountdown = 4;
+  timed.arrows.unshift({ id: "later", direction: "down", cells: [[0, 1]], bombCountdown: 5 });
+  const original = structuredClone(timed);
+  assert.deepEqual(analyzeBombPressure(timed), {
+    bombCount: 2,
+    solvable: true,
+    bombs: [
+      { id: "a", deadline: 4, disarmTime: 4, recommendedCountdown: 6, pressure: 1, slack: 0, missedDeadline: true },
+      { id: "later", deadline: 5, disarmTime: 6, recommendedCountdown: 8, pressure: 1.2, slack: -1, missedDeadline: true },
+    ],
+    unresolvedBombs: 0,
+    missedBombs: 2,
+    maxBombPressure: 1.2,
+    minimumSlack: -1,
+  });
+  const faster = analyzeBombPressure(timed, 1);
+  assert.equal(faster.missedBombs, 0);
+  assert.equal(faster.minimumSlack, 2);
+  assert.equal(faster.maxBombPressure, 0.6);
+  assert.deepEqual(timed, original);
+});
+
+test("bomb countdown suggestions use the target pressure without changing deadlines", () => {
+  const timed = structuredClone(level);
+  timed.arrows[0].bombCountdown = 10;
+  const [bomb] = analyzeBombPressure(timed, 6).bombs;
+  assert.equal(bomb.disarmTime, 12);
+  assert.equal(bomb.recommendedCountdown, 16);
+  const [custom] = analyzeBombPressure(timed, 6, 0.7).bombs;
+  assert.equal(custom.recommendedCountdown, 18);
+  assert.equal(custom.deadline, 10);
+  assert.equal(custom.pressure, 1.2);
+  assert.equal(timed.arrows[0].bombCountdown, 10);
+});
+
+test("bomb pressure targets must be finite numbers strictly between zero and one", () => {
+  for (const target of [-0.1, 0, 1, 1.1, NaN, Infinity, "0.75"]) {
+    assert.throws(() => analyzeBombPressure(level, 2, target), RangeError);
+  }
+});
+
+test("deadlocked bombs are unresolved and excluded from missed deadlines", () => {
+  const blocked = structuredClone(level);
+  blocked.arrows[0].bombCountdown = 1;
+  blocked.arrows[1].direction = "left";
+  assert.deepEqual(analyzeBombPressure(blocked), {
+    bombCount: 1, solvable: false, bombs: [], unresolvedBombs: 1,
+    missedBombs: 0, maxBombPressure: null, minimumSlack: null,
+  });
+});
 
 test("pressure includes the final exit and can exceed the time limit", () => {
   assert.deepEqual(estimateTimePressure(level), {

@@ -257,7 +257,7 @@
           [3, 4],
           [4, 4]
         ],
-        "bombCountdown": 5
+        "bombCountdown": 11
       },
       {
         "id": "e",
@@ -317,7 +317,7 @@
           [8, 0],
           [9, 0]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 6
       },
       {
         "id": "j",
@@ -682,7 +682,7 @@
           [9, 4],
           [9, 3]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 8
       },
       {
         "id": "e",
@@ -705,7 +705,7 @@
           [8, 7],
           [7, 7]
         ],
-        "bombCountdown": 7
+        "bombCountdown": 22
       },
       {
         "id": "g",
@@ -758,7 +758,7 @@
           [7, 5],
           [7, 4]
         ],
-        "bombCountdown": 6
+        "bombCountdown": 19
       },
       {
         "id": "k",
@@ -2269,7 +2269,7 @@
           [10, 12],
           [10, 13]
         ],
-        "bombCountdown": 2
+        "bombCountdown": 3
       },
       {
         "id": "a02",
@@ -2319,7 +2319,7 @@
           [10, 0],
           [11, 0]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 6
       },
       {
         "id": "a05",
@@ -2389,7 +2389,7 @@
           [10, 14],
           [9, 14]
         ],
-        "bombCountdown": 12
+        "bombCountdown": 32
       },
       {
         "id": "a09",
@@ -2424,7 +2424,7 @@
           [4, 5],
           [4, 6]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 8
       },
       {
         "id": "a11",
@@ -2561,7 +2561,7 @@
           [7, 3],
           [7, 2]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 24
       },
       {
         "id": "a20",
@@ -2616,7 +2616,7 @@
           [11, 5],
           [11, 6]
         ],
-        "bombCountdown": 10
+        "bombCountdown": 43
       },
       {
         "id": "a23",
