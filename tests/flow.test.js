@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createWallet } from "../src/coins.js";
 import {
   advanceTime,
   continueGame,
@@ -127,4 +128,86 @@ test("completion requires a cleared, active board and distinguishes the final le
     assert.equal(advanceTime(won, 20), won);
     assert.equal(continueGame(won), won);
   }
+});
+
+function winRound(hasNext = true) {
+  const state = createGameState({ ...level, arrows: [level.arrows[0]] });
+  return finishLevel(moveArrow(state, "a"), hasNext);
+}
+
+test("each completed round earns ten coins once, including replays and chapter wins", () => {
+  const wallet = createWallet({});
+  const state = createGameState(level);
+  assert.equal(wallet.reward(state), false);
+  assert.equal(wallet.reward(pauseGame(state)), false);
+  assert.equal(wallet.reward(advanceTime(state, 10)), false);
+  assert.equal(wallet.balance, 0);
+  const won = winRound();
+  assert.equal(wallet.reward(won), true);
+  assert.equal(wallet.reward(won), false);
+  assert.equal(wallet.balance, 10);
+  wallet.reward(winRound());
+  wallet.reward(winRound(false));
+  assert.equal(wallet.balance, 30);
+});
+
+for (const key of ["freezes", "hints"]) {
+  test(`paid ${key} survive reload, are used last and cost twenty only once`, () => {
+    const data = new Map();
+    const storage = {
+      getItem: (key) => data.get(key),
+      setItem: (key, value) => data.set(key, value),
+    };
+    const wallet = createWallet(storage);
+    const start = createGameState(level);
+    const empty = { ...start, [key]: 0 };
+    wallet.reward(winRound());
+    assert.equal(wallet.useOrBuy(empty, key), empty);
+    assert.equal(wallet.balance, 10);
+    assert.equal(wallet.count(empty, key), 0);
+    wallet.reward(winRound());
+    wallet.reward(winRound());
+    wallet.reward(winRound());
+    wallet.useOrBuy(pauseGame(empty), key);
+    assert.equal(wallet.balance, 40);
+    assert.equal(wallet.useOrBuy(empty, key), empty);
+    assert.equal(wallet.balance, 20);
+    assert.equal(wallet.count(empty, key), 1);
+
+    const restored = createWallet(storage);
+    assert.equal(restored.balance, 20);
+    assert.equal(restored.count(start, key), start[key] + 1);
+    const free = restored.useOrBuy(start, key);
+    assert.equal(free[key], start[key] - 1);
+    assert.equal(restored.count(empty, key), 1);
+    const paid = restored.useOrBuy(empty, key);
+    assert.equal(paid[key], 0);
+    assert.equal(paid.frozenFor, free.frozenFor);
+    assert.equal(paid.hintId, free.hintId);
+    assert.equal(restored.useOrBuy(paid, key), paid);
+    assert.equal(restored.balance, 20);
+    assert.equal(createWallet(storage).count(empty, key), 0);
+  });
+}
+
+test("a failed hint keeps the paid charge even when storage is unavailable", () => {
+  const wallet = createWallet({
+    getItem() { return "invalid json"; },
+    setItem() { throw new Error("blocked"); },
+  });
+  assert.equal(wallet.balance, 0);
+  wallet.reward(winRound());
+  wallet.reward(winRound());
+  const state = createGameState({
+    ...level,
+    arrows: [
+      { arrowId: "a", direction: "right", cells: [[0, 0]] },
+      { arrowId: "b", direction: "left", cells: [[1, 0]] },
+    ],
+  });
+  const empty = { ...state, hints: 0 };
+  wallet.useOrBuy(empty, "hints");
+  assert.equal(wallet.balance, 0);
+  assert.equal(wallet.useOrBuy(empty, "hints"), empty);
+  assert.equal(wallet.count(empty, "hints"), 1);
 });

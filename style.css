@@ -484,6 +484,62 @@ h2 {
   }
 }
 
+#wallet {
+  position: fixed;
+  top: max(0.65rem, env(safe-area-inset-top));
+  right: max(0.85rem, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.75em 0.3em 0.35em;
+  border: 2px solid #eda435;
+  border-radius: 2em;
+  background: linear-gradient(#fffcef, #ffedb3);
+  color: #713706;
+  box-shadow: 0 3px 0 #b56819, 0 5px 12px #70370025;
+  font-size: clamp(0.875rem, 2.3vmin, 1.2rem);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#coin-balance {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.coin {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.1em solid #dd8213;
+  background: linear-gradient(135deg, #fff9a8, #ffc324 60%, #f89b12);
+  box-shadow: inset 0 0 0 0.1em #ffeb75, 0 0.1em 0 #b45b0c;
+}
+
+.coin::before {
+  content: "";
+  width: 42%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border-radius: 20%;
+  background: #e78b10;
+  box-shadow: 1px 1px #fff8a0;
+}
+
+.flying-coin {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 6;
+  pointer-events: none;
+  font-size: clamp(1.1rem, 3.2vmin, 1.7rem);
+  filter: drop-shadow(0 0 6px #ffbb22);
+}
+
 #boosters {
   position: fixed;
   right: 1rem;
@@ -517,6 +573,24 @@ main[hidden] + #boosters,
   color: white;
 }
 
+#boosters .for-sale b {
+  background: #ffda66;
+  color: #683100;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem), (max-height: 30rem) {
+  #wallet {
+    top: max(0.25rem, env(safe-area-inset-top));
+    right: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .coin-unit {
+    display: none;
+  }
+}
+
 .clock.frozen {
   background: #e2f3ff !important;
   border-color: #2b8fd6 !important;
@@ -533,7 +607,7 @@ main[hidden] + #boosters,
   }
 
   #boosters button {
-    padding-inline: clamp(0.4rem, 4vw - 0.4rem, 1rem);
-    font-size: min(1rem, 4.3vw);
+    padding-inline: clamp(0.35rem, 4vw - 0.55rem, 1rem);
+    font-size: min(1rem, 3.9vw);
   }
 }

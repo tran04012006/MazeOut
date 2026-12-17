@@ -31,6 +31,11 @@
 - [x] Add two 10-second freezes per round for the level timer and bomb countdowns.
 - [x] Add three hints per round using legal exits, including Soulmate pairs.
 - [x] Show booster controls and remaining uses, and test timing, availability and hint clearing.
+- [x] Award 10 coins once per win in Classic and Tết, including replays.
+- [x] Sell one freeze or hint for 20 coins when depleted, then activate it on the next press.
+- [x] Save the shared balance and unused purchases locally and spend free charges first.
+- [x] Animate coin transfers and balance changes, respecting reduced motion.
+- [x] Test rewards, duplicate events, purchases, storage failures and reloads.
 
 ## Phase 4 — Canvas Rendering
 - [x] Render the board

@@ -7,10 +7,10 @@ import {
   moveArrow,
   moveGroup,
   pauseGame,
-  useFreeze,
-  useHint,
 } from "./game.js";
 import { createChapterProgress } from "./chapters.js";
+import { BOOSTER_PRICE, createWallet } from "./coins.js";
+import { createCoinDisplay } from "./coinEffects.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
 import { createTetProgress } from "./tetProgress.js";
 import { breakHeart } from "./heartBreak.js";
@@ -64,25 +64,29 @@ const freezeButton = document.querySelector("#freeze");
 const hintButton = document.querySelector("#hint");
 const freezeCount = freezeButton.querySelector("b");
 const hintCount = hintButton.querySelector("b");
+const wallet = createWallet();
+const coinDisplay = createCoinDisplay(
+  document.querySelector("#wallet"),
+  wallet.balance,
+);
+
+function updateBooster(state, key, button, badge, active) {
+  const count = wallet.count(state, key);
+  const buying = !active && count === 0;
+  const disabled = state.status !== "Playing" || !state.arrows.length ||
+    active || (buying && wallet.balance < BOOSTER_PRICE);
+  button.toggleAttribute("disabled", disabled);
+  button.classList.toggle("for-sale", buying);
+  let label = String(count);
+  if (buying) label = `${BOOSTER_PRICE} coin`;
+  else if (key === "freezes" && active) label = `${Math.ceil(state.frozenFor)}s`;
+  if (badge.textContent !== label) badge.textContent = label;
+}
 
 function updateBoosters(state) {
-  const playing = state.status === "Playing";
   const frozen = state.frozenFor > 0;
-  freezeButton.toggleAttribute(
-    "disabled",
-    !playing || frozen || state.freezes === 0,
-  );
-  hintButton.toggleAttribute(
-    "disabled",
-    !playing || state.hintId !== null || state.hints === 0,
-  );
-  const freezeLabel = frozen
-    ? `${Math.ceil(state.frozenFor)}s`
-    : String(state.freezes);
-  if (freezeCount.textContent !== freezeLabel)
-    freezeCount.textContent = freezeLabel;
-  if (hintCount.textContent !== String(state.hints))
-    hintCount.textContent = state.hints;
+  updateBooster(state, "freezes", freezeButton, freezeCount, frozen);
+  updateBooster(state, "hints", hintButton, hintCount, state.hintId !== null);
   timer.parentElement.classList.toggle("frozen", frozen);
 }
 
@@ -284,7 +288,7 @@ async function start() {
     frameId = requestAnimationFrame(frame);
   }
 
-  function pause() {
+  async function pause() {
     cancelAnimationFrame(frameId);
     if (ripples.length) {
       ripples = [];
@@ -298,12 +302,15 @@ async function start() {
       return;
     }
     if (state.status === "LevelCompleted" || state.status === "GameCompleted") {
+      if (!wallet.reward(state)) return;
+      const rewardAnimation = coinDisplay.earn(canvas, wallet.balance);
       if (!classicRound) {
         playVictoryAnimation();
         return;
       }
       tetProgress.finish(state);
       const wish = tetProgress.current.blessing;
+      await rewardAnimation;
       if (tetProgress.finished) {
         leaveTet();
         showTetCompletion(wish);
@@ -509,17 +516,19 @@ async function start() {
     pause();
   });
 
-  function useBooster(action) {
+  function useBooster(key, button) {
     if (!interactiveBoard()) return;
     tick();
     if (state.status !== "Playing") return;
-    state = action(state);
+    const previousBalance = wallet.balance;
+    state = wallet.useOrBuy(state, key);
     updateHud(state);
+    if (wallet.balance < previousBalance) coinDisplay.spend(button, wallet.balance);
     draw();
   }
 
-  freezeButton.addEventListener("click", () => useBooster(useFreeze));
-  hintButton.addEventListener("click", () => useBooster(useHint));
+  freezeButton.addEventListener("click", () => useBooster("freezes", freezeButton));
+  hintButton.addEventListener("click", () => useBooster("hints", hintButton));
   document.querySelector("#resume").addEventListener("click", resumePausedGame);
   pauseMenu.addEventListener("cancel", (event) => {
     event.preventDefault();
