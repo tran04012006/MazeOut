@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level Editor · MazeOut</title>
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#08796d"/>
+        <path d="M8 26V10h8v16h10V10m-5 5 5-5 5 5" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      MazeOut <h1>Level editor</h1>
+    </div>
+    <div class="row">
+      <input hidden type="file" id="file" accept=".json,application/json">
+      <button id="import">Import JSON</button>
+      <details id="export">
+        <summary>Export JSON <span aria-hidden="true">⌄</span></summary>
+        <div class="menu">
+          <button id="single">Current level · object</button>
+          <button id="all">All levels · array</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main>
+    <section class="workspace" aria-label="Board workspace">
+      <div class="toolbar">
+        <div class="row" id="tools">
+          <button id="draw" aria-pressed="true">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 10-10 4 4L7 17H3zM10 6l4 4"/></svg>Draw
+          </button>
+          <button id="select" aria-pressed="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 3 13 6-6 2-2 6z"/></svg>Select
+          </button>
+          <button id="undo" disabled title="Undo last edit">Undo</button>
+        </div>
+        <strong id="score" hidden></strong>
+        <div class="row">
+          <button id="retry" hidden>Retry</button>
+          <button id="play" disabled>▶ Playtest</button>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="board" aria-label="Level grid. Drag from tail to head. Tap an arrow to select it."></canvas>
+      </div>
+      <div class="footer">
+        <span id="message" role="status">Loading levels…</span>
+        <span id="count"></span>
+      </div>
+    </section>
+    <aside>
+      <fieldset id="properties">
+        <div class="row between">
+          <h2>Level</h2>
+          <button id="new">+ New level</button>
+        </div>
+        <select id="levels" aria-label="Choose level"></select>
+        <div class="fields">
+          <label>Level ID<input id="levelId" required></label>
+          <label>Time (s)<input id="timeLimit" type="number" min="0" step="any" required></label>
+          <label>Columns<input id="width" type="number" min="1" required></label>
+          <label>Rows<input id="height" type="number" min="1" required></label>
+        </div>
+      </fieldset>
+      <fieldset id="arrow">
+        <div class="row between">
+          <h2>Arrow <span id="arrowId"></span></h2>
+          <button id="delete" hidden>Delete</button>
+        </div>
+        <p id="empty">Select an arrow to change its direction, add a bomb or link a Soulmate.</p>
+        <div id="options" class="fields" hidden>
+          <label>Direction
+            <select id="direction">
+              <option value="up">↑ Up</option><option value="right">→ Right</option>
+              <option value="down">↓ Down</option><option value="left">← Left</option>
+            </select>
+          </label>
+          <label>Bomb (s)<input id="bomb" type="number" step="any" min="0" placeholder="None"></label>
+          <label class="wide">Soulmate<select id="partner"></select></label>
+        </div>
+      </fieldset>
+      <section class="analysis" aria-label="Level analysis">
+        <div class="row between"><h2>Analysis</h2><strong id="result"></strong></div>
+        <dl>
+          <div><dt>Moves</dt><dd id="moves">–</dd></div>
+          <div><dt>Initial</dt><dd id="initial">–</dd></div>
+          <div><dt>Forced</dt><dd id="forced">–</dd></div>
+          <div><dt>Depth</dt><dd id="depth">–</dd></div>
+        </dl>
+        <p>Based on exit paths. Playtest to check time and bomb pressure.</p>
+      </section>
+    </aside>
+  </main>
+  <script type="module">
+    import { startEditor } from "./editor.js";
+    startEditor();
+  </script>
+</body>
+</html>

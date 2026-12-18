@@ -3,13 +3,13 @@
 ## Phase 0 — Gameplay Analysis
 - [x] Identify core mechanics
 - [x] Document observed rules (pending a playable build or reference material)
-- [x] Create GAME_RULES.md based on Maze out
+- [x] Create [GAME_RULES.md](docs/GAME_RULES.md) based on Maze out
 - [x] Define win and lose conditions
 - [x] Define project scope
 
 ## Phase 1 — Project Setup
 - [x] Initialize repository
-- [x] Create project structure
+- [x] Organize stylesheets in `styles/`, game modules in `src/` and design documents in `docs/`.
 - [x] Configure ES modules
 - [x] Create basic HTML and CSS
 - [x] Configure test command
@@ -79,7 +79,7 @@
 
 ## Phase 4 — Canvas Rendering
 - [x] Render the board
-- [x] Render continuous arrow paths and triangular heads using the [shared board style](LEVEL_DESIGN.md#visual-style-for-every-level)
+- [x] Render continuous arrow paths and triangular heads using the [shared board style](docs/LEVEL_DESIGN.md#visual-style-for-every-level)
 - [x] Support responsive canvas
 - [x] Support high-DPI displays
 
@@ -96,12 +96,12 @@
 - [x] Implement out-of-hearts and timeout dialogs with Continue
 - [x] Implement restart
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
-- [x] Keep a single Resume button in the main menu and continue the paused Classic or Tết level.
+- [x] Use one main menu button to play the first level, resume Classic or Tết, or replay a completed game.
 - [x] Implement next level
 - [x] Implement final completion state
 - [x] Configure Classic and Tết chapters and themes
 - [x] Restore the active chapter and level after reload, starting a fresh attempt and preserving Tết progress.
-- [x] Show the MazeOut logo once per page load and reveal the saved board before enabling input, timers and bombs.
+- [x] Show the main menu after the MazeOut logo on every page load. Start the saved board, timer and bombs only after Play or Resume.
 
 ### Tết chapter
 - [x] Enter Tết directly after the Center Release victory burst without an introduction dialog.
@@ -250,3 +250,34 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 - [ ] Check board centering, touch alignment and Tết level transitions on devices
 - [ ] Test rapid input
 - [x] Validate all nine levels and replay solver solutions with Node.js
+
+## Level Editor
+
+Open `/editor/` relative to the game root, for example `http://localhost:8174/editor/` with `npm run dev`. The editor loads `levels/levels.json` into memory. Export changes before leaving the page.
+
+### Phase 1 — Editor Foundation
+- [x] Create a standalone page in `editor/` with HTML, CSS, Canvas and vanilla ES modules.
+- [x] Keep editable levels, selection, drawing state and undo history separate from gameplay.
+- [x] Configure grid dimensions and reject changes that would clip arrows.
+- [x] Snap drawing and selection to cells using the game's pointer mapping.
+
+### Phase 2 — Arrow Editing
+- [x] Draw from tail to head, fill skipped cells and retrace to shorten the path.
+- [x] Detect direction from the final segment and allow manual changes for single-cell arrows.
+- [x] Select an arrow by any occupied cell.
+- [x] Delete arrows and remove reciprocal Soulmate links.
+- [x] Reject overlapping paths, self-intersections and invalid pairings without losing the previous draft.
+
+### Phase 3 — Level Data Management
+- [x] Import a JSON level object or an array of levels and switch between drafts.
+- [x] Export a single object for insertion into the level list or download the complete array.
+- [x] Configure level ID, dimensions, time limit, Bomb countdowns and Soulmate pairs.
+- [x] Reuse `validateLevels` for imports, populated drafts and exports.
+- [x] Show solvability, move count, initial choices, forced moves and dependency depth using `analyzeLevel`.
+- [x] Playtest a separate copy using the game rules, timers and renderer.
+
+### Editor verification
+- [x] Run Node tests for path editing, validation, paired deletion, playtest timing and JSON round trips.
+- [ ] Verify drawing, selection, resizing and undo with mouse and touch.
+- [ ] Check Bomb and Soulmate playtests, retry and return to the unchanged draft in a browser.
+- [ ] Download and reimport both JSON formats locally and on GitHub Pages.

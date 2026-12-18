@@ -1,4 +1,4 @@
-import { createFortuneTeller } from "../fortune-teller.js";
+import { createFortuneTeller } from "./fortune-teller.js";
 
 const transitions = {
   IDLE: { play: "THINKING", finale: "BLESSING" },
