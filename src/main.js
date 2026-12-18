@@ -594,6 +594,17 @@ async function start() {
   document.querySelector("#to-menu").addEventListener("click", showMainMenu);
   roomMenu.addEventListener("click", showMainMenu);
   menuResume.addEventListener("click", () => {
+    if (!state) {
+      if (position.chapter === tet) {
+        // Keep a paused Classic round for the return from Tết.
+        resetRound();
+        state = pauseGame(state);
+        enterTet();
+      } else {
+        restart();
+      }
+      return;
+    }
     if (classicRound) document.body.classList.add("in-tet");
     if (state.status === "GameCompleted") restart();
     else resumePausedGame();
@@ -616,14 +627,12 @@ async function start() {
     }
   });
 
-  if (position.chapter === tet) {
-    // Keep a Classic round available for the menu without starting its clock.
-    resetRound();
-    state = pauseGame(state);
-    enterTet();
-  } else {
-    restart();
-  }
+  game.hidden = true;
+  mainMenu.inert = true;
+  mainMenu.hidden = false;
+  menuResume.textContent = position.chapter === tet
+    ? `Resume · ${tet.name}`
+    : `${levelIndex === 0 ? "Play" : "Resume"} · Level ${levelIndex + 1}`;
   new ResizeObserver(draw).observe(canvas);
 
   // Moving between displays can change pixel density without resizing the canvas.
@@ -642,7 +651,7 @@ async function start() {
   }
   watchPixelRatio();
 
-  // Prepare the saved board behind the logo before starting any countdowns.
+  // Reveal the menu first. The first Play or Resume creates the saved round.
   await logoReady;
   if (!reducedMotion.matches) {
     const fade = splash.animate(
@@ -653,15 +662,15 @@ async function start() {
   }
   splash.remove();
   game.inert = false;
-  if (chapterBlessing.hidden) {
-    sound.play("Transition-whoosh");
-    startClock();
-  } else roomMenu.focus();
+  mainMenu.inert = false;
+  menuResume.focus();
 }
 
 start().catch((error) => {
   console.error(error);
   splash.remove();
+  mainMenu.hidden = true;
+  game.hidden = false;
   game.inert = false;
   canvas.replaceWith("Could not load the puzzle. Please reload the page.");
 });

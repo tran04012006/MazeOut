@@ -96,12 +96,12 @@
 - [x] Implement out-of-hearts and timeout dialogs with Continue
 - [x] Implement restart
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
-- [x] Keep a single Resume button in the main menu and continue the paused Classic or Tết level.
+- [x] Use one main menu button to play the first level, resume Classic or Tết, or replay a completed game.
 - [x] Implement next level
 - [x] Implement final completion state
 - [x] Configure Classic and Tết chapters and themes
 - [x] Restore the active chapter and level after reload, starting a fresh attempt and preserving Tết progress.
-- [x] Show the MazeOut logo once per page load and reveal the saved board before enabling input, timers and bombs.
+- [x] Show the main menu after the MazeOut logo on every page load. Start the saved board, timer and bombs only after Play or Resume.
 
 ### Tết chapter
 - [x] Enter Tết directly after the Center Release victory burst without an introduction dialog.
