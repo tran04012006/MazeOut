@@ -26,7 +26,7 @@ export function createGameState(level) {
     hearts: 3,
     timeRemaining: timeLimit,
     freezes: 2,
-    hints: 3,
+    hints: 0, // Hints come from the shared wallet, never from a new round.
     frozenFor: 0,
     hintId: null,
     arrows,
@@ -35,14 +35,19 @@ export function createGameState(level) {
 }
 
 export function advanceTime(state, seconds) {
+  return advanceTimeWithEvents(state, seconds).state;
+}
+
+export function advanceTimeWithEvents(state, seconds) {
+  const explosions = [];
   if (state.status !== "Playing" || !Number.isFinite(seconds) || seconds <= 0)
-    return state;
+    return { state, explosions };
 
   if (state.frozenFor > 0) {
     const frozen = Math.min(seconds, state.frozenFor);
     state = { ...state, frozenFor: state.frozenFor - frozen };
     seconds -= frozen;
-    if (seconds <= 0) return state;
+    if (seconds <= 0) return { state, explosions };
   }
 
   let { hearts, arrows, timeRemaining } = state;
@@ -63,6 +68,8 @@ export function advanceTime(state, seconds) {
       const bombCountdown = arrow.bombCountdown - step;
       if (bombCountdown > 1e-9)
         return { ...arrow, bombDuration, bombCountdown };
+      // A long frame can include multiple explosions of the same bomb.
+      explosions.push(arrow.arrowId);
       hearts = Math.max(0, hearts - 1);
       return { ...arrow, bombDuration, bombCountdown: bombDuration };
     });
@@ -70,7 +77,7 @@ export function advanceTime(state, seconds) {
   let status = "Playing";
   if (hearts === 0) status = "OutOfHearts";
   else if (timeRemaining === 0) status = "TimeOut";
-  return { ...state, arrows, hearts, timeRemaining, status };
+  return { state: { ...state, arrows, hearts, timeRemaining, status }, explosions };
 }
 
 export function pauseGame(state) {

@@ -1,5 +1,5 @@
 import {
-  advanceTime,
+  advanceTimeWithEvents,
   continueGame,
   createGameState,
   finishLevel,
@@ -9,6 +9,7 @@ import {
   pauseGame,
 } from "./game.js";
 import { createChapterProgress } from "./chapters.js";
+import { renderBoosterIcons } from "./booster-icons.js";
 import { BOOSTER_PRICE, createWallet } from "./coins.js";
 import { createCoinDisplay } from "./coinEffects.js";
 import { createFeedbackTracker, feedbackMessages } from "./feedback.js";
@@ -17,6 +18,7 @@ import { breakHeart } from "./heartBreak.js";
 import { bindBoardInput } from "./input.js";
 import { loadChapters, loadLevels, splitChapterLevels } from "./levels.js";
 import { createFreezeEffect, createHintEffect } from "./powerup-effects.js";
+import { createSoundManager } from "./sound-manager.js";
 import {
   BLOCKED_DURATION,
   ENTRANCE_DURATION,
@@ -37,13 +39,12 @@ const timer = document.querySelector("#timer");
 const dialog = document.querySelector("#outcome");
 const proceed = document.querySelector("#proceed");
 const game = document.querySelector("main");
+const splash = document.querySelector("#splash");
 const pauseMenu = document.querySelector("#pause-menu");
 const mainMenu = document.querySelector("#main-menu");
 const menuResume = document.querySelector("#menu-resume");
-const menuChapter = document.querySelector("#menu-chapter");
 const roomMenu = document.querySelector("#chapter-menu");
 const chapterBlessing = document.querySelector("#chapter-blessing");
-const menuLevel = document.querySelector("#menu-level");
 
 const SHAKE_DURATION = 500; // thời gian rung khi bom nổ (ms)
 const SHAKE_STRENGTH = 12; // biên độ rung lúc mạnh nhất (px)
@@ -160,6 +161,23 @@ function applyTheme(element, theme) {
 }
 
 async function start() {
+  const sound = createSoundManager();
+  for (const event of ["pointerdown", "pointerup", "keydown", "click"]) {
+    document.addEventListener(event, sound.unlock, { capture: true, passive: true });
+  }
+  for (const input of pauseMenu.querySelectorAll("[data-audio]")) {
+    const key = input.dataset.audio;
+    if (key === "muted") input.checked = sound.settings.muted;
+    else input.value = sound.settings[key];
+    input.addEventListener("input", () => {
+      sound.setSetting(key, key === "muted" ? input.checked : input.valueAsNumber);
+    });
+  }
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const logoReady = reducedMotion.matches
+    ? new Promise((resolve) => setTimeout(resolve, 600))
+    : Promise.allSettled(splash.getAnimations({ subtree: true }).map((a) => a.finished));
+  renderBoosterIcons();
   const chapters = await loadChapters();
   const [chapter, tet] = chapters;
   const { classic: levels, tet: tetLevels } = splitChapterLevels(
@@ -184,7 +202,6 @@ async function start() {
   let highlightedArrowId = null;
   let recordSelection;
   let classicRound = null;
-  let pausedTet = null;
 
   // Keep each paused board's clock and concurrent exits together.
   function saveRound() {
@@ -242,22 +259,16 @@ async function start() {
     game.hidden = false;
     document.body.classList.add("in-tet");
     if (tetProgress.finished) {
+      if (!game.inert) sound.play("Transition-whoosh");
       showTetCompletion();
       return;
     }
     classicRound = saveRound();
     document.querySelector("#pause").focus();
-    if (pausedTet) {
-      levelLabel.textContent = tetProgress.current.name;
-      restoreRound(pausedTet);
-      pausedTet = null;
-      resumePausedGame();
-    } else {
-      blockedUntil = new Map();
-      explodedAt = new Map();
-      tetProgress.startNext();
-      restart();
-    }
+    blockedUntil = new Map();
+    explodedAt = new Map();
+    tetProgress.startNext();
+    restart();
   }
 
   function leaveTet() {
@@ -308,6 +319,7 @@ async function start() {
     }
     if (state.status === "LevelCompleted" || state.status === "GameCompleted") {
       if (!wallet.reward(state)) return;
+      sound.play("Victory");
       const rewardAnimation = coinDisplay.earn(canvas, wallet.balance);
       if (!classicRound) {
         playVictoryAnimation();
@@ -324,6 +336,7 @@ async function start() {
       }
       return;
     }
+    sound.levelLose(state.status);
     showOutcome(state.status);
   }
 
@@ -342,7 +355,8 @@ async function start() {
       ? Math.max(0, ENTRANCE_DURATION - playTime)
       : 0;
     const gameplayElapsed = Math.max(0, elapsed - entranceLeft);
-    state = advanceTime(state, gameplayElapsed / 1000);
+    const { state: next, explosions } = advanceTimeWithEvents(state, gameplayElapsed / 1000);
+    state = next;
     if (previous.frozenFor > 0 && state.frozenFor === 0) freezeEffect.hide();
     if (state.status === "Playing") {
       playTime += elapsed;
@@ -352,12 +366,9 @@ async function start() {
       playTime += entranceLeft + (frozen + running) * 1000;
     }
 
-    if (previous.arrows !== state.arrows) {
-      // An explosion restarts the countdown, so it is the only time it goes up.
-      state.arrows.forEach((arrow, i) => {
-        if (arrow.bombCountdown > previous.arrows[i].bombCountdown)
-          explodedAt.set(arrow.arrowId, playTime);
-      });
+    if (explosions.length) {
+      for (const id of explosions) explodedAt.set(id, playTime);
+      sound.bombExplosions(explosions);
     }
 
     const badgeChanged =
@@ -416,12 +427,17 @@ async function start() {
     updateHud(state);
     draw();
     if (!classicRound) chapterProgress.savePosition(chapter, levels[levelIndex]);
+    if (!game.inert) startClock();
+  }
+
+  function startClock() {
     lastTick = performance.now();
     frameId = requestAnimationFrame(animate);
   }
 
   function resetRound() {
     cancelAnimationFrame(frameId);
+    sound.resetAttempt();
     freezeEffect.hide();
     hintEffect.cancel();
     resetInput();
@@ -442,6 +458,7 @@ async function start() {
 
   function restart() {
     resetRound();
+    if (!game.inert) sound.play("Transition-whoosh");
     resume();
   }
 
@@ -482,6 +499,7 @@ async function start() {
       const effect = recordSelection(!blocked, playTime - ENTRANCE_DURATION);
       if (effect) showFeedback(effect);
       if (blocked) {
+        sound.play("Blocked-tap");
         for (const arrow of group)
           blockedUntil.set(arrow.arrowId, playTime + BLOCKED_DURATION);
         draw();
@@ -490,6 +508,7 @@ async function start() {
         if (state.status !== "Playing") pause();
       } else {
         moveStatus.textContent = "";
+        sound.arrowExit();
         for (const arrow of group)
           exits.push(createExit(arrow, previous, playTime));
         draw();
@@ -518,6 +537,15 @@ async function start() {
     resume();
   }
 
+  // Capture before a handler disables its own button. Pointer events only unlock audio.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("button");
+    if (!button || game.inert || button.hidden) return;
+    if ((button === hintButton || button === freezeButton) && !interactiveBoard()) return;
+    if (button.id === "pause" && state.status !== "Playing") return;
+    sound.buttonClick(button);
+  }, { capture: true });
+
   document.querySelector("#pause").addEventListener("click", () => {
     if (state.status !== "Playing") return;
     tick();
@@ -535,7 +563,10 @@ async function start() {
     state = wallet.useOrBuy(state, key);
     updateHud(state);
     if (wallet.balance < previousBalance) coinDisplay.spend(button, wallet.balance);
-    if (previous.frozenFor === 0 && state.frozenFor > 0) freezeEffect.show();
+    if (previous.frozenFor === 0 && state.frozenFor > 0) {
+      freezeEffect.show();
+      sound.play("Freeze-power");
+    }
     if (previous.hintId === null && state.hintId !== null)
       hintEffect.play(hintButton, canvas, () => state, state.hintId);
     draw();
@@ -551,34 +582,22 @@ async function start() {
   function showMainMenu() {
     pauseMenu.close();
     chapterBlessing.hidden = true;
-    if (classicRound) {
-      pausedTet = saveRound();
-      leaveTet();
-    }
     document.body.classList.remove("in-tet", "tet-complete");
     clearFeedback();
     game.hidden = true;
     mainMenu.hidden = false;
     const completed = state.status === "GameCompleted";
     menuResume.textContent = `${completed ? "Replay" : "Resume"} · ${levelLabel.textContent}`;
-    menuChapter.hidden = chapterProgress.unlocked === chapter;
-    menuChapter.textContent = !tetProgress.finished && tetProgress.current
-      ? `Resume · ${tetProgress.current.name}`
-      : `${chapterProgress.unlocked.name} chapter`;
-    menuLevel.textContent = levelLabel.textContent;
     menuResume.focus();
   }
 
   document.querySelector("#to-menu").addEventListener("click", showMainMenu);
   roomMenu.addEventListener("click", showMainMenu);
-  menuChapter.addEventListener("click", () => {
-    if (chapterProgress.unlocked !== chapter) enterTet();
-  });
   menuResume.addEventListener("click", () => {
+    if (classicRound) document.body.classList.add("in-tet");
     if (state.status === "GameCompleted") restart();
     else resumePausedGame();
   });
-  menuLevel.addEventListener("click", restart);
   document.querySelector("#restart").addEventListener("click", restart);
   document.querySelector("#restart-dialog").addEventListener("click", restart);
   dialog.addEventListener("cancel", (event) => event.preventDefault());
@@ -622,9 +641,27 @@ async function start() {
     );
   }
   watchPixelRatio();
+
+  // Prepare the saved board behind the logo before starting any countdowns.
+  await logoReady;
+  if (!reducedMotion.matches) {
+    const fade = splash.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 420, easing: "ease-in-out", fill: "forwards" },
+    );
+    await Promise.allSettled([fade.finished]);
+  }
+  splash.remove();
+  game.inert = false;
+  if (chapterBlessing.hidden) {
+    sound.play("Transition-whoosh");
+    startClock();
+  } else roomMenu.focus();
 }
 
 start().catch((error) => {
   console.error(error);
+  splash.remove();
+  game.inert = false;
   canvas.replaceWith("Could not load the puzzle. Please reload the page.");
 });

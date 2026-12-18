@@ -11,12 +11,10 @@
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <main>
-      <div id="wallet" lang="vi">
-        <span class="coin" aria-hidden="true"></span>
-        <span id="coin-balance">0</span>
-        <span class="coin-unit">coin</span>
-      </div>
+    <div id="splash" aria-hidden="true">
+      <h1>Maze<span>Out</span></h1>
+    </div>
+    <main inert>
       <header>
         <h1>Maze<span>Out</span></h1>
         <div id="tet-nav">
@@ -121,16 +119,47 @@
       >
         MazeOut requires a browser that supports HTML canvas.
       </canvas>
-      <p id="chapter-blessing" lang="vi" hidden></p>
+      <p id="chapter-blessing" hidden></p>
       <p id="player-feedback" role="status" aria-atomic="true"></p>
       <p id="move-status" role="status"></p>
+      <div id="booster-dock">
+        <div id="wallet">
+          <span class="coin" aria-hidden="true"></span>
+          <span id="coin-balance">0</span>
+          <span class="coin-unit">coin</span>
+        </div>
+        <div id="boosters">
+          <button
+            type="button"
+            id="freeze"
+            aria-label="Freeze"
+            title="Freeze"
+            aria-describedby="freeze-count"
+          >
+            <img id="freeze-icon" class="booster-icon" alt="" />
+            <b id="freeze-count">2</b>
+          </button>
+          <button
+            type="button"
+            id="hint"
+            aria-label="Hint"
+            title="Hint"
+            aria-describedby="hint-count"
+          >
+            <img id="hint-icon" class="booster-icon" alt="" />
+            <b id="hint-count">2</b>
+          </button>
+        </div>
+      </div>
     </main>
-    <div id="boosters" lang="vi">
-      <button type="button" id="freeze">❄️ Đóng băng <b>2</b></button>
-      <button type="button" id="hint">💡 Gợi ý <b>3</b></button>
-    </div>
     <dialog id="pause-menu" aria-labelledby="pause-title">
       <h2 id="pause-title">Paused</h2>
+      <fieldset class="audio-settings">
+        <legend>Sound</legend>
+        <label>Music <input data-audio="music" type="range" min="0" max="1" step="0.01"></label>
+        <label>Effects <input data-audio="effects" type="range" min="0" max="1" step="0.01"></label>
+        <label>Mute all <input data-audio="muted" type="checkbox"></label>
+      </fieldset>
       <button type="button" id="resume" class="primary" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 3L21 12 5 21Z" />
@@ -145,8 +174,6 @@
     <section id="main-menu" hidden aria-label="Main menu">
       <h1>Maze<span>Out</span></h1>
       <button type="button" id="menu-resume" class="primary">Resume</button>
-      <button type="button" id="menu-chapter" hidden></button>
-      <button type="button" id="menu-level"></button>
     </section>
     <div class="tet-scenery" aria-hidden="true">
       <div class="courtyard"><i class="temple"></i></div>

@@ -2,6 +2,7 @@ import { useFreeze, useHint } from "./game.js";
 
 export const LEVEL_REWARD = 10;
 export const BOOSTER_PRICE = 20;
+const initialHints = 2;
 const saveKey = "mazeout.wallet";
 
 function readCount(value) {
@@ -19,7 +20,9 @@ export function createWallet(storage) {
   const wallet = {
     balance: readCount(saved?.balance),
     freezes: readCount(saved?.freezes),
-    hints: readCount(saved?.hints),
+    // Older wallets stored only unused purchases.
+    hints: readCount(saved?.hints) + (saved?.initialHintsGranted ? 0 : initialHints),
+    initialHintsGranted: true,
   };
   const rewarded = new WeakSet();
 
@@ -66,7 +69,7 @@ export function createWallet(storage) {
       const use = freeze ? useFreeze : useHint;
       if (state[key] > 0) return use(state);
 
-      // Offer one paid charge to the game and spend it only on success.
+      // Spend a shared charge only if the game accepts the action.
       const charged = { ...state, [key]: 1 };
       const next = use(charged);
       if (next === charged) return state;

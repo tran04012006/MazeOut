@@ -29,13 +29,27 @@
 - [x] Implement state transitions
 - [x] Write unit tests
 - [x] Add two 10-second freezes per round for the level timer and bomb countdowns.
-- [x] Add three hints per round using legal exits, including Soulmate pairs.
+- [x] Grant two hints once, share them across Classic and Tết, and refill only through purchases. Keep legal exits and Soulmate support.
 - [x] Show booster controls and remaining uses, and test timing, availability and hint clearing.
 - [x] Award 10 coins once per win in Classic and Tết, including replays.
 - [x] Sell one freeze or hint for 20 coins when depleted, then activate it on the next press.
-- [x] Save the shared balance and unused purchases locally and spend free charges first.
+- [x] Persist coins, remaining hints and purchased freezes across reloads. Spend free freezes first.
 - [x] Animate coin transfers and balance changes, respecting reduced motion.
 - [x] Test rewards, duplicate events, purchases, storage failures and reloads.
+
+### Booster UI Redesign
+
+- [x] Move the wallet and boosters into the main game container.
+- [x] Position the wallet close to the game board.
+- [x] Position booster buttons close to the game board.
+- [x] Replace Freeze text with a procedural Canvas icon.
+- [x] Draw a frozen pocket watch icon.
+- [x] Replace Hint text with a procedural Canvas icon.
+- [x] Draw a glowing yellow light bulb icon.
+- [x] Preserve booster count and purchase price badges.
+- [x] Preserve wallet and booster gameplay logic.
+- [x] Implement a responsive mobile layout.
+- [x] Generate Freeze and Hint icons once on detached canvases and display them as centered images in both chapters.
 
 ### Power-up Visual Effects
 
@@ -82,17 +96,19 @@
 - [x] Implement out-of-hearts and timeout dialogs with Continue
 - [x] Implement restart
 - [x] Add the countdown and heart icons, Pause, Resume and main menu
-- [x] Replace New game with the current Classic level button and restart that level without resetting progress.
+- [x] Keep a single Resume button in the main menu and continue the paused Classic or Tết level.
 - [x] Implement next level
 - [x] Implement final completion state
 - [x] Configure Classic and Tết chapters and themes
 - [x] Restore the active chapter and level after reload, starting a fresh attempt and preserving Tết progress.
+- [x] Show the MazeOut logo once per page load and reveal the saved board before enabling input, timers and bombs.
 
 ### Tết chapter
 - [x] Enter Tết directly after the Center Release victory burst without an introduction dialog.
 - [x] Center the board and HUD against the Tết room and wooden desk, removing the teller and cards.
 - [x] Play the configured Tết levels in order and resume older saves, skipping completed levels.
 - [x] Show static wishes and the next-level action immediately after a win, with a final New Year greeting.
+- [x] Use English for booster tooltips, accessible labels, chapter and level names, and New Year wishes.
 
 ## Phase 7 — Animation and Feedback
 - [x] Implement concurrent arrow exit animations
@@ -116,66 +132,53 @@
 
 ### Sound Manager
 
-#### 1. Prepare Audio Assets
+#### 1. Audio assets
+- [x] Verify the exact case and nonzero size of `assets/audio/music/classic (1).mp3` and the eight original MP3s in `assets/audio/sfx/`.
 
-- [ ] Create `assets/audio/music/`.
-- [ ] Create `assets/audio/sfx/`.
+#### 2. Centralized playback
+- [x] Preload music and independently decode each SFX in `src/sound-manager.js`. A failed clip does not prevent other clips from playing.
+- [x] Unlock playback on user interaction and allow later interactions to retry blocked playback.
 
-**Background Music — assets/audio/music/**
-- [x] `classic.mp3`
+#### 3. Background music
+- [x] Stream one looping `classic (1).mp3` across Classic and Tết. Pause, resume, restart and level changes retain the same music instance.
 
-**Gameplay Sound Effects — assets/audio/sfx/**
-- [x] `button-click.wav` 
-- [x] `arrow-exit.wav`
-- [x] `arrow-blocked.wav`
-- [x] `bomb-explosion.wav`
-- [x] `level-win.wav`
-- [x] `level-lose.wav`
-- [x] `level-start.wav`
+#### 4. Gameplay sounds
+- [x] Choose among `Arrow-1.mp3` through `Arrow-4.mp3` without consecutive repeats. Trigger once per successful exit action, including Soulmate pairs.
+- [x] Trigger `Blocked-tap.mp3` on a confirmed blocked move and `Freeze-power.mp3` when the freeze overlay activates.
+- [x] Trigger `Transition-whoosh.mp3` once at board entrance or chapter transition, including Classic to Tết.
+- [x] Trigger `Victory.mp3` at the guarded win event alongside the board burst or Tết reward.
 
-#### 2. Sound Manager Implementation
+#### 5. Mixing and playback control
+- [x] Limit simultaneous effects to six voices and mix both channels through a compressor.
+- [x] Lower music during audible victory playback and restore the current music setting when the cue ends.
 
-- [ ] Create `src/sound-manager.js`.
-- [ ] Preload available audio assets.
-- [ ] Unlock audio after first user interaction.
-- [ ] Implement BGM playback and looping.
-- [ ] Implement concurrent SFX playback.
-- [ ] Prevent excessive overlapping sound effects.
-- [ ] Handle missing audio assets gracefully.
+#### 6. Persistent settings
+- [x] Provide independent Music and Effects sliders and a global Mute all checkbox in the pause menu.
+- [x] Apply settings to active audio immediately and restore valid saved preferences from localStorage.
 
-#### 3. Audio Integration
+#### 7. Testing
+- [x] Check asset paths and exercise gated playback, one looping music instance, arrow variation, concurrent voice limits, missing SFX, victory volume restoration and settings persistence in Node.
+- [ ] On desktop and mobile, verify first-interaction autoplay behavior, continuous music through pause/restart and both chapters, and settings after reload.
+- [ ] Listen for one cue per normal or Soulmate exit, blocked move, freeze activation, transition and victory. Check visual timing and rapid taps.
+- [ ] Verify audio loading and playback on the deployed GitHub Pages site.
 
-- [ ] Play `arrow-exit.wav` on successful arrow exits.
-- [ ] Reuse `arrow-exit.wav` for Soulmate exits.
-- [ ] Play `arrow-blocked.wav` on invalid moves.
-- [ ] Play `bomb-explosion.wav` when bombs explode.
-- [ ] Play `level-start.wav` when starting or restarting a level.
-- [ ] Play `level-win.wav` on level completion.
-- [ ] Play `level-lose.wav` when reaching a lose condition.
-- [ ] Play `classic.mp3` as looping background music.
-- [ ] Reuse background music across chapters.
-- [ ] Integrate button click sound if available.
-- [ ] Prevent duplicated outcome sounds.
+#### 8. Additional audio assets
+- [x] Verify exact paths, casing and nonzero sizes of `button-click.mp3`, `bomb-explosion.mp3` and `level-lose.mp3` in `assets/audio/sfx/`.
+- [x] Register and independently preload the three new SFX.
+- [x] Exclude redundant audio assets.
 
-#### 4. Audio Settings
+#### 9. Additional audio integration
+- [x] Trigger `button-click.mp3` on enabled UI buttons using only the click event.
+- [x] Prevent duplicate button cues and exclude gameplay arrows.
+- [x] Trigger `bomb-explosion.mp3` once per explosion alongside the visual effect.
+- [x] Trigger `level-lose.mp3` once on `OutOfHearts` per round. Reset on a new round and keep the `TimeOut` extension silent.
+- [x] Reuse existing volume, mute and voice limit controls.
 
-- [ ] Implement BGM volume control.
-- [ ] Implement SFX volume control.
-- [ ] Implement mute and unmute.
-- [ ] Save audio preferences using localStorage.
-- [ ] Restore audio preferences on page reload.
-
-#### 5. Testing
-
-- [ ] Verify all audio asset paths.
-- [ ] Verify BGM looping.
-- [ ] Verify concurrent arrow sound effects.
-- [ ] Verify bomb explosion sounds.
-- [ ] Verify win and lose sounds.
-- [ ] Verify restart and pause behavior.
-- [ ] Verify audio settings persistence.
-- [ ] Verify desktop and mobile audio behavior.
-
+#### 10. Additional audio testing
+- [x] Test button, explosion and loss cues in Node with mocked Web Audio, including missing and undecodable clips.
+- [x] Recheck the existing music, arrow, victory, mixing and settings tests in Node.
+- [ ] Verify audio synchronization on desktop and mobile.
+- [ ] Verify audio playback on GitHub Pages.
 ## Phase 8 — Level Solver
 - [x] Implement solvability checker
 - [x] Reuse existing game rules
@@ -247,16 +250,3 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 - [ ] Check board centering, touch alignment and Tết level transitions on devices
 - [ ] Test rapid input
 - [x] Validate all nine levels and replay solver solutions with Node.js
-- [ ] Manually play all five Classic levels and four Tết levels on desktop and mobile
-
-## Phase 11 — Deployment
-- [ ] Prepare GitHub Pages
-- [ ] Verify relative asset paths
-- [ ] Verify production gameplay
-
-## Phase 12 — Submission
-- [ ] Complete one-page README
-- [ ] Review AI usage log
-- [ ] Verify public repository
-- [ ] Verify playable link
-- [ ] Record optional demo video

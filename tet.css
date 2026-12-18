@@ -32,7 +32,7 @@
 }
 
 .in-tet main {
-  --board-height: min(74svh, 100svh - 7.5rem);
+  --board-height: min(74svh, 100svh - 7.5rem - var(--dock-space));
   gap: calc(var(--mat-rim) + 1.6vmin);
   background: transparent;
   border: 0;

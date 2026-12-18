@@ -4,19 +4,57 @@
   --paper: #eff7f6;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100svh;
+body,
+#splash {
   display: grid;
   place-items: center;
   background: radial-gradient(#cfe5e2 1px, transparent 1.3px) center / 24px 24px
     var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
   color: var(--ink);
   font-family: system-ui, sans-serif;
 }
 
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+}
+
+#splash h1 {
+  font-size: min(18vw, 22svh, 7rem);
+  animation: logo-arrive 1.15s ease-out both;
+}
+
+@keyframes logo-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(0.25em) scale(0.86);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  52%, 100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #splash h1 {
+    animation: none;
+  }
+}
+
 main {
+  --dock-space: clamp(4rem, 9vmin, 6rem);
   --board-height: min(67svh, 100svh - 15rem);
   position: relative;
   display: grid;
@@ -383,6 +421,25 @@ h2 {
   margin-top: 0.75rem;
 }
 
+.audio-settings {
+  margin: 1rem 0 0;
+  border: 1px solid #cedfdf;
+  border-radius: 0.75rem;
+  text-align: left;
+}
+
+.audio-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.audio-settings input {
+  max-width: 60%;
+  accent-color: var(--accent);
+}
+
 #main-menu {
   width: min(18rem, 86vw);
   text-align: center;
@@ -391,11 +448,6 @@ h2 {
 #main-menu button {
   width: 100%;
   margin-top: 1rem;
-}
-
-#menu-level {
-  background: white;
-  box-shadow: 0 3px 0 #cedfdf;
 }
 
 @media (max-height: 36rem) and (orientation: landscape) {
@@ -420,7 +472,7 @@ h2 {
 /* Giao diện dạng thẻ */
 @media (max-height: 36rem) and (orientation: landscape) {
   main {
-    --board-height: calc(100svh - 8.25rem);
+    --board-height: calc(100svh - 7rem - var(--dock-space));
     gap: 0.6rem;
     padding: 0.6rem 0.75rem 0.75rem;
     background: white;
@@ -484,11 +536,14 @@ h2 {
   }
 }
 
+#booster-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
 #wallet {
-  position: fixed;
-  top: max(0.65rem, env(safe-area-inset-top));
-  right: max(0.85rem, env(safe-area-inset-right));
-  z-index: 5;
   display: flex;
   align-items: center;
   gap: 0.35em;
@@ -541,23 +596,39 @@ h2 {
 }
 
 #boosters {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 5;
-  display: grid;
-  gap: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
 }
 
-main[hidden] + #boosters,
-.tet-complete #boosters {
+.tet-complete #booster-dock {
   display: none;
 }
 
 #boosters button {
-  justify-content: space-between;
-  background: white;
-  border: 2px solid #111;
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 2px solid #bfd7de;
+  border-radius: 1rem;
+  background: linear-gradient(#fff, #e8f3f7);
+  box-shadow: 0 4px 0 #9dbbc6;
+}
+
+#boosters .booster-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#boosters button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #9dbbc6;
 }
 
 #boosters button:disabled {
@@ -566,9 +637,17 @@ main[hidden] + #boosters,
 }
 
 #boosters b {
-  min-width: 1.6em;
-  padding: 0.15em 0.35em;
-  border-radius: 1em;
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  min-width: 1.4rem;
+  box-sizing: border-box;
+  padding: 0 0.3rem;
+  border: 2px solid white;
+  border-radius: 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.15rem;
   background: var(--accent);
   color: white;
 }
@@ -581,8 +660,6 @@ main[hidden] + #boosters,
 
 @media (max-width: 40rem), (max-height: 30rem) {
   #wallet {
-    top: max(0.25rem, env(safe-area-inset-top));
-    right: 0.4rem;
     font-size: 0.8rem;
   }
 
@@ -597,17 +674,33 @@ main[hidden] + #boosters,
   color: #1269a8 !important;
 }
 
-@media (orientation: portrait) {
-  #boosters {
-    left: 50%;
-    right: auto;
-    translate: -50% 0;
-    grid-auto-flow: column;
-    width: max-content;
+@media (max-height: 36rem) {
+  #boosters button {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+@media (min-width: 70rem) and (orientation: landscape) {
+  main {
+    --dock-space: 0rem;
   }
 
-  #boosters button {
-    padding-inline: clamp(0.35rem, 4vw - 0.55rem, 1rem);
-    font-size: min(1rem, 3.9vw);
+  #booster-dock {
+    position: absolute;
+    left: calc(100% + 1rem);
+    top: 0;
+    bottom: 0;
+    width: 7rem;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #boosters {
+    flex-direction: column;
+  }
+
+  .in-tet #board {
+    max-width: calc(100vw - 18rem);
   }
 }

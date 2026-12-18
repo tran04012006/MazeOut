@@ -11,29 +11,33 @@
   },
   {
     "id": "tet",
-    "name": "Tết",
+    "name": "Lunar New Year",
     "theme": {
       "paper": "#941e2b",
       "ink": "#fff4db",
       "accent": "#ffcf65"
     },
-    "greeting": "Chúc mừng năm mới!",
+    "greeting": "Happy Lunar New Year!",
     "levels": [
       {
-        "levelId": 6, "name": "Tài Lộc",
-        "blessing": "Lộc xuân đầy túi, cả năm sung túc nhé!"
+        "levelId": 6,
+        "name": "Prosperity",
+        "blessing": "May spring fill your pockets and bring you a year of plenty!"
       },
       {
-        "levelId": 7, "name": "May Mắn",
-        "blessing": "Chúc con bước ra ngõ là gặp may, về nhà là gặp niềm vui!"
+        "levelId": 7,
+        "name": "Good Luck",
+        "blessing": "May luck meet you at the door and joy welcome you home!"
       },
       {
-        "levelId": 8, "name": "Nhân Duyên",
-        "blessing": "Năm mới thêm bạn hiền, tình thân càng thêm gắn bó!"
+        "levelId": 8,
+        "name": "Love",
+        "blessing": "May fate bring you the right person at the right time."
       },
       {
-        "levelId": 9, "name": "Thành Công",
-        "blessing": "Chúc con học đâu hiểu đó, làm gì cũng thành công!"
+        "levelId": 9,
+        "name": "Success",
+        "blessing": "May learning come easily and success follow you all year!"
       }
     ]
   }

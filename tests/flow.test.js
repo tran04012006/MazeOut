@@ -151,44 +151,87 @@ test("each completed round earns ten coins once, including replays and chapter w
   assert.equal(wallet.balance, 30);
 });
 
-for (const key of ["freezes", "hints"]) {
-  test(`paid ${key} survive reload, are used last and cost twenty only once`, () => {
-    const data = new Map();
-    const storage = {
-      getItem: (key) => data.get(key),
-      setItem: (key, value) => data.set(key, value),
-    };
-    const wallet = createWallet(storage);
-    const start = createGameState(level);
-    const empty = { ...start, [key]: 0 };
-    wallet.reward(winRound());
-    assert.equal(wallet.useOrBuy(empty, key), empty);
-    assert.equal(wallet.balance, 10);
-    assert.equal(wallet.count(empty, key), 0);
-    wallet.reward(winRound());
-    wallet.reward(winRound());
-    wallet.reward(winRound());
-    wallet.useOrBuy(pauseGame(empty), key);
-    assert.equal(wallet.balance, 40);
-    assert.equal(wallet.useOrBuy(empty, key), empty);
-    assert.equal(wallet.balance, 20);
-    assert.equal(wallet.count(empty, key), 1);
-
-    const restored = createWallet(storage);
-    assert.equal(restored.balance, 20);
-    assert.equal(restored.count(start, key), start[key] + 1);
-    const free = restored.useOrBuy(start, key);
-    assert.equal(free[key], start[key] - 1);
-    assert.equal(restored.count(empty, key), 1);
-    const paid = restored.useOrBuy(empty, key);
-    assert.equal(paid[key], 0);
-    assert.equal(paid.frozenFor, free.frozenFor);
-    assert.equal(paid.hintId, free.hintId);
-    assert.equal(restored.useOrBuy(paid, key), paid);
-    assert.equal(restored.balance, 20);
-    assert.equal(createWallet(storage).count(empty, key), 0);
-  });
+function walletStorage() {
+  const data = new Map();
+  return {
+    getItem: (key) => data.get(key),
+    setItem: (key, value) => data.set(key, value),
+  };
 }
+
+test("paid freezes survive reload, are used last and cost twenty only once", () => {
+  const storage = walletStorage();
+  const wallet = createWallet(storage);
+  const start = createGameState(level);
+  const empty = { ...start, freezes: 0 };
+  wallet.reward(winRound());
+  assert.equal(wallet.useOrBuy(empty, "freezes"), empty);
+  assert.equal(wallet.balance, 10);
+  assert.equal(wallet.count(empty, "freezes"), 0);
+  wallet.reward(winRound());
+  wallet.reward(winRound());
+  wallet.reward(winRound());
+  wallet.useOrBuy(pauseGame(empty), "freezes");
+  assert.equal(wallet.balance, 40);
+  assert.equal(wallet.useOrBuy(empty, "freezes"), empty);
+  assert.equal(wallet.balance, 20);
+  assert.equal(wallet.count(empty, "freezes"), 1);
+
+  const restored = createWallet(storage);
+  assert.equal(restored.balance, 20);
+  assert.equal(restored.count(start, "freezes"), start.freezes + 1);
+  const free = restored.useOrBuy(start, "freezes");
+  assert.equal(free.freezes, start.freezes - 1);
+  assert.equal(restored.count(empty, "freezes"), 1);
+  const paid = restored.useOrBuy(empty, "freezes");
+  assert.equal(paid.freezes, 0);
+  assert.equal(paid.frozenFor, free.frozenFor);
+  assert.equal(restored.useOrBuy(paid, "freezes"), paid);
+  assert.equal(restored.balance, 20);
+  assert.equal(createWallet(storage).count(empty, "freezes"), 0);
+});
+
+test("two shared hints persist across restarts, levels and reloads until purchased", () => {
+  const storage = walletStorage();
+  const wallet = createWallet(storage);
+  const first = createGameState(level);
+  assert.equal(wallet.count(first, "hints"), 2);
+  const hinted = wallet.useOrBuy(first, "hints");
+  assert.equal(hinted.hintId, "a");
+  assert.equal(wallet.useOrBuy(hinted, "hints"), hinted);
+  assert.equal(wallet.count(createGameState(level), "hints"), 1);
+
+  wallet.reward(winRound());
+  const next = createGameState({ ...level, levelId: "next" });
+  const restored = createWallet(storage);
+  assert.equal(restored.count(next, "hints"), 1);
+  restored.useOrBuy(next, "hints");
+  assert.equal(restored.count(first, "hints"), 0);
+  assert.equal(restored.useOrBuy(first, "hints"), first);
+  assert.equal(restored.balance, 10);
+
+  restored.reward(winRound(false));
+  const empty = createWallet(storage);
+  assert.equal(empty.count(next, "hints"), 0);
+  assert.equal(empty.useOrBuy(next, "hints"), next);
+  assert.equal(empty.balance, 0);
+  assert.equal(empty.count(next, "hints"), 1);
+  const bought = createWallet(storage);
+  assert.equal(bought.useOrBuy(first, "hints").hintId, "a");
+  assert.equal(createWallet(storage).count(first, "hints"), 0);
+});
+
+test("upgrading an older wallet keeps purchases and grants starter hints once", () => {
+  const storage = walletStorage();
+  storage.setItem("mazeout.wallet", JSON.stringify({ balance: 30, hints: 1, freezes: 1 }));
+  const wallet = createWallet(storage);
+  const state = createGameState(level);
+  assert.equal(wallet.count(state, "hints"), 3);
+  assert.equal(wallet.count(state, "freezes"), 3);
+  assert.equal(wallet.balance, 30);
+  wallet.useOrBuy(state, "hints");
+  assert.equal(createWallet(storage).count(state, "hints"), 2);
+});
 
 test("a failed hint keeps the paid charge even when storage is unavailable", () => {
   const wallet = createWallet({
@@ -196,6 +239,8 @@ test("a failed hint keeps the paid charge even when storage is unavailable", () 
     setItem() { throw new Error("blocked"); },
   });
   assert.equal(wallet.balance, 0);
+  wallet.useOrBuy(createGameState(level), "hints");
+  wallet.useOrBuy(createGameState(level), "hints");
   wallet.reward(winRound());
   wallet.reward(winRound());
   const state = createGameState({

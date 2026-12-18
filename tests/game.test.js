@@ -30,7 +30,7 @@ test("initializes an independent game with a row-major grid and bomb data", () =
   assert.equal(state.hearts, 3);
   assert.equal(state.timeRemaining, 42.5);
   assert.equal(state.freezes, 2);
-  assert.equal(state.hints, 3);
+  assert.equal(state.hints, 0);
   assert.equal(state.frozenFor, 0);
   assert.equal(state.hintId, null);
   assert.deepEqual(state.arrows, level.arrows);
@@ -73,15 +73,15 @@ test("hint skips a blocked soulmate pair and clears only on a successful move", 
     { arrowId: "c", direction: "up", cells: [[4, 1]] },
     { arrowId: "d", direction: "down", cells: [[3, 2]] },
   );
-  const hinted = useHint(start);
+  const hinted = useHint({ ...start, hints: 2 });
   assert.equal(hinted.hintId, "c");
-  assert.equal(hinted.hints, 2);
+  assert.equal(hinted.hints, 1);
   assert.equal(useHint(hinted), hinted);
   const blocked = moveArrow(hinted, "a");
   assert.equal(blocked.hintId, "c");
   const moved = moveArrow(blocked, "d");
   assert.equal(moved.hintId, null);
-  const pair = useHint(moveArrow(useHint(moved), "c"));
+  const pair = useHint(moveArrow(moved, "c"));
   assert.equal(pair.hintId, "a");
   assert.equal(pair.hints, 0);
   assert.equal(moveArrow(pair, "b").hintId, null);
@@ -92,13 +92,13 @@ test("boosters ignore paused games, and hints require a move and a charge", () =
     { arrowId: "a", direction: "right", cells: [[0, 0]] },
     { arrowId: "b", direction: "left", cells: [[2, 0]] },
   );
-  assert.equal(useHint(trapped), trapped);
+  const charged = { ...trapped, hints: 1 };
+  assert.equal(useHint(charged), charged);
   const start = board({ arrowId: "a", direction: "left", cells: [[0, 0]] });
-  const paused = pauseGame(start);
+  const paused = pauseGame({ ...start, hints: 1 });
   assert.equal(useFreeze(paused), paused);
   assert.equal(useHint(paused), paused);
-  const spent = { ...start, hints: 0 };
-  assert.equal(useHint(spent), spent);
+  assert.equal(useHint(start), start);
 });
 
 test("ignores empty cells, invalid coordinates and unknown IDs", () => {
