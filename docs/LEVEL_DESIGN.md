@@ -4,13 +4,13 @@ All values are provisional targets for play testing. Board sizes are columns × 
 
 ## Visual style for every level
 
-Use **Open Lanes** in [levels.json](levels/levels.json) as the visual reference for every new board.
+Use **Open Lanes** in [levels.json](../levels/levels.json) as the visual reference for every new board.
 
 - Keep the pale dotted background, two-tone MazeOut title and rounded white board. The square grid guides placement and input but stays invisible.
 - Draw each arrow as one continuous near-black line with a rounded tail and a filled triangular head. Use the same stroke width and head proportions relative to a cell in every level. Reserve the small countdown badge for Bomb Arrows and temporary colors for feedback.
 - Mix straight runs, L-shapes, U-turns and longer paths with several right-angle bends. Fill the board with interlocking paths while leaving visible white space between neighboring lines. Use single-cell arrows sparingly.
 - List every occupied cell from head to tail, including the cells between turns. Align the head with the final straight run toward the exit. For example, a right-facing L can use `[[3, 1], [2, 1], [1, 1], [1, 2], [1, 3]]`.
-- Vary the paths and blockers to increase difficulty. Keep the shared appearance in [renderer.js](src/renderer.js) and [style.css](style.css) across all level IDs.
+- Vary the paths and blockers to increase difficulty. Keep the shared appearance in [renderer.js](../src/renderer.js) and [style.css](../styles/style.css) across all level IDs.
 
 - Mark Soulmate Arrows with small heart symbols at
   their tails, connected by a thin red thread.

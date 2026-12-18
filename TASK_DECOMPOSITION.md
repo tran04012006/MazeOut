@@ -3,13 +3,13 @@
 ## Phase 0 — Gameplay Analysis
 - [x] Identify core mechanics
 - [x] Document observed rules (pending a playable build or reference material)
-- [x] Create GAME_RULES.md based on Maze out
+- [x] Create [GAME_RULES.md](docs/GAME_RULES.md) based on Maze out
 - [x] Define win and lose conditions
 - [x] Define project scope
 
 ## Phase 1 — Project Setup
 - [x] Initialize repository
-- [x] Create project structure
+- [x] Organize stylesheets in `styles/`, game modules in `src/` and design documents in `docs/`.
 - [x] Configure ES modules
 - [x] Create basic HTML and CSS
 - [x] Configure test command
@@ -79,7 +79,7 @@
 
 ## Phase 4 — Canvas Rendering
 - [x] Render the board
-- [x] Render continuous arrow paths and triangular heads using the [shared board style](LEVEL_DESIGN.md#visual-style-for-every-level)
+- [x] Render continuous arrow paths and triangular heads using the [shared board style](docs/LEVEL_DESIGN.md#visual-style-for-every-level)
 - [x] Support responsive canvas
 - [x] Support high-DPI displays
 
