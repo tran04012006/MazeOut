@@ -1,0 +1,144 @@
+.fortune-character {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --ft-fade: 240ms;
+}
+
+.ft-mood-layer {
+  --ft-loop: paused;
+  --ft-fan-width: 0.4;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ft-fade) ease-in-out,
+    transform var(--ft-fade) ease-in-out,
+    visibility 0s linear var(--ft-fade);
+}
+
+/* Pivot the outgoing and incoming sleeves at their shared shoulder. */
+.ft-pose {
+  transform-origin: 424px 268px;
+  transform: rotate(12deg);
+}
+
+.ft-pose.ft-mood-thinking {
+  transform: rotate(-14deg);
+}
+
+.fortune-character[data-mood="idle"] .ft-mood-idle,
+.fortune-character[data-mood="thinking"] .ft-mood-thinking,
+.fortune-character[data-mood="blessing"] .ft-mood-blessing,
+.fortune-character[data-mood="encouraging"] .ft-mood-encouraging {
+  --ft-loop: running;
+  --ft-fan-width: 1;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* IDLE - Waving fan */
+
+.ft-fan-wave,
+.ft-fan-open {
+  transform-origin: 0px 0px;
+  scale: var(--ft-fan-width) 1;
+  transition: scale var(--ft-fade) ease-in-out;
+}
+
+.ft-fan-wave {
+  animation: ft-wave-fan 2.8s ease-in-out infinite var(--ft-loop);
+}
+
+/* BLESSING - Opening fan */
+
+.fortune-character[data-mood="blessing"] .ft-fan-open {
+  animation: ft-open-fan 0.55s ease-out both;
+}
+
+/* IDLE - Blinking eyes */
+
+.ft-blink {
+  transform-origin: 340px 176px;
+
+  animation: ft-blink 4.6s ease-in-out infinite var(--ft-loop);
+}
+
+/* ENCOURAGING - Scratching head */
+
+.ft-scratch {
+  transform-origin: 429px 152px;
+
+  animation: ft-scratch 1.45s ease-in-out infinite var(--ft-loop);
+}
+
+/* BLESSING - Sparkles */
+
+.ft-twinkle {
+  animation: ft-twinkle 2s ease-in-out infinite var(--ft-loop);
+}
+
+/* Animation keyframes */
+
+@keyframes ft-wave-fan {
+  0%, 100% {
+    transform: rotate(-9deg);
+  }
+
+  50% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes ft-blink {
+  0%, 44%, 50%, 100% {
+    transform: scaleY(1);
+  }
+
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes ft-open-fan {
+  from {
+    transform: rotate(-18deg) scaleX(0.28);
+  }
+
+  to {
+    transform: rotate(0) scaleX(1);
+  }
+}
+
+@keyframes ft-scratch {
+  0%, 55%, 100% {
+    transform: rotate(0);
+  }
+
+  12%, 36% {
+    transform: rotate(12deg);
+  }
+
+  24%, 48% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes ft-twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortune-character * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

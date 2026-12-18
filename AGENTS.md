@@ -2,9 +2,8 @@
 
 ## Project
 
-An original grid-based arrow escape puzzle game. (Maze out)
-
-The project is an individual game development assignment.
+MazeOut — An original grid-based arrow escape puzzle game.
+Individual game development assignment.
 
 Prioritize correct gameplay, smooth interaction,
 data-driven levels and maintainable code.
@@ -13,86 +12,93 @@ data-driven levels and maintainable code.
 
 - HTML5 Canvas 2D
 - Vanilla JavaScript ES modules
-- HTML and CSS
-- JSON level configuration
+- HTML, CSS and JSON
 - Node.js built-in testing
 - GitHub Pages
-
-No external dependencies.
-No build step required for deployment.
+- No external dependencies or build steps.
 
 ## Architecture
 
-- main.js handles initialization and integration.
-- game.js contains pure gameplay logic.
-- renderer.js handles drawing and animation.
-- input.js handles pointer interactions.
-- levels.js loads and validates level data.
-- solver.js reuses gameplay rules.
-- levels.json stores level configurations.
+- main.js: Initialization and integration.
+- game.js: Pure gameplay logic.
+- renderer.js: Drawing and animation.
+- input.js: Pointer interactions.
+- levels.js: Level loading and validation.
+- solver.js: Solvability checking using existing gameplay rules.
+- levels.json: Level configurations.
 
 Keep gameplay independent from DOM and Canvas.
-
-Never duplicate gameplay rules inside the solver.
-
-Do not hardcode the number of levels.
+Never duplicate gameplay rules or hardcode level counts.
 
 ## Development Rules
 
 - Implement only the requested task.
 - Preserve existing working behavior.
-- Use simple and readable code.
-- Avoid unnecessary classes and abstractions.
-- Avoid unrelated refactoring.
-- Do not introduce frameworks or dependencies.
+- Keep code simple, readable and maintainable.
+- Avoid unnecessary abstractions and unrelated refactoring.
 - Use English identifiers.
-- Use comments only for non-obvious logic.
+- Comment only non-obvious logic.
 - Use original code, visuals and level designs.
 
-## Context Management
+## Token Efficiency
 
 - Start with explicitly mentioned files.
-- Read additional dependencies only when necessary.
-- Use targeted searches.
-- Avoid unrelated repository scans.
-- Avoid reading generated files.
-- Avoid repeating previously established context.
+- Inspect at most 3 source files initially.
+- Expand scope only when necessary.
+- Use targeted searches and relevant line ranges.
+- Do not reread unchanged files.
+- Avoid repository-wide scans and generated files.
+- Reuse established session context.
+- Keep terminal output minimal.
+- Verify modifications using git diff.
 
-## Testing
+## Testing Policy
 
-- Run relevant automated tests.
-- Test edge cases when applicable.
-- Keep core logic testable in Node.js.
-- Never claim unperformed tests passed.
-- Distinguish automated tests from manual checks.
+### Allowed by Default
+
+- Static code inspection.
+- Syntax checking.
+- Relevant existing Node.js unit tests.
+- Git diff inspection.
+
+### Forbidden Unless Explicitly Requested
+
+- Browser launching and automation.
+- Playwright, Puppeteer and Selenium.
+- Game-playtesting tools and skills.
+- Screenshots and gameplay recordings.
+- Pixel-level and Canvas image analysis.
+- Simulated mouse, keyboard or touch interactions.
+- Temporary testing scripts.
+- Local development servers.
+- Full regression testing.
+
+These restrictions apply to all tasks, including
+animation, rendering, UI and gameplay changes.
+
+I perform manual gameplay testing.
+Do not ask for browser testing permission.
+Never claim unperformed tests passed.
 
 ## Documentation
 
-- Update the relevant completed task checklist.
+- Update the relevant task checklist after completion.
 - Suggest one concise AI usage log entry.
-- Do not invent user contributions or corrections.
+- Avoid unrelated documentation changes.
+- Never invent user contributions or corrections.
 
 ## Response Format
 
-Respond in Vietnamese.
-
-Keep the final response concise.
+Respond in Vietnamese, under 150 words.
 
 Include:
 1. Summary of changes.
 2. Modified files.
 3. Test results.
-4. Required manual verification.
+4. Manual verification checklist (maximum 3 items if needed).
 5. Suggested commit message.
-6. Suggested AI log entry.
+6. Suggested AI usage log entry.
 
-Do not repeat full source code after editing.
-Do not provide lengthy explanations unless requested.
-
-## Create AI.Log.md
-Vietnamese Markdown table with columns:
-| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
-
-Do it and constant update it whenever our speech has enough content to fill into this table.
-
-Please ask me the content of any column that you don't know or you're not sure. Do not write fake content
+Clearly state unverified behavior.
+Keep progress updates concise.
+Do not repeat full source code unless requested.

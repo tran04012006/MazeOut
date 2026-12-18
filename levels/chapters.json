@@ -1,0 +1,44 @@
+[
+  {
+    "id": "classic",
+    "name": "Classic",
+    "levelFile": "levels.json",
+    "theme": {
+      "paper": "#eff7f6",
+      "ink": "#183342",
+      "accent": "#07877a"
+    }
+  },
+  {
+    "id": "tet",
+    "name": "Lunar New Year",
+    "theme": {
+      "paper": "#941e2b",
+      "ink": "#fff4db",
+      "accent": "#ffcf65"
+    },
+    "greeting": "Happy Lunar New Year!",
+    "levels": [
+      {
+        "levelId": 6,
+        "name": "Prosperity",
+        "blessing": "May spring fill your pockets and bring you a year of plenty!"
+      },
+      {
+        "levelId": 7,
+        "name": "Good Luck",
+        "blessing": "May luck meet you at the door and joy welcome you home!"
+      },
+      {
+        "levelId": 8,
+        "name": "Love",
+        "blessing": "May fate bring you the right person at the right time."
+      },
+      {
+        "levelId": 9,
+        "name": "Success",
+        "blessing": "May learning come easily and success follow you all year!"
+      }
+    ]
+  }
+]

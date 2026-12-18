@@ -1,0 +1,129 @@
+/* Materials shared by the room and board. */
+.in-tet {
+  --wood:
+    radial-gradient(ellipse at 54% 8%, #ffb44f70, transparent 72%),
+    repeating-linear-gradient(1deg, #4d100619 0 1px, transparent 2px 7px, #ffce7024 8px 9px, transparent 10px 17px),
+    repeating-linear-gradient(#a44719, #803011 8vh, #531908 8.2vh, #d5712e 8.5vh);
+  --parchment:
+    radial-gradient(ellipse, #fff5d9ce, transparent 76%),
+    repeating-linear-gradient(27deg, #a45b1410 0 1px, transparent 1px 4px),
+    linear-gradient(125deg, #f6c779, #ffebbd 38% 65%, #f2c17c);
+  --blossom:
+    radial-gradient(circle, #a6390a 5%, #ff9418 6% 12%, transparent 13%),
+    radial-gradient(circle at 50% 22%, #ffda49 20%, transparent 22%),
+    radial-gradient(circle at 78% 42%, #ffbb17 20%, transparent 22%),
+    radial-gradient(circle at 67% 75%, #ffc52a 20%, transparent 22%),
+    radial-gradient(circle at 33% 75%, #ffd646 20%, transparent 22%),
+    radial-gradient(circle at 22% 42%, #ffb315 20%, transparent 22%);
+}
+
+.tet-scenery {
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #26080880, transparent 21% 79%, #26080880),
+    repeating-linear-gradient(90deg, #51110c 0, #9b3414 2vw, #681909 3vw, #3b0e09 3.2vw);
+}
+
+.tet-scenery *, .tet-scenery ::before, .tet-scenery ::after {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+/* Open doors, courtyard and tiled gate. */
+.courtyard {
+  inset: 4% 28% 36%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 82%, #86933b 19%, transparent 20%),
+    radial-gradient(ellipse at 32% 80%, #f69276 30%, transparent 31%),
+    radial-gradient(ellipse at 79% 70%, #f6b544 24%, transparent 25%),
+    radial-gradient(circle at 58% 34%, #fffad2 9%, transparent 10%),
+    linear-gradient(#8bcac4, #ffe6a0 52%, #fea657);
+  box-shadow: 0 0 0 0.5vmin #d58634, 0 0 0 2vmin #57170b, inset 0 0 6vmin #8c290a99;
+}
+
+.temple {
+  inset: 44% 19% 0 37%;
+  background: linear-gradient(90deg, #792314, #c45223 12%, #822614 17%, transparent 17% 83%, #c45223 83%, #792314);
+  border-top: 4vmin solid #9a3616;
+}
+
+.temple::before {
+  content: "";
+  inset: -12vmin -33% auto;
+  height: 10vmin;
+  background: repeating-linear-gradient(90deg, #8a280f, #ee8b39 4%, #a63b12 6%);
+  border-bottom: 1vmin solid #651608;
+  clip-path: polygon(0 52%, 15% 64%, 29% 8%, 71% 8%, 85% 64%, 100% 52%, 91% 100%, 9% 100%);
+}
+
+.courtyard::before, .courtyard::after {
+  content: "";
+  inset: 0;
+  background: repeating-linear-gradient(105deg, #780809, #e33b11 4%, #920b0a 7%);
+  clip-path: polygon(0 0, 23% 0, 17% 22%, 5% 48%, 9% 100%, 0 100%);
+}
+
+.courtyard::after { scale: -1 1; }
+
+.beam {
+  inset: 0 0 auto;
+  height: 6svh;
+  background:
+    repeating-linear-gradient(90deg, #451108 0 0.7vmin, transparent 0.7vmin 3vmin),
+    repeating-linear-gradient(#511408 0 0.6vmin, #893414 0.6vmin 2vmin);
+  border-bottom: 0.6vmin solid #b9591a;
+  box-shadow: 0 1vmin 0 #501209, 0 2vmin 2vmin #43120777;
+}
+
+.lantern {
+  top: 11%;
+  left: 3%;
+  width: 10vmin;
+  height: 13vmin;
+  border-radius: 46%;
+  background:
+    repeating-linear-gradient(#860e1733 0 2%, transparent 2% 10%),
+    radial-gradient(ellipse, #ffda61, #ff5e1d 48%, #c7130c 75%);
+  box-shadow: 0 0 4vmin #ff8e2eaa, inset 0 0 1vmin #940d0a;
+}
+
+.lantern + .lantern { left: 52%; top: 7%; }
+.lantern + .lantern + .lantern { left: auto; right: 2%; top: 19%; }
+
+.lantern::before, .lantern::after {
+  content: "";
+  left: 25%;
+  width: 50%;
+  background: linear-gradient(90deg, #a8480d, #ffdb64, #982908) top / 100% 1.5vmin no-repeat,
+    linear-gradient(#ffc65a, #ff4413 30%, #9c0909) center / 25% 100% no-repeat;
+}
+
+.lantern::before { bottom: 96%; height: 22svh; rotate: 180deg; }
+.lantern::after { top: 96%; height: 8vmin; }
+
+.mai-branch {
+  top: 3%;
+  left: -3vmin;
+  width: 37vmin;
+  height: 20vmin;
+  border-top: 1.25vmin solid #43160b;
+  border-radius: 70% 0;
+  rotate: -17deg;
+  filter: drop-shadow(0 0.4vmin 0.3vmin #48140977);
+}
+
+.mai-branch.right { left: auto; right: -6vmin; scale: -0.76 0.76; rotate: 17deg; }
+.mai-branch i, .mai-branch i::before, .mai-branch i::after {
+  content: "";
+  width: 6vmin;
+  aspect-ratio: 1;
+  background: var(--blossom);
+}
+.mai-branch i::before { left: 54%; top: 48%; scale: 0.67; rotate: 30deg; }
+.mai-branch i::after { left: -45%; top: -52%; scale: 0.5; }
+.mai-branch i:nth-child(1) { left: 10%; top: 37%; }
+.mai-branch i:nth-child(2) { left: 23%; top: 6%; }
+.mai-branch i:nth-child(3) { left: 43%; top: -6%; }
+.mai-branch i:nth-child(4) { left: 63%; top: -16%; }
+.mai-branch i:nth-child(5) { left: 86%; top: -10%; scale: 0.72; }

@@ -24,7 +24,6 @@ Do not implement unless explicitly requested.
 - [ ] [P1] Increase arrow dependency depth.
 - [ ] [P1] Introduce more complex arrow shapes.
 - [ ] [P2] Reduce available time in later levels.
-- [ ] [P0] After level 2, introduce a new arrow: Soulmate arrow (Both arrows can only move when both of them have a clear path) 
 - [ ] [P0] Introduce Bomb Arrows starting from Level 4.
   Each Bomb Arrow has an individual countdown.
   If the countdown expires before the arrow escapes,

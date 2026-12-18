@@ -1,0 +1,146 @@
+#tet-nav,
+.in-tet header h1,
+.tet-complete .hud {
+  display: none;
+}
+
+.in-tet {
+  --mat-rim: clamp(12px, 3.2vmin, 34px);
+  isolation: isolate;
+  grid-template-columns: 100%;
+  background: #642311;
+}
+
+.tet-scenery { display: none; }
+
+.in-tet .tet-scenery {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -3;
+}
+
+.in-tet .tet-scenery::after {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  pointer-events: none;
+  border-top: 3px solid #da813e;
+  background: var(--wood);
+  box-shadow: 0 -6px 20px #44100066, inset 0 -12px 0 #421606a8;
+}
+
+.in-tet main {
+  --board-height: min(74svh, 100svh - 7.5rem - var(--dock-space));
+  gap: calc(var(--mat-rim) + 1.6vmin);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.in-tet main::before {
+  content: "";
+  position: absolute;
+  grid-area: 2 / 1;
+  inset: calc(-1 * var(--mat-rim));
+  background: var(--parchment);
+  border: clamp(3px, 0.65vmin, 8px) solid #972616;
+  border-radius: 0.7rem;
+  box-shadow: inset 0 0 0 2px #f5bc54, inset 0 0 0 4px #b53d1e,
+    inset 0 0 1.4rem #a4491966, 0 5px 0 #57180c, 0 14px 20px #2a09088a;
+  pointer-events: none;
+}
+
+.in-tet #board {
+  position: relative;
+  width: min(89vw, var(--board-height) * var(--board-ratio, 1));
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.in-tet header {
+  box-sizing: border-box;
+  display: block;
+  width: max-content;
+  max-width: 97vw;
+  color: #ffe4a0;
+  padding: 0.25rem clamp(0.55rem, 1.6vmin, 1.5rem);
+  border: 2px solid #d88a3d;
+  border-radius: 1.4rem;
+  background: linear-gradient(#722506aa, #431306dd), var(--wood);
+  box-shadow: 0 4px 0 #501b0d, 0 7px 10px #2e090a6b;
+}
+
+.in-tet .hud,
+.tet-complete #tet-nav {
+  gap: clamp(0.55rem, 2.2vmin, 1.8rem);
+  font: bold clamp(0.85rem, 2.6vmin, 1.55rem) Georgia, serif;
+}
+
+.tet-complete #tet-nav {
+  display: flex;
+  align-items: center;
+}
+
+.in-tet #level,
+.in-tet #hearts,
+.in-tet .clock {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.in-tet #pause,
+#chapter-menu {
+  border: 1px solid #d78841;
+  border-radius: 1rem;
+  background: #862012;
+  box-shadow: none;
+  color: #ffe4a0;
+  min-height: 2.2rem;
+  font-size: 1rem;
+}
+
+.in-tet #move-status {
+  top: calc(100% + var(--mat-rim) + 0.5rem);
+  color: #fff8dc;
+  text-shadow: 0 1px 3px #471508;
+}
+
+.tet-complete #board {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#chapter-blessing {
+  position: absolute;
+  grid-area: 2 / 1;
+  align-self: center;
+  margin: 0 8%;
+  text-align: center;
+  color: #9a2413;
+  font: bold clamp(1.6rem, 6vmin, 4rem)/1.2 Georgia, serif;
+  text-wrap: balance;
+}
+
+#chapter-blessing small {
+  display: block;
+  margin-top: 1em;
+  font-size: 0.52em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .in-tet .tet-scenery, .in-tet main {
+    animation: room-arrive 700ms ease-out both;
+  }
+}
+
+@keyframes room-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

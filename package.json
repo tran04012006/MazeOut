@@ -1,0 +1,10 @@
+{
+  "name": "mazeout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "npx serve . -l 8174",
+    "analyze": "node scripts/analyze-levels.js"
+  }
+}

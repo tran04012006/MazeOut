@@ -6,6 +6,8 @@ MazeOut is an original grid-based arrow escape puzzle. This document describes t
 
 Each level starts with a rectangular grid and at least one arrow. An arrow occupies one or more cells and can be straight, L-shaped, or have multiple bends. Its head points up, right, down, or left and determines its fixed exit direction.
 
+All levels use the [Open Lanes visual style](LEVEL_DESIGN.md#visual-style-for-every-level). The grid is invisible. The entire occupied cell remains selectable, including the white space beside the arrow line.
+
 - Clicking or tapping any occupied cell selects the whole arrow.
 - Arrows follow snake-like movement.
 - The head moves straight in its fixed exit direction.
@@ -30,22 +32,23 @@ Each level starts with a rectangular grid and at least one arrow. An arrow occup
 
 ## Bomb Arrows
 
-- Bomb Arrows are introduced starting from Level 4.
-- Each Bomb Arrow has an individual countdown defined in JSON.
-- The countdown starts when the level begins.
-- The countdown runs only while the game is in `Playing`.
-- A successful move immediately disarms the bomb.
-- When the countdown reaches zero, the player loses one heart.
-- An exploded Bomb Arrow becomes a normal arrow.
-- Each bomb can explode only once.
-- Restart restores all bomb countdowns.
-- Bomb Arrows follow the same movement and collision rules as normal arrows.
+Bomb Arrows first appear in Level 3.
+Each Bomb Arrow has an individual countdown defined in JSON.
+The countdown starts when the level begins.
+The countdown runs only while the game is in Playing.
+A successful move immediately disarms the bomb.
+When the countdown reaches zero, the player loses one heart.
+An exploded Bomb Arrow stays a bomb and restarts its countdown from the initial value.
+A bomb keeps exploding each time its countdown ends, until its arrow exits.
+Restart restores all bomb countdowns.
+Bomb Arrows follow the same movement and collision rules as normal arrows.
 
 ## Outcomes and Continue
 
 | State | When it applies | Available actions |
 | --- | --- | --- |
-| `Playing` | The level is active. | Select an arrow or restart. |
+| `Playing` | The level is active. | Select an arrow or open Pause. |
+| `Paused` | The pause dialog or main menu is open. | Resume, restart the current level or go to the main menu. |
 | `OutOfHearts` | The heart count reaches zero. | Continue with exactly one heart or restart. |
 | `TimeOut` | The countdown reaches zero. | Continue with 30 additional seconds or restart. |
 | `LevelCompleted` | The last arrow clears the board and another level is available. | Open the next level or restart. |
@@ -55,9 +58,15 @@ Winning takes effect when the final exit animation finishes while the game is in
 
 While a loss dialog is open, the countdown and active animations are paused, the board is preserved, and only dialog actions are accepted. Continue returns to `Playing` with the same board. Continuing from `OutOfHearts` preserves the remaining time. Continuing from `TimeOut` preserves the remaining hearts.
 
+## Pause and main menu
+
+The HUD shows the level, countdown, three heart slots and a Pause button. Pause freezes the level timer, bomb countdowns and active exits. Resume or Escape closes the pause dialog and continues from the same instant.
+
+Main menu keeps the current game paused. Resume returns to that level and New game starts at the first loaded level. The paused game is held only for the current page session.
+
 ## Restart
 
-Restart is available during play and after a win or loss. It restores the current level's starting board, resets hearts to three and time to the level's initial limit, cancels all active animations, clears temporary effects and input locks, and closes any outcome dialog. The game returns to `Playing` and the countdown starts immediately.
+Restart is available in the pause dialog and after a win or loss. It restores the current level's starting board, resets hearts to three and time to the level's initial limit, cancels all active animations, clears temporary effects and input locks, and closes any outcome dialog. The game returns to `Playing` and the countdown starts immediately.
 
 ## Project scope
 
