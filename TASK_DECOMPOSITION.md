@@ -250,3 +250,34 @@ Run `npm run analyze` to validate every level in `levels/levels.json` and simula
 - [ ] Check board centering, touch alignment and Tết level transitions on devices
 - [ ] Test rapid input
 - [x] Validate all nine levels and replay solver solutions with Node.js
+
+## Level Editor
+
+Open `/editor/` relative to the game root, for example `http://localhost:8174/editor/` with `npm run dev`. The editor loads `levels/levels.json` into memory. Export changes before leaving the page.
+
+### Phase 1 — Editor Foundation
+- [x] Create a standalone page in `editor/` with HTML, CSS, Canvas and vanilla ES modules.
+- [x] Keep editable levels, selection, drawing state and undo history separate from gameplay.
+- [x] Configure grid dimensions and reject changes that would clip arrows.
+- [x] Snap drawing and selection to cells using the game's pointer mapping.
+
+### Phase 2 — Arrow Editing
+- [x] Draw from tail to head, fill skipped cells and retrace to shorten the path.
+- [x] Detect direction from the final segment and allow manual changes for single-cell arrows.
+- [x] Select an arrow by any occupied cell.
+- [x] Delete arrows and remove reciprocal Soulmate links.
+- [x] Reject overlapping paths, self-intersections and invalid pairings without losing the previous draft.
+
+### Phase 3 — Level Data Management
+- [x] Import a JSON level object or an array of levels and switch between drafts.
+- [x] Export a single object for insertion into the level list or download the complete array.
+- [x] Configure level ID, dimensions, time limit, Bomb countdowns and Soulmate pairs.
+- [x] Reuse `validateLevels` for imports, populated drafts and exports.
+- [x] Show solvability, move count, initial choices, forced moves and dependency depth using `analyzeLevel`.
+- [x] Playtest a separate copy using the game rules, timers and renderer.
+
+### Editor verification
+- [x] Run Node tests for path editing, validation, paired deletion, playtest timing and JSON round trips.
+- [ ] Verify drawing, selection, resizing and undo with mouse and touch.
+- [ ] Check Bomb and Soulmate playtests, retry and return to the unchanged draft in a browser.
+- [ ] Download and reimport both JSON formats locally and on GitHub Pages.
